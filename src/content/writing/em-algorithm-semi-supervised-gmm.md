@@ -2,7 +2,7 @@
 title: "Jensen's Inequality and the EM Algorithm for Semi-Supervised GMMs"
 description: "Variational lower-bound derivation of Expectation-Maximization and exact E-step and M-step parameter updates for semi-supervised Gaussian Mixture Models."
 pubDate: 2026-12-08
-category: "Machine Learning"
+category: "AI & ML"
 tags:
   - em-algorithm
   - gmm
@@ -22,13 +22,13 @@ For unlabeled examples, directly maximizing $\sum_{i \in \mathcal{D}_U} \log \su
 
 ## The Evidence Lower Bound (ELBO)
 
-**Lemma 1 (Variational Lower Bound).** For any observation $x^{(i)}$ and any discrete distribution $Q_i(z)$ over $\{1, \dots, K\}$ with $Q_i(k) > 0$,
-
-$$
-\log p(x^{(i)}; \theta) \ge \sum_{k=1}^{K} Q_i(k) \log \frac{p(x^{(i)}, z = k; \theta)}{Q_i(k)},
-$$
-
-with equality if and only if $Q_i(k) = p(z = k \mid x^{(i)}; \theta)$ for every $k \in \{1, \dots, K\}$.
+> **Lemma 1 (Variational Lower Bound).** For any observation $x^{(i)}$ and any discrete distribution $Q_i(z)$ over $\{1, \dots, K\}$ with $Q_i(k) > 0$,
+>
+> $$
+> \log p(x^{(i)}; \theta) \ge \sum_{k=1}^{K} Q_i(k) \log \frac{p(x^{(i)}, z = k; \theta)}{Q_i(k)},
+> $$
+>
+> with equality if and only if $Q_i(k) = p(z = k \mid x^{(i)}; \theta)$ for every $k \in \{1, \dots, K\}$.
 
 **Proof.** Because $\log(\cdot)$ is strictly concave on $(0, \infty)$, Jensen's inequality gives:
 

@@ -1,0 +1,265 @@
+---
+import { SITE } from '@/data/site';
+import Icon, { type IconName } from './Icon.astro';
+
+const topics = [
+  'Research / Academic',
+  'Project Collaboration',
+  'Internship / Opportunity',
+  'General Inquiry',
+] as const;
+
+const profiles: { label: string; handle: string; href: string; icon: IconName }[] = [
+  { label: 'GitHub', handle: SITE.handle, href: SITE.github, icon: 'github' },
+  { label: 'LinkedIn', handle: 'gia-loc-phan', href: SITE.linkedin, icon: 'linkedin' },
+  { label: 'Kaggle', handle: 'phangialoc', href: SITE.kaggle, icon: 'kaggle' },
+];
+---
+
+<section
+  id="contact"
+  aria-labelledby="contact-heading"
+  data-reveal
+  class="mt-16 scroll-mt-20"
+>
+  {/* Solid Elevated Closing CTA Card with Static Ultra-Faint Top Inner Highlight */}
+  <div class="rounded-3xl p-7 sm:p-9 md:p-11 bg-white dark:bg-[#0B182E] border border-slate-200 dark:border-white/[0.08] border-t-slate-300/90 dark:border-t-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-9 md:gap-12 items-start">
+      {/* Left Column: Calm Availability Indicator + Copy Email + Profiles */}
+      <div class="md:col-span-5 flex flex-col">
+        {/* Calm 6px Availability Indicator with Slow Expanding Ring (3.5s) */}
+        <div class="inline-flex items-center gap-2 self-start rounded-full border border-slate-200 dark:border-white/[0.10] bg-slate-50/80 dark:bg-white/[0.03] px-3 py-1 mb-4">
+          <span class="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
+            <span class="contact-beacon-ring absolute inset-0 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+            <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500 dark:bg-emerald-400" />
+          </span>
+          <span class="font-sans text-xs font-medium tracking-[0.01em] text-muted dark:text-slate-300">
+            Open to collaborations
+          </span>
+        </div>
+
+        <h2
+          id="contact-heading"
+          class="font-heading text-2xl font-semibold tracking-tight text-ink"
+        >
+          Let&rsquo;s connect
+        </h2>
+
+        <p class="mt-2.5 text-[14.5px] leading-relaxed text-muted">
+          Always happy to chat about research discussions, engineering projects, and internship opportunities.
+        </p>
+
+        {/* Compact Copy-Email & Open Mail Actions */}
+        <div class="mt-5 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-contact-copy={SITE.email}
+            aria-label={`Copy email address ${SITE.email}`}
+            class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#1D4E89] bg-[#1D4E89] px-3.5 py-2 font-sans text-[13.5px] font-medium tracking-[0.01em] text-white transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_20px_-8px_rgba(29,78,137,0.65)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent cursor-pointer"
+          >
+            <span data-copy-icon>
+              <Icon name="copy" class="w-3.5 h-3.5" />
+            </span>
+            <span data-copied-icon class="hidden">
+              <Icon name="check" class="w-3.5 h-3.5" />
+            </span>
+            <span data-copy-text>{SITE.email}</span>
+          </button>
+
+          <a
+            href={`mailto:${SITE.email}`}
+            aria-label="Open default mail client"
+            class="group inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line dark:border-white/[0.14] bg-canvas dark:bg-white/[0.04] px-3.5 py-2 font-sans text-[13.5px] font-medium tracking-[0.01em] text-ink transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:border-sky-500/50 dark:hover:border-sky-300/50 hover:bg-subtle dark:hover:bg-white/[0.08] hover:text-accent dark:hover:text-white"
+          >
+            <span>Open Mail</span>
+            <span
+              class="inline-block transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            >
+              &#8599;
+            </span>
+          </a>
+        </div>
+
+        {/* Quiet External Profiles */}
+        <ul class="mt-6 pt-5 border-t border-slate-200/80 dark:border-white/[0.07] space-y-1.5" aria-label="External profiles">
+          {profiles.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group flex items-center justify-between gap-2.5 rounded-full px-4 py-2.5 -mx-4 border border-transparent text-[14.5px] transition-all duration-200 ease-out hover:bg-[#0B2545] hover:border-[#0B2545] dark:hover:bg-[#1D4E89]/35 dark:hover:border-sky-400/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <span class="flex items-center gap-2.5 min-w-0">
+                  <span
+                    class="h-7 w-7 rounded-full border border-transparent bg-slate-100 dark:bg-white/[0.06] flex items-center justify-center shrink-0 text-muted transition-all duration-200 ease-out group-hover:bg-white/15 group-hover:text-white dark:group-hover:bg-[#1D4E89] dark:group-hover:text-white dark:group-hover:border-sky-300/30"
+                    aria-hidden="true"
+                  >
+                    <Icon name={item.icon} class="w-4 h-4" />
+                  </span>
+                  <span class="font-heading font-semibold text-ink truncate transition-colors duration-200 ease-out group-hover:text-white">
+                    {item.label}
+                  </span>
+                </span>
+                <span class="inline-flex items-center gap-1 font-mono text-xs text-muted transition-colors duration-200 ease-out group-hover:text-slate-200 dark:group-hover:text-sky-200 shrink-0">
+                  <span>{item.handle}</span>
+                  <span
+                    class="inline-block transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  >
+                    &#8599;
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Right Column: Streamlined Quick-Message Form */}
+      <div class="md:col-span-7">
+        <form
+          id="quick-message-form"
+          data-recipient={SITE.email}
+          class="space-y-4"
+        >
+          {/* Topic Pills */}
+          <fieldset>
+            <legend class="block font-sans text-[13px] font-medium text-muted mb-2">
+              Topic
+            </legend>
+            <div class="flex flex-wrap gap-1.5">
+              {topics.map((topic, idx) => (
+                <label class="cursor-pointer">
+                  <input
+                    type="radio"
+                    name="topic"
+                    value={topic}
+                    checked={idx === 0}
+                    class="peer sr-only"
+                  />
+                  <span class="inline-block rounded-full border border-slate-200 dark:border-white/[0.1] bg-slate-50 dark:bg-white/[0.03] px-3 py-1 font-sans text-[13px] font-medium tracking-[0.01em] text-muted transition-colors duration-150 hover:border-accent/45 dark:hover:border-white/25 hover:text-ink peer-checked:border-[#1D4E89] peer-checked:bg-[#1D4E89] peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                    {topic}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {/* Name / Affiliation */}
+          <div>
+            <label
+              for="contact-sender"
+              class="block font-sans text-[13px] font-medium text-muted mb-1.5"
+            >
+              Name / Affiliation
+            </label>
+            <input
+              id="contact-sender"
+              name="sender"
+              type="text"
+              autocomplete="name"
+              placeholder="e.g., Dr. Nguyen · AI Lab, HCMUS"
+              class="w-full rounded-xl border border-slate-200 dark:border-white/[0.1] bg-slate-50/70 dark:bg-canvas/70 px-3.5 py-2.5 text-[14.5px] text-ink placeholder:text-muted/65 transition-colors focus:border-accent focus:outline-none"
+            />
+          </div>
+
+          {/* Message */}
+          <div>
+            <label
+              for="contact-message"
+              class="block font-sans text-[13px] font-medium text-muted mb-1.5"
+            >
+              Message
+            </label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows="4"
+              placeholder="Brief note about a paper, project, or opportunity..."
+              class="w-full rounded-xl border border-slate-200 dark:border-white/[0.1] bg-slate-50/70 dark:bg-canvas/70 px-3.5 py-2.5 text-[14.5px] leading-relaxed text-ink placeholder:text-muted/65 transition-colors focus:border-accent focus:outline-none resize-y"
+            />
+          </div>
+
+          <div class="pt-1 flex flex-wrap items-center justify-between gap-4">
+            <p class="font-mono text-xs text-muted">
+              Drafts via <span class="text-ink/85">mailto:{SITE.email}</span>
+            </p>
+
+            <button
+              type="submit"
+              class="group inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full border border-[#1D4E89] bg-[#1D4E89] px-4 py-2 font-sans text-[13.5px] font-medium tracking-[0.01em] text-white transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_20px_-8px_rgba(29,78,137,0.65)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent cursor-pointer"
+            >
+              <span>Compose Email</span>
+              <Icon
+                name="arrow-right"
+                class="w-3.5 h-3.5 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+              />
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    // Contact email copy button (2s Copied ✓ feedback)
+    document.querySelectorAll('[data-contact-copy]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      const email = btn.getAttribute('data-contact-copy') || '';
+      const textEl = btn.querySelector('[data-copy-text]');
+      const copyIcon = btn.querySelector('[data-copy-icon]');
+      const copiedIcon = btn.querySelector('[data-copied-icon]');
+
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(email);
+          if (textEl) textEl.textContent = 'Copied';
+          if (copyIcon) copyIcon.classList.add('hidden');
+          if (copiedIcon) copiedIcon.classList.remove('hidden');
+
+          setTimeout(() => {
+            if (textEl) textEl.textContent = email;
+            if (copyIcon) copyIcon.classList.remove('hidden');
+            if (copiedIcon) copiedIcon.classList.add('hidden');
+          }, 2000);
+        } catch (_) {
+          window.location.href = 'mailto:' + email;
+        }
+      });
+    });
+
+    // Quick Message mailto composer
+    const form = document.getElementById('quick-message-form');
+    if (form && form.dataset.bound !== 'true') {
+      form.dataset.bound = 'true';
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const recipient = form.getAttribute('data-recipient') || '';
+        const fd = new FormData(form);
+        const topic = String(fd.get('topic') || 'General Inquiry');
+        const sender = String(fd.get('sender') || '').trim();
+        const message = String(fd.get('message') || '').trim();
+
+        const subject = sender ? `[${topic}] ${sender}` : `[${topic}] Inquiry via Portfolio`;
+        const bodyLines = [];
+        if (sender) bodyLines.push(`From: ${sender}`, '');
+        bodyLines.push(message || 'Hello Phan Gia Loc,');
+
+        const url =
+          'mailto:' +
+          recipient +
+          '?subject=' +
+          encodeURIComponent(subject) +
+          '&body=' +
+          encodeURIComponent(bodyLines.join('\n'));
+        window.location.href = url;
+      });
+    }
+  })();
+</script>

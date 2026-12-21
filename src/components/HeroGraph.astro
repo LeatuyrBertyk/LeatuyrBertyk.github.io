@@ -1,0 +1,77 @@
+---
+---
+
+<div
+  aria-hidden="true"
+  class="no-print pointer-events-none select-none absolute -top-4 -right-4 w-full sm:w-[70%] h-[250px] sm:h-[290px] overflow-hidden rounded-2xl [mask-image:radial-gradient(ellipse_85%_85%_at_76%_38%,black_32%,transparent_100%)]"
+>
+  <svg
+    viewBox="0 0 460 240"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    class="h-full w-full"
+    preserveAspectRatio="xMidYMid slice"
+  >
+    <defs>
+      {/* Subtle 20px background dot-grid (opacity: 0.08) */}
+      <pattern id="hero-dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <circle cx="10" cy="10" r="0.85" class="fill-[#0B2545] dark:fill-slate-200" fill-opacity="0.08" />
+      </pattern>
+    </defs>
+
+    {/* Grounding dot-grid inside rounded frame */}
+    <rect width="460" height="240" fill="url(#hero-dot-grid)" />
+
+    {/* Architectural 0.75px hairline graph edges snapped cleanly to 20px grid */}
+    <g class="stroke-[#0B2545]/22 dark:stroke-slate-300/20" stroke-width="0.75">
+      <line x1="110" y1="70" x2="190" y2="30" />
+      <line x1="110" y1="70" x2="170" y2="130" />
+      <line x1="190" y1="30" x2="270" y2="50" />
+      <line x1="190" y1="30" x2="230" y2="110" />
+      <line x1="170" y1="130" x2="230" y2="110" />
+      <line x1="170" y1="130" x2="230" y2="190" />
+      <line x1="270" y1="50" x2="350" y2="30" />
+      <line x1="270" y1="50" x2="330" y2="110" />
+      <line x1="270" y1="50" x2="230" y2="110" />
+      <line x1="230" y1="110" x2="330" y2="110" />
+      <line x1="230" y1="110" x2="290" y2="170" />
+      <line x1="230" y1="190" x2="290" y2="170" />
+      <line x1="350" y1="30" x2="410" y2="90" />
+      <line x1="330" y1="110" x2="410" y2="90" />
+      <line x1="330" y1="110" x2="390" y2="170" />
+      <line x1="290" y1="170" x2="390" y2="170" />
+    </g>
+
+    {/* Single slow, subtle signal dot gliding occasionally along an edge path */}
+    <path
+      d="M110 70 L190 30 L270 50 L330 110 L410 90"
+      class="hero-signal-trace stroke-sky-700 dark:stroke-sky-300"
+      stroke-width="2.2"
+      stroke-linecap="round"
+    />
+
+    {/* Static secondary graph nodes */}
+    <g class="fill-[#0B2545]/35 dark:fill-slate-300/35">
+      <circle cx="110" cy="70" r="1.8" />
+      <circle cx="170" cy="130" r="1.8" />
+      <circle cx="230" cy="190" r="1.6" />
+      <circle cx="350" cy="30" r="1.8" />
+      <circle cx="290" cy="170" r="1.8" />
+      <circle cx="390" cy="170" r="1.8" />
+    </g>
+
+    {/* Ultra-gentle opacity-breathing focal nodes (0.4 -> 0.75 over 8s–11s) */}
+    <g class="hero-node-breathe">
+      <circle cx="270" cy="50" r="6" class="stroke-sky-700/25 dark:stroke-sky-300/25" stroke-width="0.75" />
+      <circle cx="270" cy="50" r="2.2" class="fill-sky-700 dark:fill-sky-300" />
+      <circle cx="410" cy="90" r="2" class="fill-sky-700 dark:fill-sky-300" />
+    </g>
+
+    <g class="hero-node-breathe-alt">
+      <circle cx="230" cy="110" r="6" class="stroke-emerald-700/25 dark:stroke-emerald-300/25" stroke-width="0.75" />
+      <circle cx="230" cy="110" r="2.2" class="fill-emerald-700 dark:fill-emerald-300" />
+      <circle cx="190" cy="30" r="1.9" class="fill-[#0B2545] dark:fill-slate-200" />
+      <circle cx="330" cy="110" r="2.1" class="fill-sky-700 dark:fill-sky-300" />
+    </g>
+  </svg>
+</div>

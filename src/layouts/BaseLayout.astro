@@ -9,8 +9,10 @@ import '@/styles/global.css';
 
 import { SITE } from '@/data/site';
 import { withBase } from '@/utils/paths';
+import Header from '@/components/Header.astro';
 import Sidebar from '@/components/Sidebar.astro';
-import HeaderNav from '@/components/HeaderNav.astro';
+import Footer from '@/components/Footer.astro';
+import Icon from '@/components/Icon.astro';
 
 interface Props {
   title?: string;
@@ -20,7 +22,6 @@ interface Props {
 const { title, description = SITE.description } = Astro.props;
 const pageTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} (${SITE.handle})`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://leatuyrbertyk.github.io');
-const currentYear = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -43,7 +44,7 @@ const currentYear = new Date().getFullYear();
     <meta property="og:url" content={canonicalURL.toString()} />
     <meta property="og:site_name" content={SITE.name} />
 
-    {/* Anti-FOUC theme initialization (defaults to Light Mode per design spec) */}
+    {/* Anti-FOUC theme initialization + progressive reveal-ready flag */}
     <script is:inline>
       (function () {
         try {
@@ -54,41 +55,155 @@ const currentYear = new Date().getFullYear();
             document.documentElement.classList.remove('dark');
           }
         } catch (_) {}
+
+        if (
+          !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        ) {
+          document.documentElement.classList.add('reveal-ready');
+        }
       })();
     </script>
   </head>
 
-  <body class="bg-canvas text-ink antialiased selection:bg-accent selection:text-surface">
+  <body class="bg-canvas text-ink antialiased selection:bg-accent selection:text-surface min-h-screen flex flex-col">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:text-surface"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:text-surface"
     >
       Skip to main content
     </a>
 
-    <div class="mx-auto max-w-[1120px] px-5 py-8 sm:px-8 lg:px-10 lg:py-12 print-full">
+    {/* Seamless Full-Width Fixed Header */}
+    <Header currentPath={Astro.url.pathname} />
+
+    {/* Main Two-Column Content Area (clears h-16 fixed header cleanly) */}
+    <div class="flex-1 mx-auto w-full max-w-6xl px-5 sm:px-8 pt-24 lg:pt-28 pb-4 print-full">
       <div class="grid grid-cols-1 gap-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14 print-full">
         {/* Left Sticky Sidebar */}
         <Sidebar />
 
         {/* Right Scrollable Main Column */}
-        <div class="min-w-0 flex flex-col">
-          <HeaderNav currentPath={Astro.url.pathname} />
-
-          <main id="main-content" class="flex-1">
-            <slot />
-          </main>
-
-          <footer class="no-print mt-16 border-t border-line pt-6 text-xs text-muted flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <p>
-              &copy; {currentYear} {SITE.name} ({SITE.handle}).
-            </p>
-            <p class="font-mono text-[0.72rem]">
-              Built with Astro &amp; Tailwind CSS &middot; KaTeX enabled
-            </p>
-          </footer>
-        </div>
+        <main id="main-content" class="min-w-0">
+          <slot />
+        </main>
       </div>
     </div>
+
+    {/* Structured 3-Column Editorial Footer */}
+    <Footer />
+
+    {/* Fixed Floating Back-to-Top Button (appears after scrolling past 400px) */}
+    <button
+      type="button"
+      id="back-to-top-btn"
+      data-back-to-top
+      aria-label="Back to top"
+      aria-hidden="true"
+      tabindex="-1"
+      class="no-print fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full flex items-center justify-center border backdrop-blur-md transition-all duration-200 ease-out cursor-pointer bg-white/90 border-slate-300/80 text-slate-700 hover:bg-[#0B2545] hover:border-[#0B2545] hover:text-white dark:bg-[#0B192E]/85 dark:border-white/[0.14] dark:text-slate-200 dark:hover:bg-[#1D4E89] dark:hover:border-sky-400/40 dark:hover:text-white motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent opacity-0 pointer-events-none translate-y-2"
+    >
+      <Icon name="arrow-up" class="w-4 h-4" />
+    </button>
+
+    {/* Lightweight IntersectionObserver for staggered fade-up entrance */}
+    <script is:inline>
+      (function () {
+        const items = Array.from(document.querySelectorAll('[data-reveal]'));
+        if (!items.length) return;
+
+        if (
+          (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+          !('IntersectionObserver' in window)
+        ) {
+          items.forEach((el) => el.setAttribute('data-reveal', 'visible'));
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.setAttribute('data-reveal', 'visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -30px 0px', threshold: 0.06 }
+        );
+
+        items.forEach((el) => observer.observe(el));
+      })();
+    </script>
+
+    {/* Delegated accessible toggle for inline Project Details panels */}
+    <script is:inline>
+      (function () {
+        document.addEventListener('click', function (e) {
+          const btn = e.target instanceof Element ? e.target.closest('[data-project-toggle]') : null;
+          if (!btn) return;
+          const panelId = btn.getAttribute('data-project-toggle');
+          const panel = panelId ? document.getElementById(panelId) : null;
+          if (!panel) return;
+
+          const willOpen = panel.getAttribute('data-open') !== 'true';
+          panel.setAttribute('data-open', willOpen ? 'true' : 'false');
+          panel.setAttribute('aria-hidden', willOpen ? 'false' : 'true');
+          btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          const card = btn.closest('[data-project-card]');
+          if (card) card.setAttribute('data-expanded', willOpen ? 'true' : 'false');
+
+          const closedLabel = btn.querySelector('[data-label-closed]');
+          const openLabel = btn.querySelector('[data-label-open]');
+          const arrow = btn.querySelector('[data-toggle-arrow]');
+          if (closedLabel) closedLabel.classList.toggle('hidden', willOpen);
+          if (openLabel) openLabel.classList.toggle('hidden', !willOpen);
+          if (arrow) arrow.style.transform = willOpen ? 'rotate(90deg)' : '';
+        });
+
+        const backToTopBtn = document.getElementById('back-to-top-btn');
+        if (backToTopBtn && backToTopBtn.dataset.bound !== 'true') {
+          backToTopBtn.dataset.bound = 'true';
+          const visibleClasses = ['opacity-100', 'pointer-events-auto', 'translate-y-0'];
+          const hiddenClasses = ['opacity-0', 'pointer-events-none', 'translate-y-2'];
+          let ticking = false;
+
+          function updateBackToTop() {
+            const shouldShow = window.scrollY >= 400;
+            if (shouldShow) {
+              backToTopBtn.classList.remove(...hiddenClasses);
+              backToTopBtn.classList.add(...visibleClasses);
+              backToTopBtn.removeAttribute('tabindex');
+              backToTopBtn.setAttribute('aria-hidden', 'false');
+            } else {
+              backToTopBtn.classList.remove(...visibleClasses);
+              backToTopBtn.classList.add(...hiddenClasses);
+              backToTopBtn.setAttribute('tabindex', '-1');
+              backToTopBtn.setAttribute('aria-hidden', 'true');
+            }
+          }
+
+          function onScroll() {
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(() => {
+              updateBackToTop();
+              ticking = false;
+            });
+          }
+
+          backToTopBtn.addEventListener('click', () => {
+            const prefersReduced =
+              window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({
+              top: 0,
+              behavior: prefersReduced ? 'auto' : 'smooth',
+            });
+          });
+
+          updateBackToTop();
+          window.addEventListener('scroll', onScroll, { passive: true });
+        }
+      })();
+    </script>
   </body>
 </html>

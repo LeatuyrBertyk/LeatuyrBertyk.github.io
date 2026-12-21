@@ -6,90 +6,106 @@ import Icon from './Icon.astro';
 
 <aside
   aria-label="Profile sidebar"
-  class="no-print lg:sticky lg:top-10 lg:self-start"
+  class="no-print lg:sticky lg:top-24 lg:self-start"
 >
-  <div class="flex flex-row items-center gap-5 lg:flex-col lg:items-start lg:gap-0">
-    {/* Portrait or refined typographic monogram placeholder */}
-    <a
-      href={withBase('/')}
-      aria-label={`${SITE.name} — Home`}
-      class="shrink-0 block lg:mb-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-    >
-      {SITE.avatar ? (
-        <img
-          src={withBase(SITE.avatar)}
-          alt={`Portrait of ${SITE.name}`}
-          width="112"
-          height="112"
-          class="h-20 w-20 lg:h-28 lg:w-28 rounded border border-line object-cover"
-        />
-      ) : (
-        <div
-          class="h-20 w-20 lg:h-28 lg:w-28 rounded border border-line bg-[#0B2545] dark:bg-[#0D1E38] flex flex-col items-center justify-center select-none relative"
-          title="Replace SITE.avatar in src/data/site.ts with your portrait image"
+  {/* Clean Typographic Identity + Borderless Animated Sine-Wave Divider */}
+  <div class="relative">
+    <div>
+      <p class="font-heading text-2xl font-bold leading-tight tracking-tight text-ink">
+        <a
+          href={withBase('/')}
+          class="rounded-sm transition-colors duration-200 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <span
-            class="absolute inset-1.5 rounded-[2px] border border-[#93C5FD]/25 pointer-events-none"
-            aria-hidden="true"
-          />
-          <span class="font-heading text-xl lg:text-2xl font-semibold tracking-[0.14em] text-[#F8FAFC]">
-            {SITE.monogram}
-          </span>
-          <span class="mt-0.5 font-mono text-[9px] tracking-[0.16em] uppercase text-[#93C5FD]/80">
-            25CNTN
-          </span>
-        </div>
-      )}
-    </a>
-
-    <div class="min-w-0">
-      <h1 class="font-heading text-xl lg:text-[1.4rem] font-semibold leading-snug text-ink">
-        <a href={withBase('/')} class="hover:text-accent transition-colors">
           {SITE.name}
         </a>
-      </h1>
-      <p class="mt-0.5 font-mono text-xs text-muted">
+      </p>
+      <p class="mt-1 font-mono text-[13.5px] text-muted">
         @{SITE.handle}
       </p>
-      <p class="mt-2.5 text-sm leading-relaxed text-ink/90">
+      <p class="mt-3 max-w-[26ch] text-[14.5px] leading-relaxed text-ink/90">
         {SITE.roleShort}
       </p>
+    </div>
+
+    {/* Ultra-faint borderless animated topographic / sine-wave SVG divider */}
+    <div
+      aria-hidden="true"
+      class="pointer-events-none select-none mt-5 h-7 w-full overflow-hidden opacity-25 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
+    >
+      <svg
+        viewBox="0 0 260 28"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-full w-full"
+        preserveAspectRatio="none"
+      >
+        <line
+          x1="0"
+          y1="14"
+          x2="260"
+          y2="14"
+          class="stroke-slate-400 dark:stroke-slate-500"
+          stroke-width="0.65"
+          stroke-opacity="0.55"
+        />
+        <path
+          d="M 0 14 C 24 6, 41 6, 65 14 S 106 22, 130 14 S 171 6, 195 14 S 236 22, 260 14 S 301 6, 325 14 S 366 22, 390 14"
+          class="sidebar-wave-drift stroke-sky-700 dark:stroke-sky-300"
+          stroke-width="1"
+          stroke-linecap="round"
+        />
+        <path
+          d="M 0 16 C 24 10.5, 41 10.5, 65 16 S 106 21.5, 130 16 S 171 10.5, 195 16 S 236 21.5, 260 16 S 301 10.5, 325 16 S 366 21.5, 390 16"
+          class="sidebar-wave-drift-alt stroke-slate-600 dark:stroke-sky-200/70"
+          stroke-width="0.75"
+          stroke-dasharray="2.5 3.5"
+          stroke-linecap="round"
+        />
+      </svg>
     </div>
   </div>
 
   {/* Institutional affiliation & location */}
-  <div class="mt-5 space-y-2 border-t border-line pt-4 text-[0.84rem] leading-snug text-muted">
+  <div class="mt-4 space-y-3 text-[14px] leading-snug text-muted">
     <div class="flex items-start gap-2.5">
-      <Icon name="institution" class="w-4 h-4 mt-0.5 shrink-0 text-accent" />
-      <div>
-        <p class="text-ink/90">{SITE.institution}</p>
-        <p class="text-xs text-muted">{SITE.department}</p>
+      <Icon name="institution" class="w-4 h-4 mt-0.5 shrink-0 text-accent/85 dark:text-sky-400/85" />
+      <div class="min-w-0">
+        <p class="font-medium text-ink/90">{SITE.institution}</p>
+        <p class="mt-0.5 text-[14px] text-muted">{SITE.department}</p>
       </div>
     </div>
     <div class="flex items-center gap-2.5">
-      <Icon name="location" class="w-4 h-4 shrink-0 text-accent" />
+      <Icon name="location" class="w-4 h-4 shrink-0 text-accent/85 dark:text-sky-400/85" />
       <span>{SITE.location}</span>
     </div>
   </div>
 
-  {/* Direct contact & academic links */}
-  <nav aria-label="External profiles and links" class="mt-5 border-t border-line pt-4">
-    <ul class="grid grid-cols-2 gap-x-4 gap-y-2 lg:grid-cols-1">
+  {/* Clear 4-Profile Interactive Rounded-Full Rows */}
+  <nav aria-label="External profiles and links" class="mt-6 border-t border-line/80 dark:border-white/[0.08] pt-5">
+    <ul class="space-y-1.5">
       {SOCIAL_LINKS.map((item) => (
         <li>
           <a
             href={item.external ? item.href : withBase(item.href)}
             target={item.external ? '_blank' : undefined}
             rel={item.external ? 'noopener noreferrer' : undefined}
-            class="group flex items-center gap-2.5 text-sm text-muted transition-colors hover:text-accent"
+            class="group flex items-center justify-between gap-2.5 rounded-full border border-transparent px-3.5 py-2 lg:-mx-3.5 text-[14px] text-muted transition-all duration-200 ease-out hover:bg-[#0B2545] hover:border-[#0B2545] hover:text-white dark:hover:bg-[#1D4E89]/35 dark:hover:border-sky-400/40 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <Icon name={item.icon} class="w-4 h-4 shrink-0 text-muted group-hover:text-accent transition-colors" />
-            <span class="truncate font-medium text-ink/90 group-hover:text-accent transition-colors">
-              {item.label}
+            <span class="flex items-center gap-2.5 min-w-0">
+              <Icon
+                name={item.icon}
+                class="w-4 h-4 shrink-0 text-muted transition-colors duration-200 ease-out group-hover:text-white dark:group-hover:text-sky-200"
+              />
+              <span class="truncate font-medium text-ink/90 transition-colors duration-200 ease-out group-hover:text-white">
+                {item.label}
+              </span>
             </span>
-            {item.external && (
-              <Icon name="external" class="w-3 h-3 ml-auto shrink-0 opacity-45 group-hover:opacity-100 transition-opacity" />
-            )}
+            <span
+              class="font-mono text-xs text-muted/70 shrink-0 transition-all duration-200 ease-out group-hover:text-slate-200 dark:group-hover:text-sky-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            >
+              &#8599;
+            </span>
           </a>
         </li>
       ))}

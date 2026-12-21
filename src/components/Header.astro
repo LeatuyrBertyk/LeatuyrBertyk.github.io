@@ -1,0 +1,404 @@
+---
+import { SITE } from '@/data/site';
+import { withBase } from '@/utils/paths';
+import Icon from './Icon.astro';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+function normalizePath(p: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+  let clean = p;
+  if (base && clean.startsWith(base)) {
+    clean = clean.slice(base.length);
+  }
+  clean = clean.replace(/\/+$/, '') || '/';
+  return clean;
+}
+
+const normalizedCurrent = normalizePath(currentPath);
+const isHome = normalizedCurrent === '/' || normalizedCurrent === '/about';
+
+interface HeaderLink {
+  id: 'about' | 'projects' | 'notes' | 'experience' | 'contact';
+  label: string;
+  href: string;
+  sectionAnchor?: string;
+}
+
+const navLinks: HeaderLink[] = [
+  { id: 'about', label: 'About', href: '/#about', sectionAnchor: 'about' },
+  { id: 'projects', label: 'Projects', href: '/#projects', sectionAnchor: 'projects' },
+  { id: 'notes', label: 'Notes', href: '/#notes', sectionAnchor: 'notes' },
+  { id: 'experience', label: 'Experience', href: '/#experience', sectionAnchor: 'experience' },
+  { id: 'contact', label: 'Contact', href: '/#contact', sectionAnchor: 'contact' },
+];
+
+function isInitialActive(link: HeaderLink): boolean {
+  switch (link.id) {
+    case 'about':
+      return isHome;
+    case 'projects':
+      return normalizedCurrent === '/projects' || normalizedCurrent.startsWith('/projects/');
+    case 'notes':
+      return (
+        normalizedCurrent === '/writing' ||
+        normalizedCurrent.startsWith('/writing/') ||
+        normalizedCurrent === '/notes' ||
+        normalizedCurrent.startsWith('/notes/')
+      );
+    case 'experience':
+      return normalizedCurrent === '/experience' || normalizedCurrent.startsWith('/experience/');
+    case 'contact':
+      return normalizedCurrent === '/contact' || normalizedCurrent.startsWith('/contact/');
+  }
+}
+
+const pillBase =
+  'rounded-full px-4 py-1.5 font-heading text-[0.86rem] border border-transparent transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+const pillActive = 'font-medium bg-[#1D4E89] text-white';
+const pillInactive =
+  'font-medium text-muted dark:text-slate-300 hover:bg-[#1D4E89] hover:text-white';
+---
+
+<header
+  data-is-home={isHome ? 'true' : 'false'}
+  class="no-print fixed top-0 inset-x-0 z-50 h-16 bg-canvas/90 dark:bg-[#071326]/90 backdrop-blur-md border-b border-line dark:border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+>
+  <div class="mx-auto max-w-6xl px-5 sm:px-8 h-full flex items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
+    {/* Left Zone: Minimal Outlined Monogram + Single-Line Name */}
+    <a
+      href={withBase(isHome ? '/#about' : '/')}
+      data-brand-home-link
+      class="group lg:justify-self-start inline-flex items-center gap-2.5 min-w-0 rounded-lg opacity-95 transition-all duration-200 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      aria-label={`${SITE.name} — Home`}
+    >
+      <span
+        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-900/[0.12] bg-slate-900/[0.04] font-heading text-[11px] font-semibold leading-none tracking-wider text-slate-800 transition-all duration-200 group-hover:border-slate-900/[0.24] group-hover:bg-slate-900/[0.08] group-hover:text-slate-950 dark:border-white/[0.14] dark:bg-white/[0.06] dark:text-slate-100 dark:group-hover:border-white/[0.28] dark:group-hover:bg-white/[0.12] dark:group-hover:text-white"
+        aria-hidden="true"
+      >
+        PL
+      </span>
+      <span class="truncate font-heading text-[15px] font-semibold leading-none tracking-tight text-slate-900 dark:text-white">
+        {SITE.name}
+      </span>
+    </a>
+
+    {/* Center Zone: Fully Rounded Pill Navigation (Desktop) */}
+    <nav aria-label="Primary navigation" class="hidden md:flex lg:justify-self-center items-center gap-1">
+      {navLinks.map((item) => {
+        const active = isInitialActive(item);
+        return (
+          <a
+            href={withBase(item.href)}
+            data-nav-link
+            data-nav-id={item.id}
+            data-section-anchor={item.sectionAnchor}
+            aria-current={active ? 'page' : undefined}
+            class:list={[pillBase, active ? pillActive : pillInactive]}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    {/* Right Zone: Solid-Blue Hover GitHub Pill + Rounded Theme Toggle + Mobile Menu */}
+    <div class="lg:justify-self-end flex items-center gap-1.5 shrink-0">
+      <a
+        href={SITE.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="group hidden sm:inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 border border-transparent font-sans text-[0.84rem] font-medium tracking-[0.01em] text-muted dark:text-slate-300 transition-all duration-150 hover:bg-[#1D4E89] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <span>GitHub</span>
+        <span
+          class="inline-block transition-transform duration-150 group-hover:translate-x-0.5"
+          aria-hidden="true"
+        >
+          &#8599;
+        </span>
+      </a>
+
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Toggle color theme"
+        title="Toggle light and dark theme"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line dark:border-white/[0.12] bg-surface text-muted transition-all duration-200 hover:border-accent/45 dark:hover:border-white/25 hover:bg-accent/[0.06] dark:hover:bg-white/[0.08] hover:text-accent dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent cursor-pointer"
+      >
+        <span class="dark:hidden">
+          <Icon name="moon" class="w-4 h-4" />
+        </span>
+        <span class="hidden dark:inline">
+          <Icon name="sun" class="w-4 h-4" />
+        </span>
+      </button>
+
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+        class="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-full border border-line dark:border-white/[0.12] bg-surface text-muted transition-all duration-200 hover:border-accent/45 dark:hover:border-white/25 hover:bg-accent/[0.06] dark:hover:bg-white/[0.08] hover:text-accent dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent cursor-pointer"
+      >
+        <span data-icon-open>
+          <Icon name="menu" class="w-4 h-4" />
+        </span>
+        <span data-icon-close class="hidden">
+          <Icon name="close" class="w-4 h-4" />
+        </span>
+      </button>
+    </div>
+  </div>
+
+  {/* Seamless Full-Width Mobile Navigation Drawer */}
+  <div
+    id="mobile-nav-drawer"
+    hidden
+    class="md:hidden border-b border-line dark:border-white/[0.08] bg-canvas/95 dark:bg-[#071326]/95 backdrop-blur-md"
+  >
+    <nav
+      aria-label="Mobile navigation"
+      class="mx-auto max-w-6xl px-5 sm:px-8 py-3 flex flex-col gap-1"
+    >
+      {navLinks.map((item) => {
+        const active = isInitialActive(item);
+        return (
+          <a
+            href={withBase(item.href)}
+            data-nav-link
+            data-nav-id={item.id}
+            data-section-anchor={item.sectionAnchor}
+            data-mobile-nav-link
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'flex items-center justify-between rounded-full px-4 py-2 text-sm font-heading border border-transparent transition-all duration-200',
+              active ? pillActive : pillInactive,
+            ]}
+          >
+            <span>{item.label}</span>
+          </a>
+        );
+      })}
+      <a
+        href={SITE.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-mobile-nav-link
+        class="mt-1 flex items-center justify-between rounded-full px-4 py-2 border border-transparent font-mono text-xs text-muted dark:text-slate-300 hover:bg-[#1D4E89] hover:text-white transition-all duration-150"
+      >
+        <span>GitHub (@{SITE.handle})</span>
+        <span aria-hidden="true">&#8599;</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    let scrollSpyCleanup = null;
+
+    function initHeader() {
+      // 1. Theme toggle
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        if (btn.dataset.bound === 'true') return;
+        btn.dataset.bound = 'true';
+        btn.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+          } catch (_) {}
+        });
+      });
+
+      // 2. Mobile menu drawer
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const drawer = document.getElementById('mobile-nav-drawer');
+      if (menuBtn && drawer && menuBtn.dataset.bound !== 'true') {
+        menuBtn.dataset.bound = 'true';
+        const openIcon = menuBtn.querySelector('[data-icon-open]');
+        const closeIcon = menuBtn.querySelector('[data-icon-close]');
+
+        const setOpen = (open) => {
+          drawer.hidden = !open;
+          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (openIcon) openIcon.classList.toggle('hidden', open);
+          if (closeIcon) closeIcon.classList.toggle('hidden', !open);
+        };
+
+        menuBtn.addEventListener('click', () => setOpen(drawer.hidden));
+        drawer.querySelectorAll('[data-mobile-nav-link]').forEach((link) => {
+          link.addEventListener('click', () => setOpen(false));
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !drawer.hidden) setOpen(false);
+        });
+      }
+
+      // 3. Deterministic scroll-spy for homepage sections
+      if (typeof scrollSpyCleanup === 'function') {
+        scrollSpyCleanup();
+        scrollSpyCleanup = null;
+      }
+
+      const header = document.querySelector('header[data-is-home]');
+      if (!header || header.dataset.isHome !== 'true') return;
+
+      const sectionIds = ['about', 'projects', 'notes', 'experience', 'contact'];
+      const sections = sectionIds
+        .map((id) => document.getElementById(id))
+        .filter((el) => el instanceof HTMLElement);
+
+      if (!sections.length) return;
+
+      function getLinkSectionId(el) {
+        const href = el.getAttribute('href') || '';
+        const hashIdx = href.indexOf('#');
+        if (hashIdx !== -1) {
+          const hashId = href.slice(hashIdx + 1).trim();
+          if (sectionIds.includes(hashId)) return hashId;
+        }
+        const fallback = el.dataset.sectionAnchor || el.dataset.navId || '';
+        return sectionIds.includes(fallback) ? fallback : null;
+      }
+
+      const activeClasses = ['bg-[#1D4E89]', 'text-white'];
+      const inactiveClasses = [
+        'text-muted',
+        'dark:text-slate-300',
+        'hover:bg-[#1D4E89]',
+        'hover:text-white',
+      ];
+
+      const navElements = Array.from(document.querySelectorAll('[data-nav-link]')).filter(
+        (el) => getLinkSectionId(el) !== null
+      );
+
+      function setActiveNav(activeId) {
+        navElements.forEach((el) => {
+          const match = getLinkSectionId(el) === activeId;
+          if (match) {
+            el.setAttribute('aria-current', 'page');
+            el.classList.remove(...inactiveClasses);
+            el.classList.add(...activeClasses);
+          } else {
+            el.removeAttribute('aria-current');
+            el.classList.remove(...activeClasses);
+            el.classList.add(...inactiveClasses);
+          }
+        });
+      }
+
+      // Smooth-scroll in-page navigation when already on the homepage
+      const brandHomeLink = header.querySelector('[data-brand-home-link]');
+      if (brandHomeLink && brandHomeLink.dataset.scrollBound !== 'true') {
+        brandHomeLink.dataset.scrollBound = 'true';
+        brandHomeLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          setActiveNav('about');
+          const prefersReduced =
+            window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+          try {
+            history.replaceState(null, '', '#about');
+          } catch (_) {}
+        });
+      }
+
+      navElements.forEach((el) => {
+        if (el.dataset.scrollBound === 'true') return;
+        el.dataset.scrollBound = 'true';
+
+        const anchorId = getLinkSectionId(el);
+        if (!anchorId) return;
+
+        el.addEventListener('click', (e) => {
+          const target = document.getElementById(anchorId);
+          if (!target) return;
+          e.preventDefault();
+          setActiveNav(anchorId);
+          const prefersReduced =
+            window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (anchorId === 'about') {
+            window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+          } else {
+            target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+          }
+          try {
+            history.replaceState(null, '', '#' + anchorId);
+          } catch (_) {}
+        });
+      });
+
+      function computeActiveSectionId() {
+        const scrollY = window.scrollY;
+        if (scrollY < 100) {
+          return 'about';
+        }
+        if (window.innerHeight + scrollY >= document.documentElement.scrollHeight - 40) {
+          return 'contact';
+        }
+
+        const headerHeight = header.getBoundingClientRect().height || 64;
+        const marker = scrollY + headerHeight + 120;
+        let currentId = sections[0].id;
+
+        for (const sec of sections) {
+          const secTop = sec.getBoundingClientRect().top + scrollY;
+          if (secTop <= marker) {
+            currentId = sec.id;
+          }
+        }
+
+        return currentId;
+      }
+
+      let ticking = false;
+      function updateActiveFromScroll() {
+        setActiveNav(computeActiveSectionId());
+      }
+
+      function onScrollOrResize() {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          updateActiveFromScroll();
+          ticking = false;
+        });
+      }
+
+      function onHashChange() {
+        const hash = window.location.hash.replace('#', '');
+        if (sectionIds.includes(hash)) {
+          setActiveNav(hash);
+        }
+        window.requestAnimationFrame(updateActiveFromScroll);
+      }
+
+      updateActiveFromScroll();
+      window.addEventListener('scroll', onScrollOrResize, { passive: true });
+      window.addEventListener('resize', onScrollOrResize, { passive: true });
+      window.addEventListener('load', updateActiveFromScroll, { passive: true });
+      window.addEventListener('hashchange', onHashChange);
+
+      scrollSpyCleanup = () => {
+        window.removeEventListener('scroll', onScrollOrResize);
+        window.removeEventListener('resize', onScrollOrResize);
+        window.removeEventListener('load', updateActiveFromScroll);
+        window.removeEventListener('hashchange', onHashChange);
+      };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initHeader);
+    } else {
+      initHeader();
+    }
+    document.addEventListener('astro:page-load', initHeader);
+  })();
+</script>

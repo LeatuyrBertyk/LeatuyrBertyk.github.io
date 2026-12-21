@@ -1,0 +1,43 @@
+---
+import { withBase } from '@/utils/paths';
+
+export type EducationEmblemId = 'hcmus' | 'hlk';
+
+interface Props {
+  emblem: EducationEmblemId;
+}
+
+const { emblem } = Astro.props;
+
+const meta: Record<EducationEmblemId, { src: string; alt: string; shape: string }> = {
+  hcmus: {
+    src: '/images/logo/hcmus.png',
+    alt: 'VNUHCM - University of Science logo',
+    shape: 'rounded-full',
+  },
+  hlk: {
+    src: '/images/logo/hlk.png',
+    alt: 'Hoang Le Kha High School for the Gifted logo',
+    shape: 'rounded',
+  },
+};
+
+const current = meta[emblem];
+---
+
+<div
+  class:list={[
+    'h-11 w-11 shrink-0 overflow-hidden bg-white border border-line p-1 flex items-center justify-center',
+    current.shape,
+  ]}
+>
+  <img
+    src={withBase(current.src)}
+    alt={current.alt}
+    width="40"
+    height="40"
+    loading="lazy"
+    decoding="async"
+    class="h-full w-full object-contain"
+  />
+</div>

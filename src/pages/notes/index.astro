@@ -1,0 +1,136 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import WritingItem from '@/components/WritingItem.astro';
+import NotesWave from '@/components/NotesWave.astro';
+
+const entries = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const categories = ['All', 'AI & ML', 'VMO'] as const;
+
+const counts: Record<string, number> = {
+  All: entries.length,
+  'AI & ML': entries.filter((e) => e.data.category === 'AI & ML').length,
+  VMO: entries.filter((e) => e.data.category === 'VMO').length,
+};
+---
+
+<BaseLayout
+  title="Notes"
+  description="AI & ML study notes and Vietnam Mathematical Olympiad (VMO) solutions with KaTeX typesetting by Phan Gia Lộc."
+>
+  <header class="mb-7 flex items-start justify-between gap-4">
+    <div>
+      <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-muted">
+        Notes
+      </p>
+      <h1 class="mt-1.5 font-heading text-2xl font-semibold text-ink">
+        Expositions &amp; Study Notes
+      </h1>
+      <p class="mt-2 text-[15px] leading-relaxed text-muted max-w-[60ch]">
+        Long-form technical derivations across <strong class="font-medium text-ink">AI &amp; ML</strong>
+        and formal Olympiad mathematics solutions under <strong class="font-medium text-ink">VMO</strong>,
+        typeset with KaTeX.
+      </p>
+    </div>
+
+    <NotesWave class="hidden sm:block h-11 w-32 mt-1" />
+  </header>
+
+  {/* Clean Horizontal Category Filter Pills */}
+  <div
+    role="group"
+    aria-label="Filter notes by category"
+    class="mb-4 flex flex-wrap items-center gap-2 border-b border-line pb-4"
+  >
+    {categories.map((cat) => (
+      <button
+        type="button"
+        data-writing-filter-btn
+        data-filter-value={cat}
+        aria-pressed={cat === 'All' ? 'true' : 'false'}
+        class:list={[
+          'rounded-full border px-3.5 py-1.5 font-sans text-[13px] font-medium tracking-[0.01em] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+          cat === 'All'
+            ? 'border-[#1D4E89] bg-[#1D4E89] text-white'
+            : 'border-line dark:border-white/10 bg-surface text-muted hover:border-accent dark:hover:border-white/20 hover:bg-accent/[0.05] dark:hover:bg-white/10 hover:text-accent',
+        ]}
+      >
+        <span>{cat}</span>
+        <span class="ml-1 opacity-75">({counts[cat]})</span>
+      </button>
+    ))}
+  </div>
+
+  {entries.length > 0 ? (
+    <div id="writing-list" class="divide-y divide-line dark:divide-white/[0.08]">
+      {entries.map((entry) => (
+        <WritingItem entry={entry} />
+      ))}
+    </div>
+  ) : (
+    <p class="text-[14.5px] text-muted">No notes published yet.</p>
+  )}
+
+  <p
+    id="writing-empty"
+    class="hidden py-8 text-center font-mono text-[13px] text-muted border border-line rounded-2xl bg-surface"
+  >
+    No articles found in this category.
+  </p>
+
+  <script is:inline>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll('[data-writing-filter-btn]'));
+      const cards = Array.from(document.querySelectorAll('[data-writing-card]'));
+      const emptyEl = document.getElementById('writing-empty');
+      if (!buttons.length || !cards.length) return;
+
+      const activeClasses = ['border-[#1D4E89]', 'bg-[#1D4E89]', 'text-white'];
+      const inactiveClasses = ['border-line', 'dark:border-white/10', 'bg-surface', 'text-muted', 'hover:border-accent', 'dark:hover:border-white/20', 'hover:bg-accent/[0.05]', 'dark:hover:bg-white/10', 'hover:text-accent'];
+
+      function applyFilter(category) {
+        let visibleCount = 0;
+
+        buttons.forEach((btn) => {
+          const isMatch = btn.dataset.filterValue === category;
+          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+          if (isMatch) {
+            btn.classList.remove(...inactiveClasses);
+            btn.classList.add(...activeClasses);
+          } else {
+            btn.classList.remove(...activeClasses);
+            btn.classList.add(...inactiveClasses);
+          }
+        });
+
+        cards.forEach((card) => {
+          const show = category === 'All' || card.dataset.category === category;
+          card.hidden = !show;
+          if (show) {
+            card.setAttribute('data-reveal', 'visible');
+            visibleCount += 1;
+          }
+        });
+
+        if (emptyEl) {
+          emptyEl.classList.toggle('hidden', visibleCount > 0);
+        }
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyFilter(btn.dataset.filterValue || 'All');
+        });
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const initial = params.get('category');
+      if (initial && buttons.some((b) => b.dataset.filterValue === initial)) {
+        applyFilter(initial);
+      }
+    })();
+  </script>
+</BaseLayout>

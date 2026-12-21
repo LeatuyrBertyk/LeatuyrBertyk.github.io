@@ -1,136 +1,390 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import HeroGraph from '@/components/HeroGraph.astro';
+import ProjectsBlueprint from '@/components/ProjectsBlueprint.astro';
+import NotesWave from '@/components/NotesWave.astro';
 import ProjectItem from '@/components/ProjectItem.astro';
 import WritingItem from '@/components/WritingItem.astro';
+import EducationEmblem from '@/components/EducationEmblem.astro';
+import ContactSection from '@/components/ContactSection.astro';
 import Icon from '@/components/Icon.astro';
-import { RESEARCH_INTERESTS, SELECTED_HIGHLIGHTS, SITE } from '@/data/site';
+import {
+  EDUCATION_ENTRIES,
+  FOCUS_CARDS,
+  HONORS_AND_AWARDS,
+  SELF_STUDY_ITEMS,
+  SITE,
+} from '@/data/site';
 import { withBase } from '@/utils/paths';
 
-const allProjects = await getCollection('projects');
-const featuredProjects = allProjects
-  .filter((p) => p.data.featured)
-  .sort((a, b) => a.data.order - b.data.order);
+const allProjects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const featuredProjects = allProjects.filter((p) => p.data.featured);
+const featuredLeft = featuredProjects.filter((_, idx) => idx % 2 === 0);
+const featuredRight = featuredProjects.filter((_, idx) => idx % 2 === 1);
 
-const recentWriting = (await getCollection('writing', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
+const allWriting = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const recentWriting = allWriting.slice(0, 4);
+
+const focusToneStyles = {
+  sky: {
+    iconColor: 'text-sky-600 dark:text-sky-300',
+  },
+  emerald: {
+    iconColor: 'text-emerald-600 dark:text-emerald-300',
+  },
+  indigo: {
+    iconColor: 'text-indigo-600 dark:text-indigo-300',
+  },
+} as const;
 ---
 
 <BaseLayout description={SITE.description}>
-  {/* About / Academic Bio */}
-  <section aria-labelledby="about-heading">
-    <h2 id="about-heading" class="section-heading">About</h2>
+  {/* 1. ABOUT — Direct Hero Opening + Redesigned Focus Cards */}
+  <section id="about" aria-labelledby="hero-heading" class="relative scroll-mt-20">
+    <HeroGraph />
 
-    <div class="space-y-4 text-[0.98rem] leading-[1.78] text-ink">
-      <p>
-        I am a second-year undergraduate in the <strong>Honors Program (25CNTN)</strong> at the
-        Faculty of Information Technology, <strong>University of Science, VNU-HCM (HCMUS)</strong>,
-        working toward becoming an <strong>AI Research Engineer</strong>.
+    <div class="relative z-10">
+      {/* Punchy main headline */}
+      <h1
+        id="hero-heading"
+        data-reveal
+        class="font-heading text-2xl sm:text-[1.95rem] font-semibold leading-[1.2] tracking-tight text-ink max-w-[34ch]"
+      >
+        Phan Gia Lộc &mdash; Honors IT Student exploring AI, Machine Learning &amp; Systems.
+      </h1>
+
+      {/* Concise 2-3 line bio */}
+      <p
+        data-reveal
+        data-reveal-delay="1"
+        class="mt-3.5 text-[15.5px] leading-relaxed text-muted max-w-[60ch]"
+      >
+        <strong class="font-medium text-ink">Honors Student in Information Technology (25CNTN)</strong> at
+        University of Science, VNU-HCM. Grounded in Olympiad Mathematics (VMO 2025 Third Prize) and
+        focused on first-principles ML derivations alongside clean C++ and Python engineering.
       </p>
-      <p class="text-muted">
-        My training begins in competitive Olympiad Mathematics—where I earned Third Prize at the
-        Vietnam Mathematical Olympiad (VMO 2025)—and extends into algorithms, systems programming in
-        C++, probabilistic machine learning, deep learning, and computer vision. I value deriving
-        methods from first principles, implementing core systems from scratch, and validating
-        ideas empirically.
-      </p>
-      <p class="text-muted">
-        Outside coursework, I have worked through Stanford CS229 derivations and problem sets,
-        competed in the Zalo AI Challenge (<em>LifeMate</em> track), and actively prepare for the
-        Student AI Olympiad.
-      </p>
-    </div>
-  </section>
 
-  {/* Research & Engineering Interests */}
-  <section aria-labelledby="interests-heading" class="mt-12">
-    <h2 id="interests-heading" class="section-heading">Research &amp; Engineering Interests</h2>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      {RESEARCH_INTERESTS.map((item) => (
-        <div class="rounded border border-line bg-surface p-4">
-          <h3 class="font-heading text-sm font-semibold text-ink">
-            {item.area}
-          </h3>
-          <p class="mt-1.5 text-[0.87rem] leading-relaxed text-muted">
-            {item.description}
-          </p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  {/* Selected Highlights */}
-  <section aria-labelledby="highlights-heading" class="mt-12">
-    <h2 id="highlights-heading" class="section-heading">Selected Highlights</h2>
-
-    <ol class="divide-y divide-line border-t border-b border-line">
-      {SELECTED_HIGHLIGHTS.map((item) => (
-        <li class="py-3.5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6">
-          <span class="font-mono text-xs text-muted shrink-0 sm:w-32">
-            {item.period}
+      {/* Two crisp rounded action buttons */}
+      <div
+        data-reveal
+        data-reveal-delay="2"
+        class="mt-6 flex flex-wrap items-center gap-3"
+      >
+        <a
+          href="#projects"
+          class="group inline-flex items-center gap-1.5 rounded-full border border-[#1D4E89] bg-[#1D4E89] px-4 py-2 font-sans text-[13.5px] font-medium tracking-[0.01em] text-white transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_20px_-8px_rgba(29,78,137,0.65)]"
+        >
+          <span>Explore Projects</span>
+          <span
+            class="inline-block transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0.5"
+            aria-hidden="true"
+          >
+            &darr;
           </span>
-          <div class="min-w-0">
-            <h3 class="font-heading text-[0.94rem] font-semibold text-ink">
-              {item.title}
-            </h3>
-            <p class="mt-0.5 text-sm leading-relaxed text-muted">
-              {item.detail}
-            </p>
-          </div>
-        </li>
-      ))}
-    </ol>
+        </a>
+        <a
+          href="#contact"
+          class="group inline-flex items-center gap-1.5 rounded-full border border-line dark:border-white/[0.14] bg-surface/90 px-4 py-2 font-sans text-[13.5px] font-medium tracking-[0.01em] text-ink transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:border-sky-500/50 dark:hover:border-sky-300/50 hover:bg-subtle/90 dark:hover:bg-white/[0.08] hover:text-accent dark:hover:text-white"
+        >
+          <span>Get in Touch</span>
+          <Icon
+            name="arrow-right"
+            class="w-3.5 h-3.5 text-muted transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 group-hover:text-accent dark:group-hover:text-white"
+          />
+        </a>
+      </div>
+
+      {/* Redesigned 3-Card Focus Grid */}
+      <div
+        data-reveal
+        data-reveal-delay="3"
+        class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4"
+      >
+        {FOCUS_CARDS.map((card) => {
+          const tone = focusToneStyles[card.tone];
+          return (
+            <div class="group rounded-2xl p-6 bg-white dark:bg-white/[0.025] border border-slate-200 dark:border-white/[0.08] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-1 hover:border-slate-300 dark:hover:border-white/[0.20] hover:bg-slate-50/40 dark:hover:bg-white/[0.035]">
+              <div
+                class:list={[
+                  'w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100/90 border border-slate-200/80 dark:bg-white/[0.04] dark:border-white/[0.08] mb-3.5 transition-colors duration-300 group-hover:border-slate-300 dark:group-hover:border-white/[0.16]',
+                  tone.iconColor,
+                ]}
+                aria-hidden="true"
+              >
+                <Icon
+                  name={card.icon}
+                  class="w-[18px] h-[18px] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-3"
+                />
+              </div>
+              <h2 class="font-heading text-[15.5px] font-semibold text-ink">
+                {card.title}
+              </h2>
+              <p class="mt-2 text-[14.5px] text-muted dark:text-slate-300 leading-relaxed">
+                {card.description}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   </section>
 
-  {/* Selected Projects */}
-  <section aria-labelledby="projects-heading" class="mt-12">
-    <div class="flex items-baseline justify-between border-b border-line pb-2.5 mb-5">
-      <h2
-        id="projects-heading"
-        class="font-heading text-[0.78rem] font-semibold uppercase tracking-[0.09em] text-accent"
-      >
-        Selected Projects
-      </h2>
-      <a
-        href={withBase('/projects')}
-        class="inline-flex items-center gap-1 font-mono text-xs text-accent hover:text-accent-hover transition-colors"
-      >
-        <span>All projects ({allProjects.length})</span>
-        <Icon name="arrow-right" class="w-3.5 h-3.5" />
-      </a>
+  {/* 2. PROJECTS — Featured Engineering Work */}
+  <section id="projects" aria-labelledby="projects-heading" class="mt-14 pt-10 border-t border-line scroll-mt-20">
+    <SectionHeader eyebrow="Projects" title="Selected Engineering Work" id="projects-heading">
+      <div slot="action" class="flex items-center gap-3 shrink-0">
+        <ProjectsBlueprint class="hidden sm:block h-10 w-28" />
+        <a
+          href={withBase('/projects')}
+          class="group inline-flex items-center gap-1.5 rounded-full border border-line dark:border-white/[0.14] bg-surface px-3.5 py-1.5 font-sans text-[13px] font-medium text-accent transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:border-sky-500/50 dark:hover:border-sky-300/50 hover:text-accent-hover shrink-0"
+        >
+          <span>View all projects</span>
+          <Icon
+            name="arrow-right"
+            class="w-3.5 h-3.5 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+          />
+        </a>
+      </div>
+    </SectionHeader>
+
+    {/* Mobile: single vertical stack in original order */}
+    <div class="flex flex-col gap-6 md:hidden">
+      {featuredProjects.map((project, idx) => (
+        <ProjectItem
+          project={project}
+          idPrefix="home-mobile"
+          revealDelay={Math.min(idx + 1, 3)}
+        />
+      ))}
     </div>
 
-    <div class="grid grid-cols-1 gap-4">
-      {featuredProjects.map((project) => (
-        <ProjectItem project={project} compact />
-      ))}
+    {/* Desktop: two independent vertical flex columns */}
+    <div class="hidden md:grid md:grid-cols-2 gap-6 items-start">
+      <div class="flex flex-col gap-6">
+        {featuredLeft.map((project, idx) => (
+          <ProjectItem
+            project={project}
+            idPrefix="home-desktop"
+            revealDelay={Math.min(idx * 2 + 1, 3)}
+          />
+        ))}
+      </div>
+      <div class="flex flex-col gap-6">
+        {featuredRight.map((project, idx) => (
+          <ProjectItem
+            project={project}
+            idPrefix="home-desktop"
+            revealDelay={Math.min(idx * 2 + 2, 3)}
+          />
+        ))}
+      </div>
     </div>
   </section>
 
-  {/* Recent Writing & Notes */}
-  <section aria-labelledby="writing-heading" class="mt-12">
-    <div class="flex items-baseline justify-between border-b border-line pb-2.5 mb-3">
-      <h2
-        id="writing-heading"
-        class="font-heading text-[0.78rem] font-semibold uppercase tracking-[0.09em] text-accent"
-      >
-        Writing &amp; Notes
-      </h2>
-      <a
-        href={withBase('/writing')}
-        class="inline-flex items-center gap-1 font-mono text-xs text-accent hover:text-accent-hover transition-colors"
-      >
-        <span>All notes</span>
-        <Icon name="arrow-right" class="w-3.5 h-3.5" />
-      </a>
-    </div>
+  {/* 3. NOTES — Recent Expositions */}
+  <section id="notes" aria-labelledby="writing-heading" class="mt-14 pt-10 border-t border-line scroll-mt-20">
+    <SectionHeader eyebrow="Notes" title="Recent Expositions" id="writing-heading">
+      <div slot="action" class="flex items-center gap-3 shrink-0">
+        <NotesWave class="hidden sm:block h-10 w-28" />
+        <a
+          href={withBase('/notes')}
+          class="group inline-flex items-center gap-1.5 rounded-full border border-line dark:border-white/[0.14] bg-surface px-3.5 py-1.5 font-sans text-[13px] font-medium text-accent transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:border-indigo-500/50 dark:hover:border-indigo-300/50 hover:text-accent-hover shrink-0"
+        >
+          <span>View all notes</span>
+          <Icon
+            name="arrow-right"
+            class="w-3.5 h-3.5 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+          />
+        </a>
+      </div>
+    </SectionHeader>
 
-    <div>
+    <div class="divide-y divide-line dark:divide-white/[0.08]">
       {recentWriting.map((entry) => (
         <WritingItem entry={entry} />
       ))}
     </div>
   </section>
+
+  {/* 4. EXPERIENCE — Education, Honors & Self-Study with Animated Timeline Rail */}
+  <section id="experience" aria-labelledby="education-heading" class="mt-16 scroll-mt-20">
+    <div class="flex items-center gap-4 mb-7">
+      <h2
+        id="education-heading"
+        class="font-sans text-xs font-medium uppercase tracking-[0.12em] text-muted dark:text-slate-400 shrink-0"
+      >
+        Experience &amp; Education
+      </h2>
+      <span class="flex-1 h-px bg-slate-200 dark:bg-white/[0.08]" aria-hidden="true" />
+    </div>
+
+    {/* Scroll-Linked 1px Vertical Timeline connecting Education & Honors */}
+    <div data-reveal data-experience-timeline class="relative pl-6 sm:pl-7">
+      {/* Restrained architectural 1px vertical hairline track + muted slate-blue progress fill */}
+      <div
+        aria-hidden="true"
+        class="no-print pointer-events-none absolute left-[7px] top-4 bottom-3 w-px bg-slate-200 dark:bg-white/[0.10]"
+      >
+        <div
+          data-timeline-progress
+          class="timeline-progress absolute inset-0 w-px bg-[#1D4E89]/60 dark:bg-sky-400/50"
+        />
+      </div>
+
+      <ul class="space-y-6">
+        {EDUCATION_ENTRIES.map((edu) => (
+          <li class="relative flex items-start gap-4">
+            <span
+              aria-hidden="true"
+              data-timeline-node
+              class="no-print pointer-events-none absolute -left-[20px] sm:-left-[24px] top-[18px] h-[7px] w-[7px] rounded-full border border-slate-300 bg-white dark:border-white/25 dark:bg-[#071120] transition-colors duration-300"
+            />
+            <div class="mt-0.5 shrink-0">
+              <EducationEmblem emblem={edu.emblem} />
+            </div>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-4">
+                <h3 class="font-heading text-[1.06rem] font-semibold leading-snug text-ink">
+                  {edu.institution}
+                </h3>
+                <span class="font-mono text-[13.5px] text-muted shrink-0">
+                  {edu.period}
+                </span>
+              </div>
+
+              <p class="mt-1 text-[14.5px] leading-relaxed text-muted">
+                {edu.program}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {/* Honors & Awards */}
+      <div class="mt-8 pt-6 border-t border-line/80">
+        <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-muted mb-3.5">
+          Honors &amp; Awards
+        </p>
+        <ol class="space-y-2.5">
+          {HONORS_AND_AWARDS.map((item) => (
+            <li class="relative flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-6">
+              <span
+                aria-hidden="true"
+                data-timeline-node
+                class="no-print pointer-events-none absolute -left-[20px] sm:-left-[24px] top-[8.5px] h-[7px] w-[7px] rounded-full border border-slate-300 bg-white dark:border-white/25 dark:bg-[#071120] transition-colors duration-300"
+              />
+              <span class="font-mono text-[13.5px] text-muted shrink-0 sm:w-32">
+                {item.period}
+              </span>
+              <p class="text-[14.5px] leading-relaxed text-muted">
+                <strong class="font-medium text-ink">{item.title}</strong>
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+
+    {/* Self-Study & Foundations */}
+    <div data-reveal class="mt-7 pt-6 border-t border-line/80">
+      <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-muted mb-3.5">
+        Self-Study &amp; Foundations
+      </p>
+      <dl class="space-y-3">
+        {SELF_STUDY_ITEMS.map((item) => (
+          <div class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-6">
+            <dt class="font-sans text-[13.5px] font-medium tracking-[0.01em] text-accent dark:text-sky-300 shrink-0 sm:w-32">
+              {item.label}
+            </dt>
+            <dd class="text-[14.5px] leading-relaxed text-muted">
+              {item.detail}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  {/* 5. CONTACT */}
+  <ContactSection />
+
+  {/* Scroll-linked 1px Experience timeline progress updater (60fps rAF, reduced-motion aware) */}
+  <script is:inline>
+    (function () {
+      const container = document.querySelector('[data-experience-timeline]');
+      const progressEl = container?.querySelector('[data-timeline-progress]');
+      if (!container || !(progressEl instanceof HTMLElement)) return;
+
+      const nodes = Array.from(container.querySelectorAll('[data-timeline-node]'));
+      const activeNodeClasses = [
+        'border-[#1D4E89]/65',
+        'bg-[#1D4E89]/15',
+        'dark:border-sky-300/70',
+        'dark:bg-sky-400/20',
+      ];
+      const inactiveNodeClasses = [
+        'border-slate-300',
+        'bg-white',
+        'dark:border-white/25',
+        'dark:bg-[#071120]',
+      ];
+
+      const prefersReduced =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function setNodeActive(node, active) {
+        if (active) {
+          node.classList.remove(...inactiveNodeClasses);
+          node.classList.add(...activeNodeClasses);
+        } else {
+          node.classList.remove(...activeNodeClasses);
+          node.classList.add(...inactiveNodeClasses);
+        }
+      }
+
+      if (prefersReduced) {
+        progressEl.style.transform = 'scaleY(1)';
+        nodes.forEach((n) => setNodeActive(n, true));
+        return;
+      }
+
+      let ticking = false;
+
+      function updateTimeline() {
+        const rect = container.getBoundingClientRect();
+        const anchorY = window.innerHeight * 0.72;
+        const total = Math.max(1, rect.height - 28);
+        const passed = anchorY - (rect.top + 16);
+        const ratio = Math.min(1, Math.max(0, passed / total));
+
+        progressEl.style.transform = 'scaleY(' + ratio.toFixed(4) + ')';
+
+        const fillBottomY = rect.top + 16 + total * ratio;
+        nodes.forEach((node) => {
+          const nRect = node.getBoundingClientRect();
+          setNodeActive(node, nRect.top + nRect.height / 2 <= fillBottomY + 2);
+        });
+      }
+
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          updateTimeline();
+          ticking = false;
+        });
+      }
+
+      updateTimeline();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+    })();
+  </script>
 </BaseLayout>

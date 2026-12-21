@@ -2,7 +2,7 @@
 title: "Exponential Families and Generalized Linear Models"
 description: "CS229 study notes deriving the cumulant properties of exponential families and showing how Gaussian, Bernoulli, and Categorical models unify under canonical link functions."
 pubDate: 2026-10-18
-category: "Machine Learning"
+category: "AI & ML"
 tags:
   - cs229
   - exponential-family
@@ -28,11 +28,11 @@ Assume the natural parameter space $\Omega = \{\eta \in \mathbb{R}^d : a(\eta) <
 
 ## Cumulant Properties of the Log-Partition Function
 
-**Theorem 1 (First and Second Moments).** For every $\eta$ in the interior of $\Omega$, the gradient and Hessian of $a(\eta)$ satisfy:
-
-$$
-\nabla_\eta a(\eta) = \mathbb{E}_{y \sim p(\cdot; \eta)}[T(y)], \qquad \nabla_\eta^2 a(\eta) = \mathrm{Cov}_{y \sim p(\cdot; \eta)}(T(y)).
-$$
+> **Theorem 1 (First and Second Moments).** For every $\eta$ in the interior of $\Omega$, the gradient and Hessian of $a(\eta)$ satisfy:
+>
+> $$
+> \nabla_\eta a(\eta) = \mathbb{E}_{y \sim p(\cdot; \eta)}[T(y)], \qquad \nabla_\eta^2 a(\eta) = \mathrm{Cov}_{y \sim p(\cdot; \eta)}(T(y)).
+> $$
 
 **Proof.** By definition of normalization, $\exp(a(\eta)) = \int b(y) \exp(\eta^\top T(y)) \, dy$. Differentiating both sides with respect to $\eta$ yields:
 

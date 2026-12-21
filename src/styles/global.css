@@ -67,6 +67,10 @@ html.dark {
     letter-spacing: -0.015em;
   }
 
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+
   a {
     color: inherit;
     text-underline-offset: 3px;
@@ -109,7 +113,7 @@ html.dark {
 .prose-academic {
   color: var(--text);
   font-size: 1rem;
-  line-height: 1.78;
+  line-height: 1.75;
 }
 
 .prose-academic > *:first-child {
@@ -118,11 +122,11 @@ html.dark {
 
 .prose-academic h2 {
   font-family: var(--font-heading);
-  font-size: 1.35rem;
+  font-size: 1.32rem;
   font-weight: 600;
   line-height: 1.35;
-  margin-top: 2.25rem;
-  margin-bottom: 0.85rem;
+  margin-top: 2.5rem;
+  margin-bottom: 0.9rem;
   padding-bottom: 0.45rem;
   border-bottom: 1px solid var(--border);
   color: var(--text);
@@ -130,17 +134,17 @@ html.dark {
 
 .prose-academic h3 {
   font-family: var(--font-heading);
-  font-size: 1.1rem;
+  font-size: 1.08rem;
   font-weight: 600;
   line-height: 1.4;
-  margin-top: 1.75rem;
+  margin-top: 1.85rem;
   margin-bottom: 0.65rem;
   color: var(--text);
 }
 
 .prose-academic p {
   margin-top: 0;
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.15rem;
 }
 
 .prose-academic a {
@@ -183,18 +187,23 @@ html.dark {
   color: var(--muted);
 }
 
-.prose-academic blockquote {
-  margin: 1.5rem 0;
-  padding: 0.9rem 1.25rem;
+/* Quiet callout blocks for math notes, proofs, and key takeaways */
+.prose-academic blockquote,
+.prose-academic .callout {
+  margin: 1.6rem 0;
+  padding: 1rem 1.25rem;
   border-left: 3px solid var(--accent);
   background-color: var(--surface);
   border-top: 1px solid var(--border);
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
+  border-radius: 0.75rem;
   color: var(--text);
+  font-size: 0.95rem;
 }
 
-.prose-academic blockquote p:last-child {
+.prose-academic blockquote p:last-child,
+.prose-academic .callout p:last-child {
   margin-bottom: 0;
 }
 
@@ -203,16 +212,63 @@ html.dark {
   font-size: 0.86em;
   background-color: var(--surface-subtle);
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: 0.375rem;
   padding: 0.12em 0.36em;
   color: var(--text);
+}
+
+.code-block-wrapper {
+  margin: 1.6rem 0;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background-color: var(--surface);
+}
+
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--surface-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.code-copy-btn {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  border-radius: 3px;
+  padding: 0.15rem 0.5rem;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.code-copy-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.code-block-wrapper pre {
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
 }
 
 .prose-academic pre {
   font-family: var(--font-mono);
   font-size: 0.86rem;
-  line-height: 1.6;
-  margin: 1.4rem 0;
+  line-height: 1.62;
+  margin: 1.5rem 0;
   padding: 1rem 1.15rem;
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -265,16 +321,311 @@ html.dark .astro-code span {
   margin: 2rem 0;
 }
 
-/* KaTeX display math overflow & spacing */
+.prose-academic img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+  padding: 0.75rem;
+  background-color: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+/* KaTeX display math overflow & comfortable vertical spacing */
 .prose-academic .katex-display {
-  margin: 1.45rem 0;
-  padding: 0.5rem 0.25rem;
+  margin: 1.75rem 0;
+  padding: 0.65rem 0.5rem;
   overflow-x: auto;
   overflow-y: hidden;
 }
 
 .prose-academic .katex {
   font-size: 1.04em;
+}
+
+/* Native progressive disclosure on project cards (zero JS) */
+.project-summary::-webkit-details-marker {
+  display: none;
+}
+
+.project-summary:hover .summary-arrow {
+  transform: translateX(2px);
+}
+
+.project-details[open] .label-closed {
+  display: none;
+}
+
+.project-details[open] .label-open {
+  display: inline;
+}
+
+.project-details[open] .summary-arrow {
+  transform: rotate(90deg);
+}
+
+/* Clean 1px underline reveal on nav & footer links */
+.nav-underline {
+  position: relative;
+}
+
+.nav-underline::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms ease;
+}
+
+.nav-underline:hover::after,
+.nav-underline[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-underline::after {
+    transition: none !important;
+  }
+
+  .reveal-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .orbital-cw,
+  .orbital-ccw,
+  .hero-node-breathe,
+  .hero-node-breathe-alt,
+  .hero-signal-trace,
+  .blueprint-scan,
+  .blueprint-node-cue,
+  .contact-beacon-ring,
+  .sidebar-wave-drift,
+  .sidebar-wave-drift-alt {
+    animation: none !important;
+  }
+
+  .notes-curve-path {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+
+  .notes-curve-dot {
+    opacity: 0.85 !important;
+    transition: none !important;
+  }
+
+  .timeline-progress {
+    transform: scaleY(1) !important;
+    transition: none !important;
+  }
+}
+
+@keyframes spin-slow-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-slow-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.orbital-cw {
+  animation: spin-slow-cw 34s linear infinite;
+}
+
+.orbital-ccw {
+  animation: spin-slow-ccw 24s linear infinite;
+}
+
+/* 1. About Hero: calm opacity breathing & occasional slow edge signal trace */
+@keyframes hero-breathe {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+@keyframes hero-trace-glide {
+  0% {
+    stroke-dashoffset: 380;
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.65;
+  }
+  62% {
+    stroke-dashoffset: 0;
+    opacity: 0.65;
+  }
+  72%, 100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.hero-node-breathe {
+  animation: hero-breathe 8s ease-in-out infinite;
+}
+
+.hero-node-breathe-alt {
+  animation: hero-breathe 11s ease-in-out infinite -4.5s;
+}
+
+.hero-signal-trace {
+  stroke-dasharray: 2 380;
+  animation: hero-trace-glide 15s ease-in-out infinite;
+}
+
+/* 2. Projects: single calm hairline scan gliding across orthogonal grid */
+@keyframes blueprint-scan-glide {
+  0% {
+    transform: translate3d(-16px, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  90%, 100% {
+    transform: translate3d(132px, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes blueprint-node-highlight {
+  0%, 34%, 64%, 100% {
+    opacity: 0.22;
+  }
+  48% {
+    opacity: 0.78;
+  }
+}
+
+.blueprint-scan {
+  animation: blueprint-scan-glide 12s ease-in-out infinite;
+}
+
+.blueprint-node-cue {
+  animation: blueprint-node-highlight 12s ease-in-out infinite;
+}
+
+/* 3. Notes: one-shot analytical curve draw-in on scroll into view */
+.notes-curve-path {
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  transition: stroke-dashoffset 1800ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+
+[data-drawn="true"] .notes-curve-path,
+html:not(.reveal-ready) .notes-curve-path {
+  stroke-dashoffset: 0;
+}
+
+.notes-curve-dot {
+  opacity: 0;
+  transition: opacity 600ms ease-in-out 1350ms;
+}
+
+[data-drawn="true"] .notes-curve-dot,
+html:not(.reveal-ready) .notes-curve-dot {
+  opacity: 0.85;
+}
+
+/* 4. Experience: scroll-linked 1px vertical timeline fill */
+.timeline-progress {
+  transform: scaleY(0);
+  transform-origin: top center;
+  will-change: transform;
+}
+
+html:not(.reveal-ready) .timeline-progress {
+  transform: scaleY(1);
+}
+
+/* 5. Contact: calm slow expanding availability ring (opacity 0.4 -> 0 over 3.5s) */
+@keyframes beacon-ring-expand {
+  0% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+  80%, 100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+.contact-beacon-ring {
+  animation: beacon-ring-expand 3.5s ease-out infinite;
+}
+
+/* 6. Sidebar: borderless topographic wave drift (12s) */
+@keyframes sidebar-wave-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-130px, 0, 0);
+  }
+}
+
+.sidebar-wave-drift {
+  animation: sidebar-wave-drift 12s linear infinite;
+}
+
+.sidebar-wave-drift-alt {
+  animation: sidebar-wave-drift 18s linear infinite reverse;
+}
+
+/* Smooth staggered entrance animations (progressive: visible without JS) */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition:
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-ready [data-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-ready [data-reveal-delay="1"] {
+  transition-delay: 70ms;
+}
+
+.reveal-ready [data-reveal-delay="2"] {
+  transition-delay: 140ms;
+}
+
+.reveal-ready [data-reveal-delay="3"] {
+  transition-delay: 210ms;
+}
+
+.reveal-ready [data-reveal-delay="4"] {
+  transition-delay: 280ms;
 }
 
 /* Print styles for formal CV output */

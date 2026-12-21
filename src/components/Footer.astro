@@ -1,0 +1,158 @@
+---
+import { NAV_ITEMS, SITE } from '@/data/site';
+import { withBase } from '@/utils/paths';
+import Icon from './Icon.astro';
+
+const archiveLinks = [
+  { label: 'AI & Machine Learning', href: '/notes?category=AI%20%26%20ML', external: false },
+  { label: 'Systems & C++', href: '/projects?category=Systems%2FC%2B%2B', external: false },
+  { label: 'Math & Algorithms', href: '/notes?category=VMO', external: false },
+  { label: 'Dotfiles', href: 'https://github.com/LeatuyrBertyk/dotfiles', external: true },
+];
+---
+
+<footer
+  aria-label="Site footer"
+  class="no-print mt-20 border-t border-slate-200 dark:border-white/[0.08] bg-surface/40 dark:bg-surface/25"
+>
+  <div class="mx-auto max-w-6xl px-5 sm:px-8 pt-12 pb-8">
+    {/* 3-Column Architectural Footer */}
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+      {/* Column 1: Identity & Quick Actions */}
+      <div class="md:col-span-5">
+        <div class="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-accent/25 bg-accent text-surface font-heading text-[11px] font-semibold tracking-[0.08em]"
+          >
+            {SITE.monogram}
+          </span>
+          <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
+            <h2 class="font-heading text-lg font-semibold leading-tight text-ink">
+              {SITE.name}
+            </h2>
+            <span class="font-mono text-[13px] text-muted">@{SITE.handle}</span>
+          </div>
+        </div>
+
+        <p class="mt-3.5 text-[14px] leading-relaxed text-muted dark:text-slate-300/90 max-w-[44ch]">
+          Honors Student in Information Technology (25CNTN), University of Science, VNU-HCM.
+        </p>
+
+        <div class="mt-5 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            data-footer-copy-email={SITE.email}
+            aria-label={`Copy email address ${SITE.email}`}
+            class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#1D4E89] bg-[#1D4E89] px-3.5 py-1.5 font-mono text-[12.5px] text-white transition-all duration-200 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent cursor-pointer"
+          >
+            <span data-copy-icon>
+              <Icon name="copy" class="w-3.5 h-3.5" />
+            </span>
+            <span data-copied-icon class="hidden">
+              <Icon name="check" class="w-3.5 h-3.5" />
+            </span>
+            <span data-copy-label>{SITE.email}</span>
+          </button>
+
+          <a
+            href={withBase(SITE.cvPdfPath)}
+            download="Phan_Gia_Loc_CV.pdf"
+            class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 dark:border-white/[0.12] bg-surface dark:bg-white/[0.03] px-3.5 py-1.5 font-sans text-[12.5px] font-medium text-ink dark:text-slate-200 transition-all duration-200 ease-out hover:border-[#0B2545] hover:bg-[#0B2545] hover:text-white dark:hover:border-sky-400/40 dark:hover:bg-[#1D4E89]/35 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <Icon name="download" class="w-3.5 h-3.5" />
+            <span>Download CV (PDF)</span>
+          </a>
+        </div>
+      </div>
+
+      {/* Column 2: Navigation (exact 5 Header links) */}
+      <div class="md:col-span-3">
+        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-muted">
+          Navigation
+        </h3>
+        <ul class="mt-4 space-y-2.5 text-[14px]">
+          {NAV_ITEMS.map((item) => (
+            <li>
+              <a
+                href={withBase(item.href)}
+                class="nav-underline inline-block font-medium text-muted dark:text-slate-300/85 transition-colors duration-150 hover:text-ink dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Column 3: Archive & Focus */}
+      <div class="md:col-span-4">
+        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-muted">
+          Archive &amp; Focus
+        </h3>
+        <ul class="mt-4 space-y-2.5 text-[14px]">
+          {archiveLinks.map((item) => (
+            <li>
+              <a
+                href={item.external ? item.href : withBase(item.href)}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+                class="group nav-underline inline-flex items-center gap-1 font-medium text-muted dark:text-slate-300/85 transition-colors duration-150 hover:text-ink dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm"
+              >
+                <span>{item.label}</span>
+                {item.external && (
+                  <span
+                    class="inline-block font-mono text-xs opacity-70 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  >
+                    &#8599;
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    {/* Bottom Utility Bar */}
+    <div class="mt-10 pt-6 border-t border-slate-200/80 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-4 text-xs text-muted dark:text-slate-400">
+      <p>
+        &copy; 2026 {SITE.name} &middot; {SITE.location}
+      </p>
+      <p>Built with Astro &amp; Tailwind CSS</p>
+    </div>
+  </div>
+</footer>
+
+<script is:inline>
+  (function () {
+    // Copy email action in Footer
+    document.querySelectorAll('[data-footer-copy-email]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      const email = btn.getAttribute('data-footer-copy-email') || '';
+      const label = btn.querySelector('[data-copy-label]');
+      const copyIcon = btn.querySelector('[data-copy-icon]');
+      const copiedIcon = btn.querySelector('[data-copied-icon]');
+
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(email);
+          if (label) label.textContent = 'Copied to clipboard';
+          if (copyIcon) copyIcon.classList.add('hidden');
+          if (copiedIcon) copiedIcon.classList.remove('hidden');
+
+          setTimeout(() => {
+            if (label) label.textContent = email;
+            if (copyIcon) copyIcon.classList.remove('hidden');
+            if (copiedIcon) copiedIcon.classList.add('hidden');
+          }, 1800);
+        } catch (_) {
+          window.location.href = 'mailto:' + email;
+        }
+      });
+    });
+  })();
+</script>

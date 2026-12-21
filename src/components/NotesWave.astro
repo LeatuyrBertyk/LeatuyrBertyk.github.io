@@ -1,0 +1,74 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = 'h-11 w-32' } = Astro.props;
+---
+
+<div
+  aria-hidden="true"
+  data-notes-curve
+  data-drawn="false"
+  class:list={['no-print pointer-events-none shrink-0 select-none', className]}
+>
+  <svg viewBox="0 0 128 44" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-full w-full">
+    {/* Minimalist coordinate axes (0.75px hairline) */}
+    <g class="stroke-[#0B2545]/22 dark:stroke-slate-300/20" stroke-width="0.75">
+      <line x1="6" y1="35" x2="122" y2="35" />
+      <line x1="64" y1="6" x2="64" y2="38" stroke-dasharray="2 2.5" />
+      {/* Subtle axis tick marks */}
+      <line x1="34" y1="33.5" x2="34" y2="36.5" />
+      <line x1="94" y1="33.5" x2="94" y2="36.5" />
+    </g>
+
+    {/* Single smooth analytical Gaussian bell curve — draws once on scroll into view */}
+    <path
+      d="M 10 34.5 C 28 34.5, 38 33, 46 22 C 52 13.5, 57 9, 64 9 C 71 9, 76 13.5, 82 22 C 90 33, 100 34.5, 118 34.5"
+      class="notes-curve-path stroke-sky-700/75 dark:stroke-sky-300/70"
+      stroke-width="1"
+      stroke-linecap="round"
+    />
+
+    {/* Peak reference dot fading in once the curve finishes drawing */}
+    <circle
+      cx="64"
+      cy="9"
+      r="1.8"
+      class="notes-curve-dot fill-sky-700 dark:fill-sky-300"
+    />
+  </svg>
+</div>
+
+<script is:inline>
+  (function () {
+    const curves = Array.from(document.querySelectorAll('[data-notes-curve]'));
+    if (!curves.length) return;
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced || !('IntersectionObserver' in window)) {
+      curves.forEach((el) => el.setAttribute('data-drawn', 'true'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute('data-drawn', 'true');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+
+    curves.forEach((el) => {
+      if (el.getAttribute('data-drawn') !== 'true') {
+        observer.observe(el);
+      }
+    });
+  })();
+</script>

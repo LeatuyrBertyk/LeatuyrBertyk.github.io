@@ -1,0 +1,49 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = 'h-12 w-12' } = Astro.props;
+---
+
+<div
+  aria-hidden="true"
+  class:list={['no-print pointer-events-none shrink-0 opacity-60 dark:opacity-55 select-none', className]}
+>
+  <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-full w-full">
+    {/* Static precision coordinate axes */}
+    <line x1="40" y1="8" x2="40" y2="72" class="stroke-accent/20 dark:stroke-sky-300/20" stroke-width="0.75" />
+    <line x1="8" y1="40" x2="72" y2="40" class="stroke-accent/20 dark:stroke-sky-300/20" stroke-width="0.75" />
+
+    {/* Outer slow orbital ring */}
+    <g class="orbital-cw" style="transform-origin: 40px 40px;">
+      <circle
+        cx="40"
+        cy="40"
+        r="30"
+        class="stroke-sky-600/35 dark:stroke-sky-400/35"
+        stroke-width="1"
+        stroke-dasharray="4 5"
+      />
+      <circle cx="70" cy="40" r="2.6" class="fill-sky-600 dark:fill-sky-400" />
+      <circle cx="19" cy="19" r="2" class="fill-indigo-600 dark:fill-indigo-400" />
+    </g>
+
+    {/* Inner counter-rotating elliptical orbit */}
+    <g class="orbital-ccw" style="transform-origin: 40px 40px;">
+      <ellipse
+        cx="40"
+        cy="40"
+        rx="20"
+        ry="12"
+        transform="rotate(-30 40 40)"
+        class="stroke-indigo-600/40 dark:stroke-indigo-300/40"
+        stroke-width="1"
+      />
+      <circle cx="57.3" cy="30" r="2.3" class="fill-emerald-600 dark:fill-emerald-400" />
+    </g>
+
+    {/* Center nucleus */}
+    <circle cx="40" cy="40" r="3" class="fill-accent/80 dark:fill-sky-300/80" />
+  </svg>
+</div>

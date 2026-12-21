@@ -17,6 +17,52 @@ export interface HighlightItem {
   detail: string;
 }
 
+export interface StatItem {
+  label: string;
+  value: string;
+  caption: string;
+}
+
+export const PROFILE_STATS: StatItem[] = [
+  {
+    label: 'Program',
+    value: '25CNTN',
+    caption: 'FIT Honors · HCMUS',
+  },
+  {
+    label: 'Olympiad',
+    value: 'VMO 2025',
+    caption: 'National Third Prize',
+  },
+  {
+    label: 'Focus',
+    value: 'AI & Systems',
+    caption: 'ML · Math · C++',
+  },
+];
+
+export interface EducationEntry {
+  emblem: 'hcmus' | 'hlk';
+  institution: string;
+  program: string;
+  period: string;
+}
+
+export const EDUCATION_ENTRIES: EducationEntry[] = [
+  {
+    emblem: 'hcmus',
+    institution: 'VNUHCM - University of Science',
+    program: 'Faculty of Information Technology | Honors Program (25CNTN)',
+    period: '2025 - Present',
+  },
+  {
+    emblem: 'hlk',
+    institution: 'Hoang Le Kha High School for the Gifted, Tay Ninh',
+    program: 'Specialized in Mathematics | TK29',
+    period: '2022 - 2025',
+  },
+];
+
 export const SITE = {
   name: 'Phan Gia Lộc',
   englishName: 'Gia-Loc Phan',
@@ -24,28 +70,30 @@ export const SITE = {
   monogram: 'PGL',
   /**
    * Optional portrait path relative to `public/` (e.g., '/avatar.jpg').
-   * Leave as `null` to display the formal typographic monogram placeholder.
+   * Leave as `null` to display the abstract Deep Learning SVG artwork.
    */
   avatar: null as string | null,
-  role: 'Undergraduate Honors Student (25CNTN)',
-  roleShort: '2nd-Year B.S. Honors Student (25CNTN)',
+  role: 'Honors Student in Information Technology (25CNTN)',
+  roleShort: 'B.S. Honors Student (25CNTN)',
   department: 'Faculty of Information Technology',
   institution: 'University of Science, VNU-HCM (HCMUS)',
   location: 'Ho Chi Minh City, Vietnam',
   tagline: 'Aspiring AI Research Engineer — Olympiad Mathematics, Systems C++, and Machine Learning.',
   description:
-    'Academic and engineering portfolio of Phan Gia Lộc (LeatuyrBertyk), 2nd-year Honors Computer Science student at University of Science, VNU-HCM (HCMUS).',
+    'Academic and engineering portfolio of Phan Gia Lộc (LeatuyrBertyk), Honors Student in Information Technology (25CNTN) at University of Science, VNU-HCM (HCMUS).',
   email: 'phangialoc07@gmail.com',
   github: 'https://github.com/LeatuyrBertyk',
   linkedin: 'https://www.linkedin.com/in/gia-loc-phan-256510304/',
+  kaggle: 'https://www.kaggle.com/phangialoc',
   cvPdfPath: '/CV.pdf',
 };
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'About', href: '/' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Writing & Notes', href: '/writing' },
-  { label: 'CV', href: '/cv' },
+  { label: 'About', href: '/#about' },
+  { label: 'Projects', href: '/#projects' },
+  { label: 'Notes', href: '/#notes' },
+  { label: 'Experience', href: '/#experience' },
+  { label: 'Contact', href: '/#contact' },
 ];
 
 export const SOCIAL_LINKS: SocialLink[] = [
@@ -79,6 +127,37 @@ export const SOCIAL_LINKS: SocialLink[] = [
   },
 ];
 
+export interface FocusCard {
+  title: string;
+  description: string;
+  tone: 'sky' | 'emerald' | 'indigo';
+  icon: 'brain-circuit' | 'terminal' | 'sigma';
+}
+
+export const FOCUS_CARDS: FocusCard[] = [
+  {
+    title: 'AI & Research',
+    description:
+      'Machine Learning, Deep Learning, Computer Vision, and Reinforcement Learning.',
+    tone: 'sky',
+    icon: 'brain-circuit',
+  },
+  {
+    title: 'Systems & Code',
+    description:
+      'C++, Python, algorithms, data structures, and Linux/terminal tooling.',
+    tone: 'emerald',
+    icon: 'terminal',
+  },
+  {
+    title: 'Math Foundation',
+    description:
+      'Combinatorics, Probability, Linear Algebra, and Olympiad geometry/number theory.',
+    tone: 'indigo',
+    icon: 'sigma',
+  },
+];
+
 export const RESEARCH_INTERESTS = [
   {
     area: 'Machine Learning & Deep Learning',
@@ -102,30 +181,29 @@ export const RESEARCH_INTERESTS = [
   },
 ];
 
-export const SELECTED_HIGHLIGHTS: HighlightItem[] = [
-  {
-    period: '2025 – Present',
-    title: 'Honors Program (25CNTN), HCMUS',
-    detail:
-      '2nd-year undergraduate in the Honors Program, Faculty of Information Technology, University of Science, VNU-HCM.',
-  },
-  {
-    period: '2026',
-    title: 'Zalo AI Challenge — LifeMate Track',
-    detail:
-      'Competed on team AIO_HacDaiBangBang building a Vietnamese voice-to-action multi-step tool-calling agent under a strict 6B parameter budget.',
-  },
-  {
-    period: '2025 – 2026',
-    title: 'Stanford CS229 & Student AI Olympiad Preparation',
-    detail:
-      'Completed Stanford CS229 lecture derivations and problem sets alongside structured preparation for the Student AI Olympiad.',
-  },
+export interface SelfStudyItem {
+  label: string;
+  detail: string;
+}
+
+export const HONORS_AND_AWARDS: HighlightItem[] = [
   {
     period: '2025',
-    title: 'Vietnam Mathematical Olympiad (VMO / HSGQG Toán)',
+    title: 'National Third Prize — Vietnam Mathematical Olympiad (VMO / HSGQG Toán)',
+    detail: 'Awarded by the Ministry of Education and Training, Vietnam.',
+  },
+];
+
+export const SELF_STUDY_ITEMS: SelfStudyItem[] = [
+  {
+    label: 'ML Theory',
     detail:
-      'National Third Prize winner representing Hoang Le Kha High School for the Gifted, Tay Ninh.',
+      'Self-study of Stanford CS229 lecture notes & problem sets (GLMs, GDA, SVMs, EM, and learning theory).',
+  },
+  {
+    label: 'Competitive & AI',
+    detail:
+      'Student AI Olympiad preparation and from-scratch Python/C++ implementations.',
   },
 ];
 
@@ -145,7 +223,7 @@ export const CV_DATA = {
       period: '2022 – 2025',
       institution: 'Hoang Le Kha High School for the Gifted',
       location: 'Tay Ninh, Vietnam',
-      degree: 'Specialized Mathematics Track',
+      degree: 'Specialized in Mathematics | TK29',
       details: [
         'Member of the provincial national-olympiad mathematics team.',
       ],
@@ -159,21 +237,16 @@ export const CV_DATA = {
     },
     {
       year: '2026',
-      title: 'Competitor — Zalo AI Challenge (LifeMate Track)',
-      issuer: 'Zalo AI (Team AIO_HacDaiBangBang)',
-    },
-    {
-      year: '2026',
       title: 'Student AI Olympiad Preparation Cohort',
       issuer: 'University of Science, VNU-HCM',
     },
   ],
   independentStudy: [
     {
-      period: '2025 – 2026',
-      title: 'Stanford CS229: Machine Learning',
+      period: 'Self-Study',
+      title: 'Stanford CS229 Lecture Notes & Problem Sets',
       detail:
-        'Completed lecture derivations and problem sets covering generalized linear models, generative discriminant analysis, SVMs, EM algorithm, and learning theory.',
+        'Independent study covering generalized linear models, generative discriminant analysis, SVMs, EM algorithm, and statistical learning foundations.',
     },
     {
       period: '2026',

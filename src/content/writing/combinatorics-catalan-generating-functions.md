@@ -2,7 +2,7 @@
 title: "Ordinary Generating Functions and the Catalan Recurrence"
 description: "Formal power series derivation of the closed-form Catalan numbers via the generalized binomial theorem, paired with the reflection-principle bijection on Dyck paths."
 pubDate: 2026-09-12
-category: "Mathematics"
+category: "VMO"
 tags:
   - combinatorics
   - generating-functions

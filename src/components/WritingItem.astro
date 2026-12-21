@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatDate, withBase } from '@/utils/paths';
+import { estimateReadingTime, formatDate, withBase } from '@/utils/paths';
+import Icon from './Icon.astro';
 
 interface Props {
   entry: CollectionEntry<'writing'>;
@@ -8,43 +9,86 @@ interface Props {
 
 const { entry } = Astro.props;
 const { title, description, pubDate, category, tags } = entry.data;
+const readingTime = estimateReadingTime(entry.body ?? '');
+
+// Tier 1: Crisp, brighter primary domain pills
+const categoryBadge: Record<string, string> = {
+  'AI & ML':
+    'bg-sky-100 text-sky-900 border-sky-300 dark:bg-sky-400/20 dark:text-sky-200 dark:border-sky-300/35',
+  VMO: 'bg-indigo-100 text-indigo-900 border-indigo-300 dark:bg-indigo-400/20 dark:text-indigo-200 dark:border-indigo-300/35',
+};
+
+// Tier 2: Crisp frosted-glass secondary topic pill with playful hover pop
+const secondaryPillClass =
+  'rounded-full border px-2.5 py-0.5 font-sans text-xs font-medium tracking-[0.01em] bg-slate-100 text-slate-800 border-slate-300 dark:bg-white/[0.08] dark:text-slate-100 dark:border-white/[0.16] transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 motion-safe:hover:scale-[1.03] hover:bg-sky-100 hover:border-sky-400 hover:text-sky-950 dark:hover:bg-sky-400/25 dark:hover:border-sky-300/50 dark:hover:text-white';
+
+function getSecondaryTopic(tagList: string[]): string | null {
+  const joined = tagList.join(' ').toLowerCase();
+  if (joined.includes('number-theory')) return 'Number Theory';
+  if (joined.includes('functional-equations')) return 'Algebra';
+  if (joined.includes('combinatorics')) return 'Combinatorics';
+  if (joined.includes('khtn') || joined.includes('geometry')) return 'Olympiad';
+  if (joined.includes('em-algorithm') || joined.includes('gmm')) return 'Probabilistic ML';
+  if (joined.includes('cs229') || joined.includes('glm')) return 'CS229 Notes';
+  return null;
+}
+
+const secondaryTopic = getSecondaryTopic(tags);
 ---
 
-<article class="py-5 first:pt-1 border-b border-line last:border-b-0">
-  <div class="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-5">
+<article
+  data-writing-card
+  data-category={category}
+  data-reveal
+  class="rounded-none py-1.5 first:pt-0 last:pb-0"
+>
+  <a
+    href={withBase(`/notes/${entry.id}`)}
+    class="group flex flex-col md:flex-row md:items-start gap-1.5 md:gap-5 rounded-xl px-3.5 py-3.5 -mx-3.5 transition-colors duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-sky-500/[0.06] dark:hover:bg-sky-400/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+  >
+    {/* Left column: Fixed-width monospace date */}
     <time
       datetime={pubDate.toISOString()}
-      class="font-mono text-xs text-muted shrink-0 sm:w-28"
+      class="font-mono text-[13.5px] text-muted dark:text-slate-400 shrink-0 md:w-32 md:pt-[2px]"
     >
       {formatDate(pubDate)}
     </time>
 
-    <div class="min-w-0 flex-1">
-      <div class="flex flex-wrap items-center gap-2">
-        <h3 class="font-heading text-[1.03rem] font-semibold leading-snug text-ink">
-          <a
-            href={withBase(`/writing/${entry.id}`)}
-            class="hover:text-accent transition-colors"
-          >
-            {title}
-          </a>
+    {/* Right column: Strict 3-row hierarchy across every article */}
+    <div class="flex-1 min-w-0">
+      {/* Row 1: Title on the left + reading time pinned to the right edge */}
+      <div class="flex items-baseline justify-between gap-4">
+        <h3 class="font-heading text-[1rem] font-semibold leading-snug text-ink dark:text-white group-hover:text-accent transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:translate-x-1 inline-flex items-baseline gap-1.5 min-w-0">
+          <span class="min-w-0">{title}</span>
+          <Icon
+            name="arrow-right"
+            class="w-3.5 h-3.5 shrink-0 translate-y-[2px] -translate-x-2 text-accent opacity-0 transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-hover:translate-x-0"
+          />
         </h3>
-        <span class="font-mono text-[0.7rem] text-accent border border-line bg-subtle px-1.5 py-0.5 rounded-[3px]">
-          {category}
+
+        <span class="shrink-0 font-mono text-[13px] text-muted dark:text-slate-400">
+          {readingTime}
         </span>
       </div>
 
-      <p class="mt-1.5 text-sm leading-relaxed text-muted">
+      {/* Row 2: 1-line excerpt */}
+      <p class="mt-1 text-[14.5px] leading-relaxed text-muted dark:text-slate-300/90 line-clamp-1">
         {description}
       </p>
 
-      {tags.length > 0 && (
-        <ul class="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[0.72rem] text-muted/90">
-          {tags.map((tag) => (
-            <li>#{tag}</li>
-          ))}
-        </ul>
-      )}
+      {/* Row 3: Max 2 crisp pills (Tier 1 category + Tier 2 frosted topic) */}
+      <div class="mt-2.5 flex flex-wrap items-center gap-2">
+        <span
+          class:list={[
+            'rounded-full border px-2.5 py-0.5 font-sans text-xs font-medium tracking-[0.01em] transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 motion-safe:hover:scale-[1.03]',
+            categoryBadge[category] ??
+              'bg-slate-100 text-slate-800 border-slate-300 dark:bg-white/[0.08] dark:text-slate-100 dark:border-white/[0.16]',
+          ]}
+        >
+          {category}
+        </span>
+        {secondaryTopic && <span class={secondaryPillClass}>{secondaryTopic}</span>}
+      </div>
     </div>
-  </div>
+  </a>
 </article>
