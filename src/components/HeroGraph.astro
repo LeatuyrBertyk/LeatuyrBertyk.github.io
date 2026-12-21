@@ -1,77 +1,338 @@
 ---
+const nodes = [
+  { id: 0, x: 96, y: 72, rx: 4.5, ry: 3.2, sp: 0.55, ph: 0.3, r: 2.0, tone: 'slate' },
+  { id: 1, x: 176, y: 34, rx: 5.0, ry: 3.0, sp: 0.48, ph: 1.4, r: 2.2, tone: 'sky' },
+  { id: 2, x: 162, y: 132, rx: 4.2, ry: 3.8, sp: 0.62, ph: 2.5, r: 2.0, tone: 'slate' },
+  { id: 3, x: 256, y: 52, rx: 4.8, ry: 3.5, sp: 0.52, ph: 0.9, r: 2.5, tone: 'sky', halo: true },
+  { id: 4, x: 224, y: 112, rx: 4.0, ry: 3.2, sp: 0.60, ph: 3.8, r: 2.5, tone: 'emerald', halo: true },
+  { id: 5, x: 228, y: 188, rx: 4.6, ry: 2.8, sp: 0.45, ph: 5.1, r: 1.9, tone: 'slate' },
+  { id: 6, x: 344, y: 32, rx: 5.2, ry: 2.8, sp: 0.50, ph: 2.1, r: 2.1, tone: 'indigo' },
+  { id: 7, x: 326, y: 108, rx: 4.4, ry: 3.6, sp: 0.58, ph: 4.4, r: 2.4, tone: 'sky', halo: true },
+  { id: 8, x: 292, y: 172, rx: 4.8, ry: 3.2, sp: 0.53, ph: 1.7, r: 2.1, tone: 'emerald' },
+  { id: 9, x: 412, y: 84, rx: 4.2, ry: 3.6, sp: 0.47, ph: 3.2, r: 2.3, tone: 'sky' },
+  { id: 10, x: 392, y: 168, rx: 4.6, ry: 3.2, sp: 0.56, ph: 0.6, r: 2.1, tone: 'indigo' },
+  { id: 11, x: 118, y: 178, rx: 3.8, ry: 3.0, sp: 0.49, ph: 4.9, r: 1.8, tone: 'slate' },
+];
+
+const edges: [number, number][] = [
+  [0, 1],
+  [0, 2],
+  [0, 11],
+  [1, 3],
+  [1, 4],
+  [2, 4],
+  [2, 5],
+  [2, 11],
+  [3, 4],
+  [3, 6],
+  [3, 7],
+  [4, 7],
+  [4, 8],
+  [5, 8],
+  [5, 11],
+  [6, 7],
+  [6, 9],
+  [7, 8],
+  [7, 9],
+  [7, 10],
+  [8, 10],
+  [9, 10],
+];
+
+const nodeFillClass: Record<string, string> = {
+  sky: 'fill-sky-700 dark:fill-sky-300',
+  emerald: 'fill-emerald-700 dark:fill-emerald-300',
+  indigo: 'fill-indigo-700 dark:fill-indigo-300',
+  slate: 'fill-[#0B2545]/55 dark:fill-slate-300/55',
+};
+
+const haloStrokeClass: Record<string, string> = {
+  sky: 'stroke-sky-700/30 dark:stroke-sky-300/30',
+  emerald: 'stroke-emerald-700/30 dark:stroke-emerald-300/30',
+  indigo: 'stroke-indigo-700/30 dark:stroke-indigo-300/30',
+  slate: 'stroke-[#0B2545]/25 dark:stroke-slate-300/25',
+};
 ---
 
 <div
   aria-hidden="true"
-  class="no-print pointer-events-none select-none absolute -top-4 -right-4 w-full sm:w-[70%] h-[250px] sm:h-[290px] overflow-hidden rounded-2xl [mask-image:radial-gradient(ellipse_85%_85%_at_76%_38%,black_32%,transparent_100%)]"
+  data-hero-graph
+  data-graph-payload={JSON.stringify({ nodes, edges })}
+  class="no-print pointer-events-none select-none absolute -top-4 -right-4 w-full sm:w-[72%] h-[250px] sm:h-[290px] overflow-hidden rounded-2xl [mask-image:radial-gradient(ellipse_86%_86%_at_76%_40%,black_36%,transparent_100%)]"
 >
   <svg
+    data-hero-svg
     viewBox="0 0 460 240"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    class="h-full w-full"
+    class="h-full w-full will-change-transform"
     preserveAspectRatio="xMidYMid slice"
   >
     <defs>
-      {/* Subtle 20px background dot-grid (opacity: 0.08) */}
       <pattern id="hero-dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-        <circle cx="10" cy="10" r="0.85" class="fill-[#0B2545] dark:fill-slate-200" fill-opacity="0.08" />
+        <circle cx="10" cy="10" r="0.85" class="fill-[#0B2545] dark:fill-slate-200" fill-opacity="0.09" />
       </pattern>
     </defs>
 
-    {/* Grounding dot-grid inside rounded frame */}
+    {/* Subtle architectural dot-grid */}
     <rect width="460" height="240" fill="url(#hero-dot-grid)" />
 
-    {/* Architectural 0.75px hairline graph edges snapped cleanly to 20px grid */}
-    <g class="stroke-[#0B2545]/22 dark:stroke-slate-300/20" stroke-width="0.75">
-      <line x1="110" y1="70" x2="190" y2="30" />
-      <line x1="110" y1="70" x2="170" y2="130" />
-      <line x1="190" y1="30" x2="270" y2="50" />
-      <line x1="190" y1="30" x2="230" y2="110" />
-      <line x1="170" y1="130" x2="230" y2="110" />
-      <line x1="170" y1="130" x2="230" y2="190" />
-      <line x1="270" y1="50" x2="350" y2="30" />
-      <line x1="270" y1="50" x2="330" y2="110" />
-      <line x1="270" y1="50" x2="230" y2="110" />
-      <line x1="230" y1="110" x2="330" y2="110" />
-      <line x1="230" y1="110" x2="290" y2="170" />
-      <line x1="230" y1="190" x2="290" y2="170" />
-      <line x1="350" y1="30" x2="410" y2="90" />
-      <line x1="330" y1="110" x2="410" y2="90" />
-      <line x1="330" y1="110" x2="390" y2="170" />
-      <line x1="290" y1="170" x2="390" y2="170" />
+    {/* Living graph edges (dynamically tracked to drifting nodes + cursor proximity brightening) */}
+    <g>
+      {edges.map(([a, b], idx) => (
+        <line
+          data-hero-edge={idx}
+          x1={nodes[a].x}
+          y1={nodes[a].y}
+          x2={nodes[b].x}
+          y2={nodes[b].y}
+          class="stroke-[#0B2545] dark:stroke-sky-200"
+          stroke-opacity="0.18"
+          stroke-width="1"
+        />
+      ))}
     </g>
 
-    {/* Single slow, subtle signal dot gliding occasionally along an edge path */}
-    <path
-      d="M110 70 L190 30 L270 50 L330 110 L410 90"
-      class="hero-signal-trace stroke-sky-700 dark:stroke-sky-300"
-      stroke-width="2.2"
-      stroke-linecap="round"
-    />
-
-    {/* Static secondary graph nodes */}
-    <g class="fill-[#0B2545]/35 dark:fill-slate-300/35">
-      <circle cx="110" cy="70" r="1.8" />
-      <circle cx="170" cy="130" r="1.8" />
-      <circle cx="230" cy="190" r="1.6" />
-      <circle cx="350" cy="30" r="1.8" />
-      <circle cx="290" cy="170" r="1.8" />
-      <circle cx="390" cy="170" r="1.8" />
+    {/* Continuous multi-hop data pulses traveling smoothly along graph routes */}
+    <g>
+      <g data-hero-pulse="0">
+        <circle cx={nodes[0].x} cy={nodes[0].y} r="4.5" class="stroke-sky-600/40 dark:stroke-sky-300/45" stroke-width="0.9" />
+        <circle cx={nodes[0].x} cy={nodes[0].y} r="2.1" class="fill-sky-600 dark:fill-sky-300" />
+      </g>
+      <g data-hero-pulse="1">
+        <circle cx={nodes[2].x} cy={nodes[2].y} r="4.2" class="stroke-emerald-600/40 dark:stroke-emerald-300/45" stroke-width="0.9" />
+        <circle cx={nodes[2].x} cy={nodes[2].y} r="2.0" class="fill-emerald-600 dark:fill-emerald-300" />
+      </g>
+      <g data-hero-pulse="2">
+        <circle cx={nodes[6].x} cy={nodes[6].y} r="4.2" class="stroke-indigo-600/40 dark:stroke-indigo-300/45" stroke-width="0.9" />
+        <circle cx={nodes[6].x} cy={nodes[6].y} r="1.9" class="fill-indigo-600 dark:fill-indigo-300" />
+      </g>
+      <g data-hero-pulse="3">
+        <circle cx={nodes[11].x} cy={nodes[11].y} r="4.0" class="stroke-sky-600/35 dark:stroke-sky-300/40" stroke-width="0.9" />
+        <circle cx={nodes[11].x} cy={nodes[11].y} r="1.9" class="fill-sky-600 dark:fill-sky-300" />
+      </g>
     </g>
 
-    {/* Ultra-gentle opacity-breathing focal nodes (0.4 -> 0.75 over 8s–11s) */}
-    <g class="hero-node-breathe">
-      <circle cx="270" cy="50" r="6" class="stroke-sky-700/25 dark:stroke-sky-300/25" stroke-width="0.75" />
-      <circle cx="270" cy="50" r="2.2" class="fill-sky-700 dark:fill-sky-300" />
-      <circle cx="410" cy="90" r="2" class="fill-sky-700 dark:fill-sky-300" />
-    </g>
-
-    <g class="hero-node-breathe-alt">
-      <circle cx="230" cy="110" r="6" class="stroke-emerald-700/25 dark:stroke-emerald-300/25" stroke-width="0.75" />
-      <circle cx="230" cy="110" r="2.2" class="fill-emerald-700 dark:fill-emerald-300" />
-      <circle cx="190" cy="30" r="1.9" class="fill-[#0B2545] dark:fill-slate-200" />
-      <circle cx="330" cy="110" r="2.1" class="fill-sky-700 dark:fill-sky-300" />
+    {/* Gently orbiting nodes */}
+    <g>
+      {nodes.map((node) => (
+        <g data-hero-node={node.id}>
+          {node.halo && (
+            <circle
+              data-hero-halo
+              cx={node.x}
+              cy={node.y}
+              r="6.5"
+              class={haloStrokeClass[node.tone]}
+              stroke-width="0.9"
+            />
+          )}
+          <circle
+            data-hero-dot
+            cx={node.x}
+            cy={node.y}
+            r={node.r}
+            class={nodeFillClass[node.tone]}
+            fill-opacity="0.72"
+          />
+        </g>
+      ))}
     </g>
   </svg>
 </div>
+
+<script is:inline>
+  (function () {
+    function initHeroGraph() {
+      const wrap = document.querySelector('[data-hero-graph]');
+      const svg = wrap?.querySelector('[data-hero-svg]');
+      if (!wrap || !svg) return;
+      if (wrap.dataset.graphBound === 'true') return;
+      wrap.dataset.graphBound = 'true';
+
+      let payload = null;
+      try {
+        payload = JSON.parse(wrap.getAttribute('data-graph-payload') || 'null');
+      } catch (_) {}
+      if (!payload || !Array.isArray(payload.nodes) || !Array.isArray(payload.edges)) return;
+      const nodes = payload.nodes;
+      const edges = payload.edges;
+
+      const prefersReduced =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) return;
+
+      const edgeEls = Array.from(svg.querySelectorAll('[data-hero-edge]'));
+      const nodeGroups = Array.from(svg.querySelectorAll('[data-hero-node]')).map((g) => ({
+        dot: g.querySelector('[data-hero-dot]'),
+        halo: g.querySelector('[data-hero-halo]'),
+      }));
+      const pulseGroups = Array.from(svg.querySelectorAll('[data-hero-pulse]')).map((g) => ({
+        circles: Array.from(g.querySelectorAll('circle')),
+      }));
+
+      // Distinct multi-hop routes for continuous pulses
+      const routes = [
+        { path: [0, 1, 3, 7, 9], speed: 0.34, offset: 0.0 },
+        { path: [2, 4, 7, 10, 8, 4], speed: 0.28, offset: 0.35 },
+        { path: [6, 3, 4, 2, 0], speed: 0.31, offset: 0.68 },
+        { path: [11, 5, 8, 10, 9, 6], speed: 0.26, offset: 0.18 },
+      ];
+
+      // Mouse parallax & proximity state bound to parent #about section
+      const host = wrap.closest('#about') || wrap.parentElement;
+      let targetPx = 0;
+      let targetPy = 0;
+      let curPx = 0;
+      let curPy = 0;
+      let pointerActive = false;
+      let pointerSvgX = -999;
+      let pointerSvgY = -999;
+
+      if (host) {
+        host.addEventListener(
+          'pointermove',
+          (e) => {
+            const hRect = host.getBoundingClientRect();
+            const nx = (e.clientX - hRect.left) / Math.max(1, hRect.width) - 0.5;
+            const ny = (e.clientY - hRect.top) / Math.max(1, hRect.height) - 0.5;
+            targetPx = nx * -11;
+            targetPy = ny * -8;
+
+            const sRect = svg.getBoundingClientRect();
+            if (sRect.width > 0 && sRect.height > 0) {
+              pointerSvgX = ((e.clientX - sRect.left) / sRect.width) * 460;
+              pointerSvgY = ((e.clientY - sRect.top) / sRect.height) * 240;
+              pointerActive = true;
+            }
+          },
+          { passive: true }
+        );
+
+        host.addEventListener('pointerleave', () => {
+          targetPx = 0;
+          targetPy = 0;
+          pointerActive = false;
+        });
+      }
+
+      const positions = nodes.map((n) => ({ x: n.x, y: n.y }));
+      let visible = true;
+      let rafId = 0;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const t = (now - startTime) / 1000;
+
+        // Smooth mouse parallax interpolation
+        curPx += (targetPx - curPx) * 0.08;
+        curPy += (targetPy - curPy) * 0.08;
+        svg.style.transform =
+          'translate3d(' + curPx.toFixed(2) + 'px, ' + curPy.toFixed(2) + 'px, 0)';
+
+        // 1. Update node elliptical orbits
+        for (let i = 0; i < nodes.length; i += 1) {
+          const n = nodes[i];
+          const angle = t * n.sp + n.ph;
+          const x = n.x + Math.cos(angle) * n.rx;
+          const y = n.y + Math.sin(angle * 0.85) * n.ry;
+          positions[i].x = x;
+          positions[i].y = y;
+
+          const g = nodeGroups[i];
+          if (g.dot) {
+            g.dot.setAttribute('cx', x.toFixed(2));
+            g.dot.setAttribute('cy', y.toFixed(2));
+
+            let prox = 0;
+            if (pointerActive) {
+              const dist = Math.hypot(x - pointerSvgX, y - pointerSvgY);
+              if (dist < 105) prox = 1 - dist / 105;
+            }
+            const radius = n.r + prox * 1.1;
+            g.dot.setAttribute('r', radius.toFixed(2));
+            g.dot.setAttribute('fill-opacity', (0.68 + prox * 0.32).toFixed(2));
+          }
+          if (g.halo) {
+            g.halo.setAttribute('cx', x.toFixed(2));
+            g.halo.setAttribute('cy', y.toFixed(2));
+            const pulseR = 6.2 + Math.sin(t * 1.4 + n.ph) * 1.1;
+            g.halo.setAttribute('r', pulseR.toFixed(2));
+          }
+        }
+
+        // 2. Update edges & proximity brightening
+        for (let i = 0; i < edges.length; i += 1) {
+          const [aIdx, bIdx] = edges[i];
+          const pA = positions[aIdx];
+          const pB = positions[bIdx];
+          const el = edgeEls[i];
+          el.setAttribute('x1', pA.x.toFixed(2));
+          el.setAttribute('y1', pA.y.toFixed(2));
+          el.setAttribute('x2', pB.x.toFixed(2));
+          el.setAttribute('y2', pB.y.toFixed(2));
+
+          let edgeOp = 0.18;
+          if (pointerActive) {
+            const mx = (pA.x + pB.x) * 0.5;
+            const my = (pA.y + pB.y) * 0.5;
+            const dist = Math.hypot(mx - pointerSvgX, my - pointerSvgY);
+            if (dist < 115) {
+              edgeOp = 0.18 + (1 - dist / 115) * 0.42;
+            }
+          }
+          el.setAttribute('stroke-opacity', edgeOp.toFixed(3));
+        }
+
+        // 3. Update multi-hop traveling data pulses
+        for (let r = 0; r < routes.length; r += 1) {
+          const route = routes[r];
+          const segCount = route.path.length - 1;
+          const progress = (t * route.speed + route.offset * segCount) % segCount;
+          const segIdx = Math.floor(progress);
+          const localT = progress - segIdx;
+          const fromPos = positions[route.path[segIdx]];
+          const toPos = positions[route.path[segIdx + 1]];
+
+          const px = fromPos.x + (toPos.x - fromPos.x) * localT;
+          const py = fromPos.y + (toPos.y - fromPos.y) * localT;
+
+          const circles = pulseGroups[r]?.circles || [];
+          for (let c = 0; c < circles.length; c += 1) {
+            circles[c].setAttribute('cx', px.toFixed(2));
+            circles[c].setAttribute('cy', py.toFixed(2));
+          }
+        }
+
+        if (visible) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      }
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            visible = entries.some((e) => e.isIntersecting);
+            if (visible && !rafId) {
+              rafId = window.requestAnimationFrame(tick);
+            } else if (!visible && rafId) {
+              window.cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+          },
+          { threshold: 0.01 }
+        );
+        io.observe(wrap);
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initHeroGraph);
+    } else {
+      initHeroGraph();
+    }
+    document.addEventListener('astro:page-load', initHeroGraph);
+  })();
+</script>

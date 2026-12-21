@@ -17,9 +17,10 @@ import Icon from '@/components/Icon.astro';
 interface Props {
   title?: string;
   description?: string;
+  layout?: 'sidebar' | 'wide';
 }
 
-const { title, description = SITE.description } = Astro.props;
+const { title, description = SITE.description, layout = 'sidebar' } = Astro.props;
 const pageTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} (${SITE.handle})`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://leatuyrbertyk.github.io');
 ---
@@ -76,18 +77,26 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://leatuyrb
     {/* Seamless Full-Width Fixed Header */}
     <Header currentPath={Astro.url.pathname} />
 
-    {/* Main Two-Column Content Area (clears h-16 fixed header cleanly) */}
-    <div class="flex-1 mx-auto w-full max-w-6xl px-5 sm:px-8 pt-24 lg:pt-28 pb-4 print-full">
-      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14 print-full">
-        {/* Left Sticky Sidebar */}
-        <Sidebar />
-
-        {/* Right Scrollable Main Column */}
+    {/* Main Content Area (clears h-16 fixed header cleanly) */}
+    {layout === 'wide' ? (
+      <div class="flex-1 mx-auto w-full max-w-5xl px-5 sm:px-8 pt-24 lg:pt-28 pb-4 print-full">
         <main id="main-content" class="min-w-0">
           <slot />
         </main>
       </div>
-    </div>
+    ) : (
+      <div class="flex-1 mx-auto w-full max-w-6xl px-5 sm:px-8 pt-24 lg:pt-28 pb-4 print-full">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14 print-full">
+          {/* Left Sticky Sidebar */}
+          <Sidebar />
+
+          {/* Right Scrollable Main Column */}
+          <main id="main-content" class="min-w-0">
+            <slot />
+          </main>
+        </div>
+      </div>
+    )}
 
     {/* Structured 3-Column Editorial Footer */}
     <Footer />

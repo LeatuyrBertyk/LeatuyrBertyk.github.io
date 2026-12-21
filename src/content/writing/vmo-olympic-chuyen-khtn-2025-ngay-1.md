@@ -2,13 +2,10 @@
 title: "Lời giải đề thi Olympic chuyên KHTN 2025 — Ngày 1"
 description: "Lời giải đầy đủ 4 bài toán ngày 1 kỳ thi Olympic chuyên KHTN 2025 (Ngày 10/05/2025): dãy số truy hồi phần nguyên, phương trình đa thức, hình học phẳng và bất đẳng thức."
 pubDate: 2025-05-10
-category: "VMO"
 tags:
-  - vmo
-  - khtn-2025
-  - sequences
-  - geometry
-  - inequalities
+  - VMO
+  - Olympiad
+  - Geometry
 ---
 
 *Tác giả lời giải: Leatuyr Bertyk — Ngày 10 tháng 5 năm 2025.*

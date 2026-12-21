@@ -10,14 +10,14 @@ import rehypeKatex from 'rehype-katex';
 // (username.github.io/repo-name) via environment variables in CI.
 const site = process.env.SITE_URL || 'https://leatuyrbertyk.github.io';
 const base = process.env.BASE_PATH || '/';
-const notesRedirectTarget = base.endsWith('/') ? `${base}notes` : `${base}/notes`;
+const writingRedirectTarget = base.endsWith('/') ? `${base}writing` : `${base}/writing`;
 
 export default defineConfig({
   site,
   base,
   output: 'static',
   redirects: {
-    '/writing': notesRedirectTarget,
+    '/notes': writingRedirectTarget,
   },
   integrations: [
     mdx(),

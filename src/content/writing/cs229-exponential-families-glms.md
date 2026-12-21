@@ -2,12 +2,10 @@
 title: "Exponential Families and Generalized Linear Models"
 description: "CS229 study notes deriving the cumulant properties of exponential families and showing how Gaussian, Bernoulli, and Categorical models unify under canonical link functions."
 pubDate: 2026-10-18
-category: "AI & ML"
 tags:
-  - cs229
-  - exponential-family
-  - glm
-  - statistics
+  - ML
+  - CS229
+  - Statistics
 ---
 
 ## Definition of the Exponential Family

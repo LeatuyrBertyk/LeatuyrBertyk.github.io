@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { withBase } from '@/utils/paths';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -20,19 +21,26 @@ const {
   highlights,
   repoUrl,
   demoUrl,
+  courseOrContext,
+  thumbnail,
+  thumbnailAlt,
 } = project.data;
+
+const thumbnailSrc = thumbnail ? withBase(thumbnail) : null;
+const previewAlt = thumbnailAlt ?? `${title} preview`;
 
 const panelId = idPrefix
   ? `project-panel-${idPrefix}-${project.id}`
   : `project-panel-${project.id}`;
 
-// Tier 1: Crisp, high-clarity primary domain pills
+// Tier 1: Crisp, high-clarity atomic category pills
 const categoryTone: Record<string, string> = {
-  'AI/ML':
+  AI: 'bg-sky-100 text-sky-900 border-sky-300 dark:bg-sky-400/20 dark:text-sky-200 dark:border-sky-300/35',
+  Agent:
     'bg-sky-100 text-sky-900 border-sky-300 dark:bg-sky-400/20 dark:text-sky-200 dark:border-sky-300/35',
-  'Math & Tools':
+  Tooling:
     'bg-indigo-100 text-indigo-900 border-indigo-300 dark:bg-indigo-400/20 dark:text-indigo-200 dark:border-indigo-300/35',
-  'Systems/C++':
+  Systems:
     'bg-slate-100 text-slate-800 border-slate-300 dark:bg-white/[0.10] dark:text-slate-100 dark:border-white/[0.20]',
 };
 
@@ -67,10 +75,107 @@ const statusStyle = getStatusStyle(status, active);
   data-project-card
   data-expanded="false"
   data-category={category}
+  data-tags={Array.from(new Set([category, ...tech])).join('|')}
   data-reveal
   data-reveal-delay={revealDelay}
-  class="group flex flex-col rounded-3xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.025] p-7 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-1 hover:border-slate-300 dark:hover:border-white/[0.20] hover:bg-slate-50/40 dark:hover:bg-white/[0.035] data-[expanded=true]:border-slate-300 dark:data-[expanded=true]:border-white/[0.20] dark:data-[expanded=true]:bg-white/[0.035]"
+  class="group flex flex-col rounded-3xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.025] p-6 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-1 hover:border-slate-300 dark:hover:border-white/[0.20] hover:bg-slate-50/40 dark:hover:bg-white/[0.035] data-[expanded=true]:border-slate-300 dark:data-[expanded=true]:border-white/[0.20] dark:data-[expanded=true]:bg-white/[0.035]"
 >
+  {/* Top Preview Banner: Optional Project Thumbnail or Deep Navy Geometric Placeholder */}
+  <div class="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-white/[0.08] bg-[#0A192F] mb-5">
+    {thumbnailSrc && (
+      <img
+        src={thumbnailSrc}
+        alt={previewAlt}
+        loading="lazy"
+        decoding="async"
+        onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');"
+        class="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.03]"
+      />
+    )}
+
+    <div
+      aria-hidden="true"
+      class:list={[
+        'relative h-full w-full overflow-hidden bg-[#0A192F] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.03]',
+        thumbnailSrc && 'hidden',
+      ]}
+    >
+      {/* Subtle orthogonal architectural grid */}
+      <svg
+        viewBox="0 0 320 200"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        class="absolute inset-0 h-full w-full"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <g stroke="#94A3B8" stroke-opacity="0.11" stroke-width="0.75">
+          <path d="M0 40H320M0 80H320M0 120H320M0 160H320" />
+          <path d="M64 0V200M128 0V200M192 0V200M256 0V200" />
+        </g>
+
+        {(category === 'AI' || category === 'Agent') && (
+          <g stroke="#60A5FA" stroke-opacity="0.34" stroke-width="1.2">
+            <line x1="72" y1="68" x2="156" y2="52" />
+            <line x1="72" y1="68" x2="156" y2="108" />
+            <line x1="72" y1="132" x2="156" y2="108" />
+            <line x1="72" y1="132" x2="156" y2="148" />
+            <line x1="156" y1="52" x2="244" y2="88" />
+            <line x1="156" y1="108" x2="244" y2="88" />
+            <line x1="156" y1="148" x2="244" y2="124" />
+            <circle cx="72" cy="68" r="4.5" fill="#0A192F" stroke="#7DD3FC" stroke-opacity="0.75" />
+            <circle cx="72" cy="132" r="4.5" fill="#0A192F" stroke="#7DD3FC" stroke-opacity="0.75" />
+            <circle cx="156" cy="52" r="4.5" fill="#0A192F" stroke="#7DD3FC" stroke-opacity="0.75" />
+            <circle cx="156" cy="108" r="5" fill="#1D4E89" stroke="#7DD3FC" stroke-opacity="0.9" />
+            <circle cx="156" cy="148" r="4.5" fill="#0A192F" stroke="#7DD3FC" stroke-opacity="0.75" />
+            <circle cx="244" cy="88" r="5" fill="#0A192F" stroke="#7DD3FC" stroke-opacity="0.85" />
+            <circle cx="244" cy="124" r="4.5" fill="#0A192F" stroke="#7DD3FC" stroke-opacity="0.7" />
+          </g>
+        )}
+
+        {category === 'Tooling' && (
+          <g>
+            <line x1="36" y1="148" x2="284" y2="148" stroke="#94A3B8" stroke-opacity="0.28" stroke-width="1" />
+            <line x1="64" y1="32" x2="64" y2="168" stroke="#94A3B8" stroke-opacity="0.28" stroke-width="1" />
+            <path
+              d="M64 138 C112 136, 134 56, 178 56 S238 128, 276 96"
+              stroke="#818CF8"
+              stroke-opacity="0.65"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+            <path
+              d="M64 144 C118 110, 168 84, 276 62"
+              stroke="#60A5FA"
+              stroke-opacity="0.35"
+              stroke-width="1.1"
+              stroke-dasharray="4 4"
+            />
+            <circle cx="178" cy="56" r="4" fill="#0A192F" stroke="#A5B4FC" stroke-width="1.4" />
+          </g>
+        )}
+
+        {category === 'Systems' && (
+          <g stroke="#60A5FA" stroke-opacity="0.36" stroke-width="1.2">
+            <rect x="64" y="48" width="76" height="44" rx="6" fill="#112645" fill-opacity="0.55" />
+            <rect x="172" y="48" width="84" height="44" rx="6" fill="#112645" fill-opacity="0.4" />
+            <rect x="116" y="116" width="96" height="40" rx="6" fill="#112645" fill-opacity="0.5" />
+            <path d="M140 70 H172 M102 92 V136 H116 M214 92 V136 H212" stroke="#7DD3FC" stroke-opacity="0.55" />
+            <circle cx="172" cy="70" r="2.5" fill="#7DD3FC" />
+            <circle cx="116" cy="136" r="2.5" fill="#7DD3FC" />
+          </g>
+        )}
+      </svg>
+
+      {/* Quiet bottom-left context tag */}
+      <div class="absolute inset-x-4 bottom-3 flex items-center justify-between gap-2">
+        <span class="truncate font-mono text-[10.5px] uppercase tracking-[0.12em] text-slate-300/75">
+          {courseOrContext ?? category}
+        </span>
+        <span class="font-mono text-[10.5px] text-sky-300/65 shrink-0">{year}</span>
+      </div>
+    </div>
+  </div>
+
   {/* Top row: Category pill + Status pill + Year */}
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex flex-wrap items-center gap-2">

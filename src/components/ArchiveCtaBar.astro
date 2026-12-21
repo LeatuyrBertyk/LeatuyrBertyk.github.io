@@ -1,0 +1,40 @@
+---
+import { withBase } from '@/utils/paths';
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  title: string;
+  meta: string;
+  actionLabel: string;
+  class?: string;
+}
+
+const { href, title, meta, actionLabel, class: className = '' } = Astro.props;
+---
+
+<a
+  href={withBase(href)}
+  data-reveal
+  class:list={[
+    'group mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-4 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-slate-300 hover:bg-slate-50/75 dark:border-white/[0.08] dark:bg-white/[0.02] dark:hover:border-white/[0.20] dark:hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+    className,
+  ]}
+>
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 min-w-0">
+    <span class="font-heading text-[15px] font-semibold text-ink dark:text-white group-hover:text-accent dark:group-hover:text-sky-300 transition-colors duration-150">
+      {title}
+    </span>
+    <span class="font-mono text-xs text-muted dark:text-slate-400">
+      {meta}
+    </span>
+  </div>
+
+  <span class="inline-flex items-center gap-1.5 shrink-0 font-sans text-[13.5px] font-medium text-accent dark:text-sky-300 group-hover:text-accent-hover dark:group-hover:text-sky-200 transition-colors duration-150">
+    <span>{actionLabel}</span>
+    <Icon
+      name="arrow-right"
+      class="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+    />
+  </span>
+</a>

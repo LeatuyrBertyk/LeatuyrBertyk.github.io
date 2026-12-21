@@ -23,7 +23,7 @@ const normalizedCurrent = normalizePath(currentPath);
 const isHome = normalizedCurrent === '/' || normalizedCurrent === '/about';
 
 interface HeaderLink {
-  id: 'about' | 'projects' | 'notes' | 'experience' | 'contact';
+  id: 'about' | 'projects' | 'writing' | 'experience' | 'contact';
   label: string;
   href: string;
   sectionAnchor?: string;
@@ -31,8 +31,18 @@ interface HeaderLink {
 
 const navLinks: HeaderLink[] = [
   { id: 'about', label: 'About', href: '/#about', sectionAnchor: 'about' },
-  { id: 'projects', label: 'Projects', href: '/#projects', sectionAnchor: 'projects' },
-  { id: 'notes', label: 'Notes', href: '/#notes', sectionAnchor: 'notes' },
+  {
+    id: 'projects',
+    label: 'Projects',
+    href: isHome ? '/#projects' : '/projects',
+    sectionAnchor: isHome ? 'projects' : undefined,
+  },
+  {
+    id: 'writing',
+    label: 'Writing',
+    href: isHome ? '/#writing' : '/writing',
+    sectionAnchor: isHome ? 'writing' : undefined,
+  },
   { id: 'experience', label: 'Experience', href: '/#experience', sectionAnchor: 'experience' },
   { id: 'contact', label: 'Contact', href: '/#contact', sectionAnchor: 'contact' },
 ];
@@ -43,7 +53,7 @@ function isInitialActive(link: HeaderLink): boolean {
       return isHome;
     case 'projects':
       return normalizedCurrent === '/projects' || normalizedCurrent.startsWith('/projects/');
-    case 'notes':
+    case 'writing':
       return (
         normalizedCurrent === '/writing' ||
         normalizedCurrent.startsWith('/writing/') ||
@@ -247,9 +257,34 @@ const pillInactive =
       }
 
       const header = document.querySelector('header[data-is-home]');
-      if (!header || header.dataset.isHome !== 'true') return;
+      if (!header) return;
 
-      const sectionIds = ['about', 'projects', 'notes', 'experience', 'contact'];
+      if (header.dataset.isHome !== 'true') {
+        const cleanPathname = (p) => p.replace(/\/+$/, '') || '/';
+        const currentCleanPath = cleanPathname(window.location.pathname);
+
+        header.querySelectorAll('[data-nav-link]').forEach((el) => {
+          if (el.dataset.archiveBound === 'true') return;
+          el.dataset.archiveBound = 'true';
+          el.addEventListener('click', (e) => {
+            const href = el.getAttribute('href') || '';
+            if (!href || href.includes('#')) return;
+            try {
+              const targetUrl = new URL(href, window.location.origin);
+              if (cleanPathname(targetUrl.pathname) === currentCleanPath) {
+                e.preventDefault();
+                const prefersReduced =
+                  window.matchMedia &&
+                  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+              }
+            } catch (_) {}
+          });
+        });
+        return;
+      }
+
+      const sectionIds = ['about', 'projects', 'writing', 'experience', 'contact'];
       const sections = sectionIds
         .map((id) => document.getElementById(id))
         .filter((el) => el instanceof HTMLElement);

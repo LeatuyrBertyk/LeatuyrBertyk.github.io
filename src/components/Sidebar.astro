@@ -8,8 +8,8 @@ import Icon from './Icon.astro';
   aria-label="Profile sidebar"
   class="no-print lg:sticky lg:top-24 lg:self-start"
 >
-  {/* Clean Typographic Identity + Borderless Animated Sine-Wave Divider */}
-  <div class="relative">
+  {/* Clean Typographic Identity + Live Dual-Layer Phase Wave Divider */}
+  <div class="relative" data-sidebar-identity>
     <div>
       <p class="font-heading text-2xl font-bold leading-tight tracking-tight text-ink">
         <a
@@ -27,10 +27,11 @@ import Icon from './Icon.astro';
       </p>
     </div>
 
-    {/* Ultra-faint borderless animated topographic / sine-wave SVG divider */}
+    {/* Dual-layered undulating phase wave (reacts gently to hover over identity block) */}
     <div
       aria-hidden="true"
-      class="pointer-events-none select-none mt-5 h-7 w-full overflow-hidden opacity-25 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
+      data-sidebar-wave
+      class="pointer-events-none select-none mt-5 h-7 w-full overflow-hidden opacity-45 dark:opacity-40 transition-opacity duration-300 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
     >
       <svg
         viewBox="0 0 260 28"
@@ -44,21 +45,21 @@ import Icon from './Icon.astro';
           y1="14"
           x2="260"
           y2="14"
-          class="stroke-slate-400 dark:stroke-slate-500"
-          stroke-width="0.65"
-          stroke-opacity="0.55"
+          class="stroke-slate-400/55 dark:stroke-slate-500/45"
+          stroke-width="0.75"
         />
         <path
-          d="M 0 14 C 24 6, 41 6, 65 14 S 106 22, 130 14 S 171 6, 195 14 S 236 22, 260 14 S 301 6, 325 14 S 366 22, 390 14"
-          class="sidebar-wave-drift stroke-sky-700 dark:stroke-sky-300"
-          stroke-width="1"
+          data-wave-primary
+          d="M 0 14 C 24 8, 41 8, 65 14 S 106 20, 130 14 S 171 8, 195 14 S 236 20, 260 14"
+          class="stroke-sky-700/80 dark:stroke-sky-300/75"
+          stroke-width="1.15"
           stroke-linecap="round"
         />
         <path
-          d="M 0 16 C 24 10.5, 41 10.5, 65 16 S 106 21.5, 130 16 S 171 10.5, 195 16 S 236 21.5, 260 16 S 301 10.5, 325 16 S 366 21.5, 390 16"
-          class="sidebar-wave-drift-alt stroke-slate-600 dark:stroke-sky-200/70"
-          stroke-width="0.75"
-          stroke-dasharray="2.5 3.5"
+          data-wave-secondary
+          d="M 0 15.5 C 28 10.5, 48 10.5, 76 15.5 S 124 20.5, 152 15.5 S 200 10.5, 228 15.5 S 252 19, 260 15.5"
+          class="stroke-slate-500/70 dark:stroke-slate-300/45"
+          stroke-width="1"
           stroke-linecap="round"
         />
       </svg>
@@ -112,3 +113,103 @@ import Icon from './Icon.astro';
     </ul>
   </nav>
 </aside>
+
+<script is:inline>
+  (function () {
+    function initSidebarWave() {
+      const identity = document.querySelector('[data-sidebar-identity]');
+      const waveWrap = identity?.querySelector('[data-sidebar-wave]');
+      const primary = waveWrap?.querySelector('[data-wave-primary]');
+      const secondary = waveWrap?.querySelector('[data-wave-secondary]');
+      if (!identity || !waveWrap || !primary || !secondary) return;
+      if (waveWrap.dataset.waveBound === 'true') return;
+      waveWrap.dataset.waveBound = 'true';
+
+      const prefersReduced =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) return;
+
+      let hovered = false;
+      let ampScale = 1;
+      let speedScale = 1;
+      let phase1 = 0;
+      let phase2 = 1.2;
+      let lastTime = performance.now();
+      let visible = true;
+      let rafId = 0;
+
+      identity.addEventListener('pointerenter', () => {
+        hovered = true;
+        waveWrap.classList.add('opacity-70', 'dark:opacity-65');
+      });
+      identity.addEventListener('pointerleave', () => {
+        hovered = false;
+        waveWrap.classList.remove('opacity-70', 'dark:opacity-65');
+      });
+
+      function buildWavePath(amp, freq, phase, yCenter, harmonicAmp) {
+        const steps = 40;
+        let d = '';
+        for (let i = 0; i <= steps; i += 1) {
+          const x = (i / steps) * 260;
+          const t = (x / 260) * Math.PI * 2 * freq;
+          const y =
+            yCenter +
+            Math.sin(t + phase) * amp +
+            Math.sin(t * 1.75 - phase * 0.65) * harmonicAmp;
+          d += (i === 0 ? 'M ' : ' L ') + x.toFixed(1) + ' ' + y.toFixed(2);
+        }
+        return d;
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const targetAmp = hovered ? 1.48 : 1.0;
+        const targetSpeed = hovered ? 1.95 : 1.0;
+        ampScale += (targetAmp - ampScale) * Math.min(1, dt * 6);
+        speedScale += (targetSpeed - speedScale) * Math.min(1, dt * 5);
+
+        phase1 += dt * 1.35 * speedScale;
+        phase2 -= dt * 0.92 * speedScale;
+
+        primary.setAttribute('d', buildWavePath(4.8 * ampScale, 2.0, phase1, 14, 1.1 * ampScale));
+        secondary.setAttribute(
+          'd',
+          buildWavePath(3.6 * ampScale, 1.65, phase2, 14.8, 0.85 * ampScale)
+        );
+
+        if (visible) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      }
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            visible = entries.some((e) => e.isIntersecting);
+            if (visible && !rafId) {
+              lastTime = performance.now();
+              rafId = window.requestAnimationFrame(tick);
+            } else if (!visible && rafId) {
+              window.cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+          },
+          { threshold: 0.01 }
+        );
+        io.observe(waveWrap);
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSidebarWave);
+    } else {
+      initSidebarWave();
+    }
+    document.addEventListener('astro:page-load', initSidebarWave);
+  })();
+</script>

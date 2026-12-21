@@ -2,12 +2,9 @@
 title: "Tìm tất cả số nguyên dương n sao cho 2n^2 | a^n - 1 với mọi gcd(a, n) = 1"
 description: "Lời giải trọn vẹn bài toán chia hết số học sử dụng bổ đề LTE, định lý Thặng dư Trung Hoa và căn nguyên thủy modulo p để xác định tập nghiệm {2, 6, 42, 1806}."
 pubDate: 2025-04-02
-category: "VMO"
 tags:
-  - number-theory
-  - vmo
-  - lte
-  - primitive-roots
+  - VMO
+  - Number Theory
 ---
 
 ## Bài toán

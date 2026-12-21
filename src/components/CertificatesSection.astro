@@ -1,0 +1,258 @@
+---
+import { CERTIFICATES } from '@/data/certificates';
+import { withBase } from '@/utils/paths';
+import Icon from './Icon.astro';
+---
+
+{CERTIFICATES.length > 0 && (
+  <div data-reveal class="mt-7 pt-6 border-t border-line/80">
+    <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-muted mb-4">
+      Certificates
+    </p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {CERTIFICATES.map((cert) => {
+        const imgSrc = withBase(cert.image);
+        const imgAlt = cert.alt ?? `${cert.title} certificate issued by ${cert.issuer}`;
+        return (
+          <article class="group flex flex-col rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.025] p-3.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:border-slate-300 dark:hover:border-white/[0.20] hover:bg-slate-50/40 dark:hover:bg-white/[0.035]">
+            <button
+              type="button"
+              data-cert-trigger
+              data-cert-src={imgSrc}
+              data-cert-alt={imgAlt}
+              data-cert-title={cert.title}
+              data-cert-issuer={cert.issuer}
+              data-cert-date={cert.date}
+              data-cert-verify={cert.verifyUrl}
+              aria-label={`Zoom preview of ${cert.title} certificate`}
+              class="group/thumb relative block w-full aspect-[16/10] rounded-xl overflow-hidden border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#0A192F] cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <img
+                src={imgSrc}
+                alt={imgAlt}
+                loading="lazy"
+                decoding="async"
+                onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');"
+                class="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.02]"
+              />
+
+              {/* Graceful fallback frame if an image ever fails to load */}
+              <div
+                aria-hidden="true"
+                class="hidden absolute inset-0 flex flex-col justify-between p-4 bg-[#0A192F] text-left"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 rounded-full border border-sky-300/25 bg-sky-400/10 px-2.5 py-0.5 font-sans text-[11px] font-medium text-sky-200">
+                    <Icon name="kaggle" class="w-3 h-3" />
+                    <span>{cert.issuer}</span>
+                  </span>
+                  <span class="font-mono text-[11px] text-slate-400">{cert.date}</span>
+                </div>
+                <div>
+                  <p class="font-heading text-sm font-semibold text-white line-clamp-2">
+                    {cert.title}
+                  </p>
+                  <p class="mt-1 font-mono text-[11px] text-sky-300/80">
+                    View Certificate &#8599;
+                  </p>
+                </div>
+              </div>
+
+              {/* Subtle hover zoom cue */}
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute right-2.5 top-2.5 inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-900/15 bg-white/90 text-slate-800 dark:border-white/20 dark:bg-[#071326]/80 dark:text-slate-100 opacity-0 transition-opacity duration-200 group-hover/thumb:opacity-100 group-focus-visible/thumb:opacity-100"
+              >
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 3h6v6" />
+                  <path d="m21 3-7 7" />
+                  <path d="M9 21H3v-6" />
+                  <path d="m3 21 7-7" />
+                </svg>
+              </span>
+            </button>
+
+            <div class="mt-3 flex flex-1 flex-col px-0.5">
+              <h3 class="font-heading text-[14.5px] font-semibold leading-snug text-ink dark:text-white">
+                {cert.title}
+              </h3>
+
+              <div class="mt-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-1 rounded-full border border-sky-200/90 bg-sky-50/90 px-2.5 py-0.5 font-sans text-[11px] font-medium tracking-[0.01em] text-sky-900 dark:border-sky-300/20 dark:bg-sky-400/10 dark:text-sky-200">
+                    {cert.issuer}
+                  </span>
+                  <span class="font-mono text-[12px] text-muted dark:text-slate-400">
+                    {cert.date}
+                  </span>
+                </div>
+
+                <a
+                  href={cert.verifyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group/verify inline-flex items-center gap-1 font-sans text-[12.5px] font-medium text-accent hover:text-accent-hover transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm shrink-0"
+                >
+                  <span>Verify</span>
+                  <span
+                    class="inline-block transition-transform duration-150 group-hover/verify:translate-x-0.5 group-hover/verify:-translate-y-0.5"
+                    aria-hidden="true"
+                  >
+                    &#8599;
+                  </span>
+                </a>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    {/* Zero-dependency accessible click-to-zoom Lightbox */}
+    <div
+      id="cert-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cert-lightbox-title"
+      aria-hidden="true"
+      class="no-print fixed inset-0 z-[80] hidden items-center justify-center bg-[#040B16]/85 p-4 sm:p-8 backdrop-blur-sm"
+    >
+      <div
+        data-cert-dialog
+        class="relative w-full max-w-4xl rounded-2xl border border-white/[0.12] bg-[#071326] p-3 sm:p-4 text-slate-100"
+      >
+        <button
+          type="button"
+          data-cert-close
+          aria-label="Close certificate preview"
+          class="absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.14] bg-[#071326]/90 text-slate-200 transition-colors duration-150 hover:border-white/30 hover:bg-white/[0.12] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 cursor-pointer"
+        >
+          <Icon name="close" class="w-4 h-4" />
+        </button>
+
+        <div class="overflow-hidden rounded-xl border border-white/[0.10] bg-white flex items-center justify-center">
+          <img
+            id="cert-lightbox-img"
+            src=""
+            alt=""
+            class="max-h-[75vh] w-full object-contain"
+          />
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
+          <div class="min-w-0">
+            <h3
+              id="cert-lightbox-title"
+              class="font-heading text-[15px] font-semibold leading-snug text-white truncate"
+            />
+            <p class="mt-0.5 flex items-center gap-2 text-xs text-slate-300">
+              <span
+                id="cert-lightbox-issuer"
+                class="rounded-full border border-sky-300/20 bg-sky-400/10 px-2 py-0.5 font-sans text-[11px] font-medium text-sky-200"
+              />
+              <span id="cert-lightbox-date" class="font-mono text-slate-400" />
+            </p>
+          </div>
+
+          <a
+            id="cert-lightbox-verify"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.06] px-3.5 py-1.5 font-sans text-xs font-medium text-slate-100 transition-colors duration-150 hover:border-sky-300/40 hover:bg-[#1D4E89] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+          >
+            <span>Open on Kaggle</span>
+            <span aria-hidden="true">&#8599;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        function initCertLightbox() {
+          const modal = document.getElementById('cert-lightbox');
+          if (!modal || modal.dataset.bound === 'true') return;
+          modal.dataset.bound = 'true';
+
+          const imgEl = document.getElementById('cert-lightbox-img');
+          const titleEl = document.getElementById('cert-lightbox-title');
+          const issuerEl = document.getElementById('cert-lightbox-issuer');
+          const dateEl = document.getElementById('cert-lightbox-date');
+          const verifyEl = document.getElementById('cert-lightbox-verify');
+          const closeBtn = modal.querySelector('[data-cert-close]');
+          let lastTrigger = null;
+
+          function openModal(trigger) {
+            const src = trigger.getAttribute('data-cert-src') || '';
+            if (!src) return;
+
+            lastTrigger = trigger;
+            if (imgEl) {
+              imgEl.setAttribute('src', src);
+              imgEl.setAttribute('alt', trigger.getAttribute('data-cert-alt') || '');
+            }
+            if (titleEl) titleEl.textContent = trigger.getAttribute('data-cert-title') || '';
+            if (issuerEl) issuerEl.textContent = trigger.getAttribute('data-cert-issuer') || '';
+            if (dateEl) dateEl.textContent = trigger.getAttribute('data-cert-date') || '';
+
+            const verifyUrl = trigger.getAttribute('data-cert-verify') || '';
+            if (verifyEl) {
+              if (verifyUrl) {
+                verifyEl.setAttribute('href', verifyUrl);
+                verifyEl.classList.remove('hidden');
+              } else {
+                verifyEl.setAttribute('href', '#');
+                verifyEl.classList.add('hidden');
+              }
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            if (closeBtn instanceof HTMLElement) closeBtn.focus();
+          }
+
+          function closeModal() {
+            if (modal.classList.contains('hidden')) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            if (lastTrigger instanceof HTMLElement) {
+              lastTrigger.focus();
+              lastTrigger = null;
+            }
+          }
+
+          document.querySelectorAll('[data-cert-trigger]').forEach((btn) => {
+            btn.addEventListener('click', () => openModal(btn));
+          });
+
+          if (closeBtn) {
+            closeBtn.addEventListener('click', closeModal);
+          }
+
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+          });
+
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+              closeModal();
+            }
+          });
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initCertLightbox);
+        } else {
+          initCertLightbox();
+        }
+        document.addEventListener('astro:page-load', initCertLightbox);
+      })();
+    </script>
+  </div>
+)}

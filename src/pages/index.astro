@@ -7,7 +7,9 @@ import ProjectsBlueprint from '@/components/ProjectsBlueprint.astro';
 import NotesWave from '@/components/NotesWave.astro';
 import ProjectItem from '@/components/ProjectItem.astro';
 import WritingItem from '@/components/WritingItem.astro';
+import ArchiveCtaBar from '@/components/ArchiveCtaBar.astro';
 import EducationEmblem from '@/components/EducationEmblem.astro';
+import CertificatesSection from '@/components/CertificatesSection.astro';
 import ContactSection from '@/components/ContactSection.astro';
 import Icon from '@/components/Icon.astro';
 import {
@@ -17,14 +19,22 @@ import {
   SELF_STUDY_ITEMS,
   SITE,
 } from '@/data/site';
-import { withBase } from '@/utils/paths';
 
 const allProjects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
 );
-const featuredProjects = allProjects.filter((p) => p.data.featured);
+const featuredProjects = allProjects.filter((p) => p.data.featured).slice(0, 4);
 const featuredLeft = featuredProjects.filter((_, idx) => idx % 2 === 0);
 const featuredRight = featuredProjects.filter((_, idx) => idx % 2 === 1);
+
+const categoryOrder = ['AI', 'Agent', 'Systems', 'Tooling'];
+const presentCategories = Array.from(new Set(allProjects.map((p) => p.data.category))).sort(
+  (a, b) => categoryOrder.indexOf(a) - categoryOrder.indexOf(b)
+);
+const projectTopicsSummary =
+  presentCategories.length > 1
+    ? `${presentCategories.slice(0, -1).join(', ')} & ${presentCategories.at(-1)}`
+    : (presentCategories[0] ?? 'Engineering');
 
 const allWriting = (await getCollection('writing', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -135,22 +145,10 @@ const focusToneStyles = {
     </div>
   </section>
 
-  {/* 2. PROJECTS — Featured Engineering Work */}
+  {/* 2. PROJECTS — Curated Featured Highlights + Full-Width Editorial Archive CTA */}
   <section id="projects" aria-labelledby="projects-heading" class="mt-14 pt-10 border-t border-line scroll-mt-20">
-    <SectionHeader eyebrow="Projects" title="Selected Engineering Work" id="projects-heading">
-      <div slot="action" class="flex items-center gap-3 shrink-0">
-        <ProjectsBlueprint class="hidden sm:block h-10 w-28" />
-        <a
-          href={withBase('/projects')}
-          class="group inline-flex items-center gap-1.5 rounded-full border border-line dark:border-white/[0.14] bg-surface px-3.5 py-1.5 font-sans text-[13px] font-medium text-accent transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:border-sky-500/50 dark:hover:border-sky-300/50 hover:text-accent-hover shrink-0"
-        >
-          <span>View all projects</span>
-          <Icon
-            name="arrow-right"
-            class="w-3.5 h-3.5 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-          />
-        </a>
-      </div>
+    <SectionHeader eyebrow="Selected Projects" title="Featured Engineering Work" id="projects-heading">
+      <ProjectsBlueprint slot="action" class="hidden sm:block h-10 w-28 shrink-0" />
     </SectionHeader>
 
     {/* Mobile: single vertical stack in original order */}
@@ -185,31 +183,37 @@ const focusToneStyles = {
         ))}
       </div>
     </div>
+
+    <ArchiveCtaBar
+      href="/projects"
+      title="View all projects"
+      meta={`${allProjects.length} total · ${projectTopicsSummary}`}
+      actionLabel="Browse archive"
+    />
   </section>
 
-  {/* 3. NOTES — Recent Expositions */}
-  <section id="notes" aria-labelledby="writing-heading" class="mt-14 pt-10 border-t border-line scroll-mt-20">
-    <SectionHeader eyebrow="Notes" title="Recent Expositions" id="writing-heading">
-      <div slot="action" class="flex items-center gap-3 shrink-0">
-        <NotesWave class="hidden sm:block h-10 w-28" />
-        <a
-          href={withBase('/notes')}
-          class="group inline-flex items-center gap-1.5 rounded-full border border-line dark:border-white/[0.14] bg-surface px-3.5 py-1.5 font-sans text-[13px] font-medium text-accent transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:border-indigo-500/50 dark:hover:border-indigo-300/50 hover:text-accent-hover shrink-0"
-        >
-          <span>View all notes</span>
-          <Icon
-            name="arrow-right"
-            class="w-3.5 h-3.5 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-          />
-        </a>
-      </div>
+  {/* 3. WRITING — Recent Writing Highlights (Calm Typography Rows, No Filter Bar) + Archive CTA */}
+  <section id="writing" aria-labelledby="writing-heading" class="mt-14 pt-10 border-t border-line scroll-mt-20">
+    <SectionHeader eyebrow="Recent Writing" title="Notes, Derivations & Olympiad Solutions" id="writing-heading">
+      <NotesWave slot="action" class="hidden sm:block h-10 w-28 shrink-0" />
     </SectionHeader>
 
-    <div class="divide-y divide-line dark:divide-white/[0.08]">
-      {recentWriting.map((entry) => (
-        <WritingItem entry={entry} />
-      ))}
-    </div>
+    {recentWriting.length > 0 ? (
+      <div class="divide-y divide-line dark:divide-white/[0.08]">
+        {recentWriting.map((entry) => (
+          <WritingItem entry={entry} tagMode="link" />
+        ))}
+      </div>
+    ) : (
+      <p class="text-[14.5px] text-muted">No writing published yet.</p>
+    )}
+
+    <ArchiveCtaBar
+      href="/writing"
+      title="View all writing"
+      meta={`${allWriting.length} entries · Browse all notes, derivations & Olympiad solutions`}
+      actionLabel="Filter by topic"
+    />
   </section>
 
   {/* 4. EXPERIENCE — Education, Honors & Self-Study with Animated Timeline Rail */}
@@ -238,8 +242,8 @@ const focusToneStyles = {
       </div>
 
       <ul class="space-y-6">
-        {EDUCATION_ENTRIES.map((edu) => (
-          <li class="relative flex items-start gap-4">
+        {EDUCATION_ENTRIES.map((edu, idx) => (
+          <li data-timeline-item="inactive" class="relative flex items-start gap-4">
             <span
               aria-hidden="true"
               data-timeline-node
@@ -249,7 +253,11 @@ const focusToneStyles = {
               <EducationEmblem emblem={edu.emblem} />
             </div>
 
-            <div class="min-w-0 flex-1">
+            <div
+              data-timeline-content
+              style={`transition-delay: ${idx * 45}ms;`}
+              class="min-w-0 flex-1"
+            >
               <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-4">
                 <h3 class="font-heading text-[1.06rem] font-semibold leading-snug text-ink">
                   {edu.institution}
@@ -273,8 +281,11 @@ const focusToneStyles = {
           Honors &amp; Awards
         </p>
         <ol class="space-y-2.5">
-          {HONORS_AND_AWARDS.map((item) => (
-            <li class="relative flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-6">
+          {HONORS_AND_AWARDS.map((item, idx) => (
+            <li
+              data-timeline-item="inactive"
+              class="relative flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-6"
+            >
               <span
                 aria-hidden="true"
                 data-timeline-node
@@ -283,7 +294,11 @@ const focusToneStyles = {
               <span class="font-mono text-[13.5px] text-muted shrink-0 sm:w-32">
                 {item.period}
               </span>
-              <p class="text-[14.5px] leading-relaxed text-muted">
+              <p
+                data-timeline-content
+                style={`transition-delay: ${idx * 45}ms;`}
+                class="text-[14.5px] leading-relaxed text-muted"
+              >
                 <strong class="font-medium text-ink">{item.title}</strong>
               </p>
             </li>
@@ -310,24 +325,27 @@ const focusToneStyles = {
         ))}
       </dl>
     </div>
+
+    {/* Certificates (Kaggle & Future Credentials) */}
+    <CertificatesSection />
   </section>
 
   {/* 5. CONTACT */}
   <ContactSection />
 
-  {/* Scroll-linked 1px Experience timeline progress updater (60fps rAF, reduced-motion aware) */}
+  {/* Scroll-linked 1px Experience timeline progress + active node ping + text stagger */}
   <script is:inline>
     (function () {
       const container = document.querySelector('[data-experience-timeline]');
       const progressEl = container?.querySelector('[data-timeline-progress]');
       if (!container || !(progressEl instanceof HTMLElement)) return;
 
-      const nodes = Array.from(container.querySelectorAll('[data-timeline-node]'));
+      const items = Array.from(container.querySelectorAll('[data-timeline-item]'));
       const activeNodeClasses = [
-        'border-[#1D4E89]/65',
-        'bg-[#1D4E89]/15',
-        'dark:border-sky-300/70',
-        'dark:bg-sky-400/20',
+        'border-[#1D4E89]',
+        'bg-[#1D4E89]/20',
+        'dark:border-sky-300',
+        'dark:bg-sky-400/25',
       ];
       const inactiveNodeClasses = [
         'border-slate-300',
@@ -339,19 +357,37 @@ const focusToneStyles = {
       const prefersReduced =
         window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      function setNodeActive(node, active) {
+      function setItemActive(item, active) {
+        const wasActive = item.getAttribute('data-timeline-item') === 'active';
+        const node = item.querySelector('[data-timeline-node]');
+
         if (active) {
-          node.classList.remove(...inactiveNodeClasses);
-          node.classList.add(...activeNodeClasses);
+          item.setAttribute('data-timeline-item', 'active');
+          if (node) {
+            node.classList.remove(...inactiveNodeClasses);
+            node.classList.add(...activeNodeClasses);
+            if (!wasActive && !prefersReduced && node.dataset.pinged !== 'true') {
+              node.dataset.pinged = 'true';
+              node.classList.add('timeline-node-ping');
+              node.addEventListener(
+                'animationend',
+                () => node.classList.remove('timeline-node-ping'),
+                { once: true }
+              );
+            }
+          }
         } else {
-          node.classList.remove(...activeNodeClasses);
-          node.classList.add(...inactiveNodeClasses);
+          item.setAttribute('data-timeline-item', 'inactive');
+          if (node) {
+            node.classList.remove(...activeNodeClasses);
+            node.classList.add(...inactiveNodeClasses);
+          }
         }
       }
 
       if (prefersReduced) {
         progressEl.style.transform = 'scaleY(1)';
-        nodes.forEach((n) => setNodeActive(n, true));
+        items.forEach((item) => setItemActive(item, true));
         return;
       }
 
@@ -359,7 +395,7 @@ const focusToneStyles = {
 
       function updateTimeline() {
         const rect = container.getBoundingClientRect();
-        const anchorY = window.innerHeight * 0.72;
+        const anchorY = window.innerHeight * 0.76;
         const total = Math.max(1, rect.height - 28);
         const passed = anchorY - (rect.top + 16);
         const ratio = Math.min(1, Math.max(0, passed / total));
@@ -367,9 +403,11 @@ const focusToneStyles = {
         progressEl.style.transform = 'scaleY(' + ratio.toFixed(4) + ')';
 
         const fillBottomY = rect.top + 16 + total * ratio;
-        nodes.forEach((node) => {
+        items.forEach((item) => {
+          const node = item.querySelector('[data-timeline-node]');
+          if (!node) return;
           const nRect = node.getBoundingClientRect();
-          setNodeActive(node, nRect.top + nRect.height / 2 <= fillBottomY + 2);
+          setItemActive(item, nRect.top + nRect.height / 2 <= fillBottomY + 4);
         });
       }
 

@@ -22,15 +22,29 @@ const profiles: { label: string; handle: string; href: string; icon: IconName }[
   data-reveal
   class="mt-16 scroll-mt-20"
 >
-  {/* Solid Elevated Closing CTA Card with Static Ultra-Faint Top Inner Highlight */}
-  <div class="rounded-3xl p-7 sm:p-9 md:p-11 bg-white dark:bg-[#0B182E] border border-slate-200 dark:border-white/[0.08] border-t-slate-300/90 dark:border-t-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-9 md:gap-12 items-start">
-      {/* Left Column: Calm Availability Indicator + Copy Email + Profiles */}
+  {/* Solid Elevated Closing CTA Card with Reactive 1px Radial Hairline Accent */}
+  <div
+    data-contact-card
+    class="relative overflow-hidden rounded-3xl p-7 sm:p-9 md:p-11 bg-white dark:bg-[#0B182E] border border-slate-200 dark:border-white/[0.08] border-t-slate-300/90 dark:border-t-white/[0.14]"
+  >
+    {/* Subtle mouse-following radial hairline highlight clipped strictly to 1px border & inner surface */}
+    <div
+      aria-hidden="true"
+      class="contact-reactive-rim pointer-events-none absolute inset-0 rounded-3xl"
+    />
+    <div
+      aria-hidden="true"
+      class="contact-reactive-surface pointer-events-none absolute inset-0 rounded-3xl"
+    />
+
+    <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-9 md:gap-12 items-start">
+      {/* Left Column: Living Double-Concentric Availability Radar + Copy Email + Profiles */}
       <div class="md:col-span-5 flex flex-col">
-        {/* Calm 6px Availability Indicator with Slow Expanding Ring (3.5s) */}
+        {/* Calm 6px Availability Indicator with Crisp Double Concentric Ripple (3s) */}
         <div class="inline-flex items-center gap-2 self-start rounded-full border border-slate-200 dark:border-white/[0.10] bg-slate-50/80 dark:bg-white/[0.03] px-3 py-1 mb-4">
-          <span class="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
-            <span class="contact-beacon-ring absolute inset-0 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+          <span class="relative flex h-2 w-2 items-center justify-center shrink-0" aria-hidden="true">
+            <span class="contact-beacon-ring absolute inset-0 rounded-full border border-emerald-500/80 dark:border-emerald-400/80" />
+            <span class="contact-beacon-ring-secondary absolute inset-0 rounded-full border border-emerald-500/70 dark:border-emerald-400/70" />
             <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500 dark:bg-emerald-400" />
           </span>
           <span class="font-sans text-xs font-medium tracking-[0.01em] text-muted dark:text-slate-300">
@@ -182,11 +196,7 @@ const profiles: { label: string; handle: string; href: string; icon: IconName }[
             />
           </div>
 
-          <div class="pt-1 flex flex-wrap items-center justify-between gap-4">
-            <p class="font-mono text-xs text-muted">
-              Drafts via <span class="text-ink/85">mailto:{SITE.email}</span>
-            </p>
-
+          <div class="mt-4 flex items-center">
             <button
               type="submit"
               class="group inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full border border-[#1D4E89] bg-[#1D4E89] px-4 py-2 font-sans text-[13.5px] font-medium tracking-[0.01em] text-white transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_20px_-8px_rgba(29,78,137,0.65)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent cursor-pointer"
@@ -259,6 +269,39 @@ const profiles: { label: string; handle: string; href: string; icon: IconName }[
           '&body=' +
           encodeURIComponent(bodyLines.join('\n'));
         window.location.href = url;
+      });
+    }
+
+    // Subtle mouse-following radial hairline highlight on #contact card (60fps rAF)
+    const contactCard = document.querySelector('[data-contact-card]');
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (contactCard instanceof HTMLElement && !prefersReduced && contactCard.dataset.reactiveBound !== 'true') {
+      contactCard.dataset.reactiveBound = 'true';
+      let rafPending = false;
+      let nextX = 0;
+      let nextY = 0;
+
+      contactCard.addEventListener(
+        'pointermove',
+        (e) => {
+          const rect = contactCard.getBoundingClientRect();
+          nextX = e.clientX - rect.left;
+          nextY = e.clientY - rect.top;
+          if (rafPending) return;
+          rafPending = true;
+          window.requestAnimationFrame(() => {
+            contactCard.style.setProperty('--mx', nextX.toFixed(1) + 'px');
+            contactCard.style.setProperty('--my', nextY.toFixed(1) + 'px');
+            contactCard.style.setProperty('--m-opacity', '1');
+            rafPending = false;
+          });
+        },
+        { passive: true }
+      );
+
+      contactCard.addEventListener('pointerleave', () => {
+        contactCard.style.setProperty('--m-opacity', '0');
       });
     }
   })();

@@ -2,11 +2,9 @@
 title: "Phương trình hàm f(xy^n + f(y)^{2n}) = f(x)f(y)^n + (yf(y))^n trên R^+"
 description: "Lời giải phương trình hàm của Leatuyr Bertyk trên Group Hướng tới Olympic Toán VN bằng kỹ thuật thêm biến, xây dựng quan hệ cộng tính dịch chuyển và nguyên lý kẹp."
 pubDate: 2025-04-20
-category: "VMO"
 tags:
-  - functional-equations
-  - vmo
-  - algebra
+  - VMO
+  - Algebra
 ---
 
 ## Bài toán

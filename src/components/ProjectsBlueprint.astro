@@ -4,22 +4,25 @@ interface Props {
 }
 
 const { class: className = 'h-11 w-32' } = Astro.props;
+
+const intersections = [
+  { x: 32, y: 16 },
+  { x: 64, y: 16 },
+  { x: 96, y: 16 },
+  { x: 32, y: 32 },
+  { x: 64, y: 32 },
+  { x: 96, y: 32 },
+];
 ---
 
 <div
   aria-hidden="true"
+  data-projects-blueprint
   class:list={['no-print pointer-events-none shrink-0 select-none overflow-hidden rounded-lg', className]}
 >
   <svg viewBox="0 0 128 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-full w-full">
-    <defs>
-      <linearGradient id="bp-scan-fade" x1="0" y1="0" x2="16" y2="0" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="currentColor" stop-opacity="0" />
-        <stop offset="100%" stop-color="currentColor" stop-opacity="0.22" />
-      </linearGradient>
-    </defs>
-
-    {/* Crisp orthogonal hairline coordinate grid (16px intervals, ~12–18% muted opacity) */}
-    <g class="stroke-[#0B2545]/16 dark:stroke-slate-200/12" stroke-width="0.75">
+    {/* Crisp 1px orthogonal hairline coordinate grid (16px intervals) */}
+    <g class="stroke-[#0B2545]/16 dark:stroke-slate-200/14" stroke-width="0.9">
       <rect x="0.5" y="0.5" width="127" height="47" rx="5.5" />
       <line x1="16" y1="0" x2="16" y2="48" />
       <line x1="32" y1="0" x2="32" y2="48" />
@@ -32,30 +35,249 @@ const { class: className = 'h-11 w-32' } = Astro.props;
       <line x1="0" y1="32" x2="128" y2="32" />
     </g>
 
-    {/* Precision registration crosshairs at select grid intersections */}
-    <g class="stroke-[#0B2545]/30 dark:stroke-sky-300/28" stroke-width="0.75">
-      <line x1="29" y1="16" x2="35" y2="16" />
-      <line x1="32" y1="13" x2="32" y2="19" />
-      <line x1="93" y1="32" x2="99" y2="32" />
-      <line x1="96" y1="29" x2="96" y2="35" />
+    {/* Subtle precision registration ticks */}
+    <g class="stroke-[#0B2545]/28 dark:stroke-sky-300/25" stroke-width="0.85">
+      <line x1="13" y1="16" x2="19" y2="16" />
+      <line x1="16" y1="13" x2="16" y2="19" />
+      <line x1="109" y1="32" x2="115" y2="32" />
+      <line x1="112" y1="29" x2="112" y2="35" />
     </g>
 
-    {/* Subtle center intersection cue that softly illuminates as the scan passes */}
-    <g class="blueprint-node-cue">
-      <circle
-        cx="64"
-        cy="16"
-        r="3.2"
-        class="stroke-sky-700/60 dark:stroke-sky-300/65"
-        stroke-width="0.75"
+    {/* 3 live signal packets traveling along orthogonal circuit paths */}
+    <g>
+      {/* Packet 1: Sky blue */}
+      <line
+        data-bp-tail="0"
+        x1="0"
+        y1="16"
+        x2="14"
+        y2="16"
+        class="stroke-sky-700 dark:stroke-sky-300"
+        stroke-width="1.25"
+        stroke-linecap="round"
+        stroke-opacity="0.72"
       />
-      <circle cx="64" cy="16" r="1.2" class="fill-sky-700 dark:fill-sky-300" />
+      <circle data-bp-head="0" cx="14" cy="16" r="1.8" class="fill-sky-700 dark:fill-sky-300" />
+
+      {/* Packet 2: Emerald */}
+      <line
+        data-bp-tail="1"
+        x1="128"
+        y1="32"
+        x2="114"
+        y2="32"
+        class="stroke-emerald-700 dark:stroke-emerald-300"
+        stroke-width="1.25"
+        stroke-linecap="round"
+        stroke-opacity="0.68"
+      />
+      <circle data-bp-head="1" cx="114" cy="32" r="1.7" class="fill-emerald-700 dark:fill-emerald-300" />
+
+      {/* Packet 3: Indigo */}
+      <line
+        data-bp-tail="2"
+        x1="32"
+        y1="48"
+        x2="32"
+        y2="36"
+        class="stroke-indigo-700 dark:stroke-indigo-300"
+        stroke-width="1.25"
+        stroke-linecap="round"
+        stroke-opacity="0.65"
+      />
+      <circle data-bp-head="2" cx="32" cy="36" r="1.6" class="fill-indigo-700 dark:fill-indigo-300" />
     </g>
 
-    {/* Single slow-moving hairline scan line gliding across every 12s */}
-    <g class="blueprint-scan text-sky-700 dark:text-sky-300">
-      <rect x="0" y="1" width="16" height="46" fill="url(#bp-scan-fade)" />
-      <line x1="16" y1="1" x2="16" y2="47" stroke="currentColor" stroke-opacity="0.38" stroke-width="0.75" />
+    {/* Intersection nodes that briefly illuminate when a signal packet passes through */}
+    <g>
+      {intersections.map((pt, idx) => (
+        <g data-bp-node={idx} data-x={pt.x} data-y={pt.y} style="opacity: 0.28;">
+          <circle
+            cx={pt.x}
+            cy={pt.y}
+            r="3.2"
+            class="stroke-sky-700 dark:stroke-sky-300"
+            stroke-width="1"
+          />
+          <circle cx={pt.x} cy={pt.y} r="1.2" class="fill-sky-700 dark:fill-sky-300" />
+        </g>
+      ))}
     </g>
   </svg>
 </div>
+
+<script is:inline>
+  (function () {
+    function initBlueprints() {
+      const blueprints = Array.from(document.querySelectorAll('[data-projects-blueprint]'));
+      if (!blueprints.length) return;
+
+      const prefersReduced =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) return;
+
+      // Orthogonal circuit routes on the 16px grid
+      const packetConfigs = [
+        {
+          // Enters left -> turns down at (64,16) -> exits right on y=32
+          points: [
+            [0, 16],
+            [64, 16],
+            [64, 32],
+            [128, 32],
+          ],
+          speed: 34, // px/s
+          offset: 0,
+          tailLen: 14,
+        },
+        {
+          // Enters right on y=32 -> turns up at (96,32) -> goes left along y=16 -> exits left
+          points: [
+            [128, 32],
+            [96, 32],
+            [96, 16],
+            [0, 16],
+          ],
+          speed: 29,
+          offset: 56,
+          tailLen: 12,
+        },
+        {
+          // Enters bottom at x=32 -> goes up to (32,16) -> turns right to (96,16) -> exits top at x=96
+          points: [
+            [32, 48],
+            [32, 16],
+            [96, 16],
+            [96, 0],
+          ],
+          speed: 25,
+          offset: 28,
+          tailLen: 11,
+        },
+      ];
+
+      // Precompute segment lengths
+      const routes = packetConfigs.map((cfg) => {
+        const segs = [];
+        let total = 0;
+        for (let i = 0; i < cfg.points.length - 1; i += 1) {
+          const [x1, y1] = cfg.points[i];
+          const [x2, y2] = cfg.points[i + 1];
+          const len = Math.hypot(x2 - x1, y2 - y1);
+          segs.push({ x1, y1, x2, y2, len, start: total, end: total + len });
+          total += len;
+        }
+        return { ...cfg, segs, total };
+      });
+
+      function sampleRoute(route, dist) {
+        const clamped = ((dist % route.total) + route.total) % route.total;
+        for (let i = 0; i < route.segs.length; i += 1) {
+          const s = route.segs[i];
+          if (clamped <= s.end || i === route.segs.length - 1) {
+            const frac = s.len > 0 ? (clamped - s.start) / s.len : 0;
+            const x = s.x1 + (s.x2 - s.x1) * frac;
+            const y = s.y1 + (s.y2 - s.y1) * frac;
+            const tailDist = Math.max(s.start, clamped - route.tailLen);
+            const tFrac = s.len > 0 ? (tailDist - s.start) / s.len : 0;
+            const tx = s.x1 + (s.x2 - s.x1) * tFrac;
+            const ty = s.y1 + (s.y2 - s.y1) * tFrac;
+            return { x, y, tx, ty };
+          }
+        }
+        return { x: 0, y: 16, tx: 0, ty: 16 };
+      }
+
+      blueprints.forEach((bp) => {
+        if (bp.dataset.bpBound === 'true') return;
+        bp.dataset.bpBound = 'true';
+
+        const heads = routes.map((_, i) => bp.querySelector('[data-bp-head="' + i + '"]'));
+        const tails = routes.map((_, i) => bp.querySelector('[data-bp-tail="' + i + '"]'));
+        const nodes = Array.from(bp.querySelectorAll('[data-bp-node]')).map((el) => ({
+          el,
+          x: Number(el.getAttribute('data-x') || 0),
+          y: Number(el.getAttribute('data-y') || 0),
+          glow: 0,
+        }));
+
+        let visible = true;
+        let rafId = 0;
+        let lastTime = performance.now();
+        const startTime = lastTime;
+
+        function tick(now) {
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+          const elapsed = (now - startTime) / 1000;
+
+          const activeHeads = [];
+          for (let i = 0; i < routes.length; i += 1) {
+            const route = routes[i];
+            const pos = sampleRoute(route, elapsed * route.speed + route.offset);
+            activeHeads.push(pos);
+
+            if (heads[i]) {
+              heads[i].setAttribute('cx', pos.x.toFixed(2));
+              heads[i].setAttribute('cy', pos.y.toFixed(2));
+            }
+            if (tails[i]) {
+              tails[i].setAttribute('x1', pos.tx.toFixed(2));
+              tails[i].setAttribute('y1', pos.ty.toFixed(2));
+              tails[i].setAttribute('x2', pos.x.toFixed(2));
+              tails[i].setAttribute('y2', pos.y.toFixed(2));
+            }
+          }
+
+          // Briefly light up intersection nodes when a packet passes through
+          for (let n = 0; n < nodes.length; n += 1) {
+            const node = nodes[n];
+            let hit = false;
+            for (let p = 0; p < activeHeads.length; p += 1) {
+              if (Math.hypot(activeHeads[p].x - node.x, activeHeads[p].y - node.y) < 7.5) {
+                hit = true;
+                break;
+              }
+            }
+            if (hit) {
+              node.glow = 1;
+            } else {
+              node.glow = Math.max(0, node.glow - dt * 2.4);
+            }
+            node.el.style.opacity = (0.24 + node.glow * 0.74).toFixed(2);
+          }
+
+          if (visible) {
+            rafId = window.requestAnimationFrame(tick);
+          }
+        }
+
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              visible = entries.some((e) => e.isIntersecting);
+              if (visible && !rafId) {
+                lastTime = performance.now();
+                rafId = window.requestAnimationFrame(tick);
+              } else if (!visible && rafId) {
+                window.cancelAnimationFrame(rafId);
+                rafId = 0;
+              }
+            },
+            { threshold: 0.01 }
+          );
+          io.observe(bp);
+        }
+
+        rafId = window.requestAnimationFrame(tick);
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initBlueprints);
+    } else {
+      initBlueprints();
+    }
+    document.addEventListener('astro:page-load', initBlueprints);
+  })();
+</script>

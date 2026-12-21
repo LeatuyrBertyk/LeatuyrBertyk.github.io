@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProjectItem from '@/components/ProjectItem.astro';
 import ProjectsBlueprint from '@/components/ProjectsBlueprint.astro';
+import Icon from '@/components/Icon.astro';
+import { withBase } from '@/utils/paths';
 
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
@@ -10,62 +12,112 @@ const projects = (await getCollection('projects')).sort(
 const leftProjects = projects.filter((_, idx) => idx % 2 === 0);
 const rightProjects = projects.filter((_, idx) => idx % 2 === 1);
 
-const categories = ['All', 'AI/ML', 'Systems/C++', 'Math & Tools'] as const;
+// Count atomic tags across category + tech for each project
+const tagCounts = new Map<string, number>();
+for (const project of projects) {
+  const uniqueProjectTags = new Set([project.data.category, ...project.data.tech]);
+  for (const tag of uniqueProjectTags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
 
-const counts: Record<string, number> = {
-  All: projects.length,
-  'AI/ML': projects.filter((p) => p.data.category === 'AI/ML').length,
-  'Systems/C++': projects.filter((p) => p.data.category === 'Systems/C++').length,
-  'Math & Tools': projects.filter((p) => p.data.category === 'Math & Tools').length,
-};
+const preferredProjectTags = [
+  'AI',
+  'ML',
+  'DL',
+  'Agent',
+  'Systems',
+  'Tooling',
+  'Math',
+  'Python',
+  'C++',
+  'PyTorch',
+  'Typst',
+  'Linux',
+];
+
+const presentCategories = new Set(projects.map((p) => p.data.category));
+const filterTags = [
+  'All',
+  ...preferredProjectTags.filter((tag) => presentCategories.has(tag as any) || tagCounts.has(tag)),
+];
 ---
 
 <BaseLayout
   title="Projects"
   description="Selected AI/ML, academic tooling, and engineering projects by Phan Gia Lộc."
+  layout="wide"
 >
-  <header class="mb-7 flex items-start justify-between gap-4">
-    <div>
-      <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-muted">
-        Projects
-      </p>
-      <h1 class="mt-1.5 font-heading text-2xl font-semibold text-ink">
-        Engineering &amp; Tooling
-      </h1>
-      <p class="mt-2 text-[15px] leading-relaxed text-muted max-w-[60ch]">
-        Curated open-source work spanning source-grounded research agents, academic typesetting
-        workflows, and cross-platform developer tooling. Expand <em>Details</em> on any card for
-        architecture notes.
-      </p>
+  <header class="mb-8 pb-6 border-b border-line dark:border-white/[0.08]">
+    {/* Clean Back-Navigation Breadcrumb */}
+    <nav aria-label="Breadcrumb" class="mb-5">
+      <a
+        href={withBase('/')}
+        class="group inline-flex items-center gap-1.5 font-mono text-[13px] text-muted dark:text-slate-400 hover:text-accent dark:hover:text-sky-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm"
+      >
+        <Icon
+          name="arrow-left"
+          class="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5"
+        />
+        <span>Back to overview</span>
+      </a>
+    </nav>
+
+    {/* Large Editorial Title, Live Count & Subtitle */}
+    <div class="flex items-start justify-between gap-6">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="font-heading text-3xl sm:text-[2.15rem] font-semibold leading-tight tracking-tight text-ink dark:text-white">
+            Projects
+          </h1>
+          <span
+            id="projects-live-count"
+            data-total-count={projects.length}
+            aria-live="polite"
+            class="inline-flex items-center rounded-full border border-slate-200 dark:border-white/[0.10] bg-slate-100/80 dark:bg-white/[0.04] px-3 py-0.5 font-mono text-xs font-medium text-muted dark:text-slate-300"
+          >
+            {projects.length} {projects.length === 1 ? 'project' : 'projects'}
+          </span>
+        </div>
+
+        <p class="mt-2.5 text-[15.5px] leading-relaxed text-muted dark:text-slate-300 max-w-[64ch]">
+          Open-source work spanning source-grounded research agents, academic typesetting workflows,
+          and developer systems.
+        </p>
+      </div>
+
+      <ProjectsBlueprint class="hidden sm:block h-12 w-36 shrink-0 mt-1" />
     </div>
 
-    <ProjectsBlueprint class="hidden sm:block h-11 w-32 mt-1" />
+    {/* Full Interactive Atomic Tag Filter Bar */}
+    <div
+      role="group"
+      aria-label="Filter projects by topic or stack"
+      class="mt-6 flex flex-wrap items-center gap-1.5"
+    >
+      {filterTags.map((tag) => {
+        const count = tag === 'All' ? projects.length : (tagCounts.get(tag) ?? 0);
+        const isAll = tag === 'All';
+        return (
+          <button
+            type="button"
+            data-filter-btn
+            data-filter-value={tag}
+            aria-pressed={isAll ? 'true' : 'false'}
+            class:list={[
+              'rounded-full border px-3.5 py-1.5 font-sans text-xs font-medium tracking-[0.01em] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+              isAll
+                ? 'border-[#1D4E89] bg-[#1D4E89] text-white'
+                : 'border-slate-200 dark:border-white/[0.10] bg-white dark:bg-white/[0.03] text-muted dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/[0.22] hover:bg-slate-100/70 dark:hover:bg-white/[0.08] hover:text-ink dark:hover:text-white',
+            ]}
+          >
+            <span>{tag}</span>
+            <span class="ml-1 opacity-75">({count})</span>
+          </button>
+        );
+      })}
+    </div>
   </header>
-
-  {/* Clean Horizontal Category Filter Pills */}
-  <div
-    role="group"
-    aria-label="Filter projects by category"
-    class="mb-6 flex flex-wrap items-center gap-2 border-b border-line pb-4"
-  >
-    {categories.map((cat) => (
-      <button
-        type="button"
-        data-filter-btn
-        data-filter-value={cat}
-        aria-pressed={cat === 'All' ? 'true' : 'false'}
-        class:list={[
-          'rounded-full border px-3.5 py-1.5 font-sans text-[13px] font-medium tracking-[0.01em] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-          cat === 'All'
-            ? 'border-[#1D4E89] bg-[#1D4E89] text-white'
-            : 'border-line dark:border-white/10 bg-surface text-muted hover:border-accent dark:hover:border-white/20 hover:bg-accent/[0.05] dark:hover:bg-white/10 hover:text-accent',
-        ]}
-      >
-        <span>{cat}</span>
-        <span class="ml-1 opacity-75">({counts[cat]})</span>
-      </button>
-    ))}
-  </div>
 
   {/* Mobile: single vertical stack in original order */}
   <div id="projects-mobile" class="flex flex-col gap-6 md:hidden">
@@ -102,85 +154,148 @@ const counts: Record<string, number> = {
 
   <p
     id="projects-empty"
-    class="hidden py-8 text-center font-mono text-[13px] text-muted border border-line rounded-2xl bg-surface"
+    class="hidden py-8 text-center font-mono text-[13px] text-muted border border-line dark:border-white/[0.08] rounded-2xl bg-surface"
   >
-    No public repositories listed under this category yet.
+    No public repositories listed under this tag yet.
   </p>
 
   <script is:inline>
     (function () {
-      const buttons = Array.from(document.querySelectorAll('[data-filter-btn]'));
-      const mobileContainer = document.getElementById('projects-mobile');
-      const leftCol = document.getElementById('projects-col-left');
-      const rightCol = document.getElementById('projects-col-right');
-      const emptyEl = document.getElementById('projects-empty');
-      if (!buttons.length || !mobileContainer || !leftCol || !rightCol) return;
+      function initProjectsFilter() {
+        const buttons = Array.from(document.querySelectorAll('[data-filter-btn]'));
+        const mobileContainer = document.getElementById('projects-mobile');
+        const leftCol = document.getElementById('projects-col-left');
+        const rightCol = document.getElementById('projects-col-right');
+        const emptyEl = document.getElementById('projects-empty');
+        const liveCountEl = document.getElementById('projects-live-count');
 
-      const mobileCards = Array.from(mobileContainer.querySelectorAll('[data-project-card]'));
-      const leftInitial = Array.from(leftCol.querySelectorAll('[data-project-card]'));
-      const rightInitial = Array.from(rightCol.querySelectorAll('[data-project-card]'));
-      const desktopOrdered = [];
-      const maxLen = Math.max(leftInitial.length, rightInitial.length);
-      for (let i = 0; i < maxLen; i += 1) {
-        if (leftInitial[i]) desktopOrdered.push(leftInitial[i]);
-        if (rightInitial[i]) desktopOrdered.push(rightInitial[i]);
-      }
+        if (!buttons.length || !mobileContainer || !leftCol || !rightCol) return;
+        if (mobileContainer.dataset.filterBound === 'true') return;
+        mobileContainer.dataset.filterBound = 'true';
 
-      const activeClasses = ['border-[#1D4E89]', 'bg-[#1D4E89]', 'text-white'];
-      const inactiveClasses = ['border-line', 'dark:border-white/10', 'bg-surface', 'text-muted', 'hover:border-accent', 'dark:hover:border-white/20', 'hover:bg-accent/[0.05]', 'dark:hover:bg-white/10', 'hover:text-accent'];
+        const mobileCards = Array.from(mobileContainer.querySelectorAll('[data-project-card]'));
+        const leftInitial = Array.from(leftCol.querySelectorAll('[data-project-card]'));
+        const rightInitial = Array.from(rightCol.querySelectorAll('[data-project-card]'));
+        const desktopOrdered = [];
+        const maxLen = Math.max(leftInitial.length, rightInitial.length);
+        for (let i = 0; i < maxLen; i += 1) {
+          if (leftInitial[i]) desktopOrdered.push(leftInitial[i]);
+          if (rightInitial[i]) desktopOrdered.push(rightInitial[i]);
+        }
 
-      function applyFilter(category) {
-        let visibleCount = 0;
+        const totalCount = desktopOrdered.length;
+        const activeClasses = ['border-[#1D4E89]', 'bg-[#1D4E89]', 'text-white'];
+        const inactiveClasses = [
+          'border-slate-200',
+          'dark:border-white/[0.10]',
+          'bg-white',
+          'dark:bg-white/[0.03]',
+          'text-muted',
+          'dark:text-slate-300',
+          'hover:border-slate-300',
+          'dark:hover:border-white/[0.22]',
+          'hover:bg-slate-100/70',
+          'dark:hover:bg-white/[0.08]',
+          'hover:text-ink',
+          'dark:hover:text-white',
+        ];
+
+        function cardMatches(card, tag) {
+          if (tag === 'All') return true;
+          if (card.dataset.category === tag) return true;
+          const cardTags = (card.dataset.tags || '')
+            .split('|')
+            .map((t) => t.trim())
+            .filter(Boolean);
+          return cardTags.includes(tag);
+        }
+
+        function applyFilter(tag, updateUrl) {
+          let visibleCount = 0;
+
+          buttons.forEach((btn) => {
+            const isMatch = btn.dataset.filterValue === tag;
+            btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+            if (isMatch) {
+              btn.classList.remove(...inactiveClasses);
+              btn.classList.add(...activeClasses);
+            } else {
+              btn.classList.remove(...activeClasses);
+              btn.classList.add(...inactiveClasses);
+            }
+          });
+
+          mobileCards.forEach((card) => {
+            const show = cardMatches(card, tag);
+            card.hidden = !show;
+            if (show) {
+              card.setAttribute('data-reveal', 'visible');
+            }
+          });
+
+          let desktopVisibleIdx = 0;
+          desktopOrdered.forEach((card) => {
+            const show = cardMatches(card, tag);
+            card.hidden = !show;
+            if (show) {
+              card.setAttribute('data-reveal', 'visible');
+              const targetCol = desktopVisibleIdx % 2 === 0 ? leftCol : rightCol;
+              targetCol.appendChild(card);
+              desktopVisibleIdx += 1;
+              visibleCount += 1;
+            }
+          });
+
+          if (liveCountEl) {
+            if (tag === 'All') {
+              liveCountEl.textContent = `${totalCount} ${totalCount === 1 ? 'project' : 'projects'}`;
+            } else {
+              liveCountEl.textContent = `${visibleCount} of ${totalCount} ${totalCount === 1 ? 'project' : 'projects'}`;
+            }
+          }
+
+          if (emptyEl) {
+            emptyEl.classList.toggle('hidden', visibleCount > 0);
+          }
+
+          if (updateUrl) {
+            try {
+              const url = new URL(window.location.href);
+              url.searchParams.delete('category');
+              if (tag === 'All') {
+                url.searchParams.delete('tag');
+              } else {
+                url.searchParams.set('tag', tag);
+              }
+              history.replaceState(null, '', url.pathname + url.search + url.hash);
+            } catch (_) {}
+          }
+        }
 
         buttons.forEach((btn) => {
-          const isMatch = btn.dataset.filterValue === category;
-          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
-          if (isMatch) {
-            btn.classList.remove(...inactiveClasses);
-            btn.classList.add(...activeClasses);
-          } else {
-            btn.classList.remove(...activeClasses);
-            btn.classList.add(...inactiveClasses);
-          }
+          btn.addEventListener('click', () => {
+            applyFilter(btn.dataset.filterValue || 'All', true);
+          });
         });
 
-        mobileCards.forEach((card) => {
-          const show = category === 'All' || card.dataset.category === category;
-          card.hidden = !show;
-          if (show) {
-            card.setAttribute('data-reveal', 'visible');
+        const params = new URLSearchParams(window.location.search);
+        const initialParam = params.get('tag') || params.get('category');
+        if (initialParam) {
+          const matchedBtn = buttons.find(
+            (b) => (b.dataset.filterValue || '').toLowerCase() === initialParam.toLowerCase()
+          );
+          if (matchedBtn && matchedBtn.dataset.filterValue) {
+            applyFilter(matchedBtn.dataset.filterValue, false);
           }
-        });
-
-        let desktopVisibleIdx = 0;
-        desktopOrdered.forEach((card) => {
-          const show = category === 'All' || card.dataset.category === category;
-          card.hidden = !show;
-          if (show) {
-            card.setAttribute('data-reveal', 'visible');
-            const targetCol = desktopVisibleIdx % 2 === 0 ? leftCol : rightCol;
-            targetCol.appendChild(card);
-            desktopVisibleIdx += 1;
-            visibleCount += 1;
-          }
-        });
-
-        if (emptyEl) {
-          emptyEl.classList.toggle('hidden', visibleCount > 0);
         }
       }
 
-      buttons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          applyFilter(btn.dataset.filterValue || 'All');
-        });
-      });
-
-      const params = new URLSearchParams(window.location.search);
-      const initial = params.get('category');
-      if (initial && buttons.some((b) => b.dataset.filterValue === initial)) {
-        applyFilter(initial);
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initProjectsFilter);
+      } else {
+        initProjectsFilter();
       }
+      document.addEventListener('astro:page-load', initProjectsFilter);
     })();
   </script>
 </BaseLayout>

@@ -4,6 +4,25 @@ interface Props {
 }
 
 const { class: className = 'h-11 w-32' } = Astro.props;
+
+// Exact Gaussian path sampled cleanly so the live tracer and tangent line align mathematically
+const mu = 64;
+const sigma = 17;
+const baselineY = 35;
+const amplitude = 26;
+
+function gaussianY(x: number): number {
+  const z = (x - mu) / sigma;
+  return baselineY - amplitude * Math.exp(-0.5 * z * z);
+}
+
+const sampleXs: number[] = [];
+for (let x = 10; x <= 118; x += 2) {
+  sampleXs.push(x);
+}
+const curvePath = sampleXs
+  .map((x, idx) => `${idx === 0 ? 'M' : 'L'} ${x} ${gaussianY(x).toFixed(2)}`)
+  .join(' ');
 ---
 
 <div
@@ -13,62 +32,188 @@ const { class: className = 'h-11 w-32' } = Astro.props;
   class:list={['no-print pointer-events-none shrink-0 select-none', className]}
 >
   <svg viewBox="0 0 128 44" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-full w-full">
-    {/* Minimalist coordinate axes (0.75px hairline) */}
-    <g class="stroke-[#0B2545]/22 dark:stroke-slate-300/20" stroke-width="0.75">
+    {/* Crisp 1px coordinate axes */}
+    <g class="stroke-[#0B2545]/24 dark:stroke-slate-300/22" stroke-width="0.9">
       <line x1="6" y1="35" x2="122" y2="35" />
-      <line x1="64" y1="6" x2="64" y2="38" stroke-dasharray="2 2.5" />
-      {/* Subtle axis tick marks */}
+      <line x1="64" y1="5" x2="64" y2="38" stroke-dasharray="2 2.5" />
       <line x1="34" y1="33.5" x2="34" y2="36.5" />
       <line x1="94" y1="33.5" x2="94" y2="36.5" />
     </g>
 
-    {/* Single smooth analytical Gaussian bell curve — draws once on scroll into view */}
+    {/* Analytical Gaussian curve (draws in on scroll into view) */}
     <path
-      d="M 10 34.5 C 28 34.5, 38 33, 46 22 C 52 13.5, 57 9, 64 9 C 71 9, 76 13.5, 82 22 C 90 33, 100 34.5, 118 34.5"
-      class="notes-curve-path stroke-sky-700/75 dark:stroke-sky-300/70"
-      stroke-width="1"
+      d={curvePath}
+      class="notes-curve-path stroke-sky-700/80 dark:stroke-sky-300/75"
+      stroke-width="1.15"
       stroke-linecap="round"
     />
 
-    {/* Peak reference dot fading in once the curve finishes drawing */}
-    <circle
-      cx="64"
-      cy="9"
-      r="1.8"
-      class="notes-curve-dot fill-sky-700 dark:fill-sky-300"
+    {/* Live dashed vertical drop-line to x-axis */}
+    <line
+      data-curve-drop
+      x1="64"
+      y1="9"
+      x2="64"
+      y2="35"
+      class="stroke-sky-700/55 dark:stroke-sky-300/55"
+      stroke-width="0.95"
+      stroke-dasharray="2 2"
     />
+
+    {/* Live short tangent line segment tilting naturally with the derivative */}
+    <line
+      data-curve-tangent
+      x1="52"
+      y1="9"
+      x2="76"
+      y2="9"
+      class="stroke-indigo-700/75 dark:stroke-indigo-300/80"
+      stroke-width="1.05"
+      stroke-linecap="round"
+    />
+
+    {/* Tiny x-axis projection dot */}
+    <circle
+      data-curve-proj
+      cx="64"
+      cy="35"
+      r="1.4"
+      class="fill-sky-700/75 dark:fill-sky-300/75"
+    />
+
+    {/* Sliding focal point (r=2.5) + crisp concentric ring */}
+    <g class="notes-curve-dot">
+      <circle
+        data-curve-ring
+        cx="64"
+        cy="9"
+        r="5"
+        class="stroke-sky-700/35 dark:stroke-sky-300/40"
+        stroke-width="0.9"
+      />
+      <circle
+        data-curve-point
+        cx="64"
+        cy="9"
+        r="2.5"
+        class="fill-sky-700 dark:fill-sky-300"
+      />
+    </g>
   </svg>
 </div>
 
 <script is:inline>
   (function () {
-    const curves = Array.from(document.querySelectorAll('[data-notes-curve]'));
-    if (!curves.length) return;
+    function initAnalyticalCurves() {
+      const curves = Array.from(document.querySelectorAll('[data-notes-curve]'));
+      if (!curves.length) return;
 
-    const prefersReduced =
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const prefersReduced =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (prefersReduced || !('IntersectionObserver' in window)) {
-      curves.forEach((el) => el.setAttribute('data-drawn', 'true'));
-      return;
+      const mu = 64;
+      const sigma = 17;
+      const sigma2 = sigma * sigma;
+      const baseY = 35;
+      const amp = 26;
+      const halfTangent = 12;
+
+      function evalGaussian(x) {
+        const dx = x - mu;
+        const g = amp * Math.exp((-0.5 * dx * dx) / sigma2);
+        const y = baseY - g;
+        // Analytical derivative dy/dx in SVG coordinate space (y grows downward)
+        const slope = (g * dx) / sigma2;
+        return { y, slope };
+      }
+
+      curves.forEach((el) => {
+        if (el.dataset.curveBound === 'true') return;
+        el.dataset.curveBound = 'true';
+
+        if (prefersReduced || !('IntersectionObserver' in window)) {
+          el.setAttribute('data-drawn', 'true');
+          return;
+        }
+
+        const dropLine = el.querySelector('[data-curve-drop]');
+        const tangentLine = el.querySelector('[data-curve-tangent]');
+        const projDot = el.querySelector('[data-curve-proj]');
+        const pointDot = el.querySelector('[data-curve-point]');
+        const ringDot = el.querySelector('[data-curve-ring]');
+
+        let visible = false;
+        let rafId = 0;
+        const startTime = performance.now();
+
+        function tick(now) {
+          const t = (now - startTime) / 1000;
+          // Smooth periodic sweep across [18, 110]
+          const x = 64 + Math.sin(t * 0.72) * 44;
+          const { y, slope } = evalGaussian(x);
+
+          // Unit vector along tangent line (1, slope) / sqrt(1 + slope^2)
+          const norm = Math.hypot(1, slope);
+          const ux = (1 / norm) * halfTangent;
+          const uy = (slope / norm) * halfTangent;
+
+          if (dropLine) {
+            dropLine.setAttribute('x1', x.toFixed(2));
+            dropLine.setAttribute('y1', y.toFixed(2));
+            dropLine.setAttribute('x2', x.toFixed(2));
+            dropLine.setAttribute('y2', String(baseY));
+          }
+
+          if (tangentLine) {
+            tangentLine.setAttribute('x1', (x - ux).toFixed(2));
+            tangentLine.setAttribute('y1', (y - uy).toFixed(2));
+            tangentLine.setAttribute('x2', (x + ux).toFixed(2));
+            tangentLine.setAttribute('y2', (y + uy).toFixed(2));
+          }
+
+          if (projDot) {
+            projDot.setAttribute('cx', x.toFixed(2));
+          }
+          if (pointDot) {
+            pointDot.setAttribute('cx', x.toFixed(2));
+            pointDot.setAttribute('cy', y.toFixed(2));
+          }
+          if (ringDot) {
+            ringDot.setAttribute('cx', x.toFixed(2));
+            ringDot.setAttribute('cy', y.toFixed(2));
+          }
+
+          if (visible) {
+            rafId = window.requestAnimationFrame(tick);
+          }
+        }
+
+        const io = new IntersectionObserver(
+          (entries) => {
+            const isIntersecting = entries.some((entry) => entry.isIntersecting);
+            if (isIntersecting) {
+              el.setAttribute('data-drawn', 'true');
+            }
+            visible = isIntersecting;
+            if (visible && !rafId) {
+              rafId = window.requestAnimationFrame(tick);
+            } else if (!visible && rafId) {
+              window.cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+          },
+          { threshold: 0.1 }
+        );
+
+        io.observe(el);
+      });
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.setAttribute('data-drawn', 'true');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.25 }
-    );
-
-    curves.forEach((el) => {
-      if (el.getAttribute('data-drawn') !== 'true') {
-        observer.observe(el);
-      }
-    });
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initAnalyticalCurves);
+    } else {
+      initAnalyticalCurves();
+    }
+    document.addEventListener('astro:page-load', initAnalyticalCurves);
   })();
 </script>

@@ -2,12 +2,9 @@
 title: "Bất đẳng thức số học cho hàm tổng ước nguyên tố f((p-1)^p + 1) > p^2 / 2"
 description: "Chứng minh bất đẳng thức f((p-1)^p + 1) > p^2 / 2 với mọi số nguyên tố lẻ p bằng cấp modulo, định lý Fermat nhỏ và tính đơn điệu của hàm g(x) = x / ln x."
 pubDate: 2025-03-15
-category: "VMO"
 tags:
-  - number-theory
-  - vmo
-  - order-modulo
-  - inequalities
+  - VMO
+  - Number Theory
 ---
 
 ## Bài toán

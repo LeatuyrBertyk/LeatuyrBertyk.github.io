@@ -91,7 +91,7 @@ export const SITE = {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'About', href: '/#about' },
   { label: 'Projects', href: '/#projects' },
-  { label: 'Notes', href: '/#notes' },
+  { label: 'Writing', href: '/#writing' },
   { label: 'Experience', href: '/#experience' },
   { label: 'Contact', href: '/#contact' },
 ];
@@ -189,21 +189,26 @@ export interface SelfStudyItem {
 export const HONORS_AND_AWARDS: HighlightItem[] = [
   {
     period: '2025',
-    title: 'National Third Prize — Vietnam Mathematical Olympiad (VMO / HSGQG Toán)',
+    title: 'National Third Prize — Vietnam Mathematical Olympiad',
     detail: 'Awarded by the Ministry of Education and Training, Vietnam.',
   },
 ];
 
 export const SELF_STUDY_ITEMS: SelfStudyItem[] = [
   {
-    label: 'ML Theory',
+    label: 'Machine Learning',
     detail:
-      'Self-study of Stanford CS229 lecture notes & problem sets (GLMs, GDA, SVMs, EM, and learning theory).',
+      'Self-study of Stanford CS229 lecture notes & problem sets: Linear/Logistic Regression, GLMs, Gaussian Discriminant Analysis (GDA), Naive Bayes, SVMs, Decision Trees, Neural Networks, K-Means, GMMs & EM Algorithm, PCA, ICA, Factor Analysis, Learning Theory, and Reinforcement Learning.',
   },
   {
-    label: 'Competitive & AI',
+    label: 'Computer Vision',
     detail:
-      'Student AI Olympiad preparation and from-scratch Python/C++ implementations.',
+      'Self-study of Stanford CS231n lecture notes & assignments: Image Classification, Linear Classifiers, Loss Functions & Optimization, Backpropagation, CNNs, Object Detection & Segmentation, RNNs/Transformers, Visualization, and Generative Models.',
+  },
+  {
+    label: 'Zalo AI Challenge',
+    detail:
+      'Competitor in the LifeMate track (2026) — designing a Vietnamese voice-driven, multi-step tool-use AI agent pipeline.',
   },
 ];
 

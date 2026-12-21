@@ -6,7 +6,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
-    category: z.enum(['AI/ML', 'Systems/C++', 'Math & Tools']),
+    category: z.enum(['AI', 'Agent', 'Systems', 'Tooling']),
     year: z.string(),
     status: z.string().default('Active'),
     active: z.boolean().default(true),
@@ -18,6 +18,8 @@ const projects = defineCollection({
     repoUrl: z.string().url().optional(),
     demoUrl: z.string().url().optional(),
     courseOrContext: z.string().optional(),
+    thumbnail: z.string().optional(),
+    thumbnailAlt: z.string().optional(),
   }),
 });
 
@@ -28,7 +30,6 @@ const writing = defineCollection({
     description: z.string(),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
-    category: z.enum(['AI & ML', 'VMO']),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),

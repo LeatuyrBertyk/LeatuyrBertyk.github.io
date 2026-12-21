@@ -5,47 +5,34 @@ import Icon from './Icon.astro';
 
 interface Props {
   entry: CollectionEntry<'writing'>;
+  tagMode?: 'filter' | 'link';
 }
 
-const { entry } = Astro.props;
-const { title, description, pubDate, category, tags } = entry.data;
+const { entry, tagMode = 'filter' } = Astro.props;
+const { title, description, pubDate, tags } = entry.data;
 const readingTime = estimateReadingTime(entry.body ?? '');
 
-// Tier 1: Crisp, brighter primary domain pills
-const categoryBadge: Record<string, string> = {
-  'AI & ML':
-    'bg-sky-100 text-sky-900 border-sky-300 dark:bg-sky-400/20 dark:text-sky-200 dark:border-sky-300/35',
-  VMO: 'bg-indigo-100 text-indigo-900 border-indigo-300 dark:bg-indigo-400/20 dark:text-indigo-200 dark:border-indigo-300/35',
-};
+const skyTags = new Set(['AI', 'ML', 'DL', 'Agent', 'CS229', 'CS231n', 'CV', 'RL']);
+const indigoTags = new Set(['VMO', 'Olympiad']);
 
-// Tier 2: Crisp frosted-glass secondary topic pill with playful hover pop
-const secondaryPillClass =
-  'rounded-full border px-2.5 py-0.5 font-sans text-xs font-medium tracking-[0.01em] bg-slate-100 text-slate-800 border-slate-300 dark:bg-white/[0.08] dark:text-slate-100 dark:border-white/[0.16] transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 motion-safe:hover:scale-[1.03] hover:bg-sky-100 hover:border-sky-400 hover:text-sky-950 dark:hover:bg-sky-400/25 dark:hover:border-sky-300/50 dark:hover:text-white';
-
-function getSecondaryTopic(tagList: string[]): string | null {
-  const joined = tagList.join(' ').toLowerCase();
-  if (joined.includes('number-theory')) return 'Number Theory';
-  if (joined.includes('functional-equations')) return 'Algebra';
-  if (joined.includes('combinatorics')) return 'Combinatorics';
-  if (joined.includes('khtn') || joined.includes('geometry')) return 'Olympiad';
-  if (joined.includes('em-algorithm') || joined.includes('gmm')) return 'Probabilistic ML';
-  if (joined.includes('cs229') || joined.includes('glm')) return 'CS229 Notes';
-  return null;
+function getTagTone(tag: string): string {
+  if (skyTags.has(tag)) {
+    return 'bg-sky-50 text-sky-900 border-sky-200/90 hover:border-sky-400 hover:bg-sky-100 dark:bg-sky-400/15 dark:text-sky-200 dark:border-sky-300/30 dark:hover:border-sky-300/55 dark:hover:bg-sky-400/25';
+  }
+  if (indigoTags.has(tag)) {
+    return 'bg-indigo-50 text-indigo-900 border-indigo-200/90 hover:border-indigo-400 hover:bg-indigo-100 dark:bg-indigo-400/15 dark:text-indigo-200 dark:border-indigo-300/30 dark:hover:border-indigo-300/55 dark:hover:bg-indigo-400/25';
+  }
+  return 'bg-slate-100 text-slate-800 border-slate-200 hover:border-slate-300 hover:bg-slate-200/70 dark:bg-white/[0.06] dark:text-slate-200 dark:border-white/[0.14] dark:hover:border-white/[0.26] dark:hover:bg-white/[0.12]';
 }
-
-const secondaryTopic = getSecondaryTopic(tags);
 ---
 
 <article
   data-writing-card
-  data-category={category}
+  data-tags={tags.join('|')}
   data-reveal
-  class="rounded-none py-1.5 first:pt-0 last:pb-0"
+  class="py-1.5 first:pt-0 last:pb-0 transition-opacity duration-200"
 >
-  <a
-    href={withBase(`/notes/${entry.id}`)}
-    class="group flex flex-col md:flex-row md:items-start gap-1.5 md:gap-5 rounded-xl px-3.5 py-3.5 -mx-3.5 transition-colors duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-sky-500/[0.06] dark:hover:bg-sky-400/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-  >
+  <div class="group relative flex flex-col md:flex-row md:items-start gap-1.5 md:gap-5 rounded-xl px-3.5 py-3.5 -mx-3.5 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-sky-500/[0.06] dark:hover:bg-sky-400/[0.06]">
     {/* Left column: Fixed-width monospace date */}
     <time
       datetime={pubDate.toISOString()}
@@ -54,16 +41,20 @@ const secondaryTopic = getSecondaryTopic(tags);
       {formatDate(pubDate)}
     </time>
 
-    {/* Right column: Strict 3-row hierarchy across every article */}
+    {/* Right column: Pure typography — title + reading time, 1-line excerpt, atomic tag pills */}
     <div class="flex-1 min-w-0">
-      {/* Row 1: Title on the left + reading time pinned to the right edge */}
       <div class="flex items-baseline justify-between gap-4">
-        <h3 class="font-heading text-[1rem] font-semibold leading-snug text-ink dark:text-white group-hover:text-accent transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:translate-x-1 inline-flex items-baseline gap-1.5 min-w-0">
-          <span class="min-w-0">{title}</span>
-          <Icon
-            name="arrow-right"
-            class="w-3.5 h-3.5 shrink-0 translate-y-[2px] -translate-x-2 text-accent opacity-0 transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-hover:translate-x-0"
-          />
+        <h3 class="font-heading text-[1rem] font-semibold leading-snug text-ink dark:text-white group-hover:text-accent transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:translate-x-1 min-w-0">
+          <a
+            href={withBase(`/writing/${entry.id}`)}
+            class="inline-flex items-baseline gap-1.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent after:absolute after:inset-0 after:content-['']"
+          >
+            <span class="min-w-0">{title}</span>
+            <Icon
+              name="arrow-right"
+              class="w-3.5 h-3.5 shrink-0 translate-y-[2px] -translate-x-2 text-accent opacity-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-hover:translate-x-0"
+            />
+          </a>
         </h3>
 
         <span class="shrink-0 font-mono text-[13px] text-muted dark:text-slate-400">
@@ -71,24 +62,40 @@ const secondaryTopic = getSecondaryTopic(tags);
         </span>
       </div>
 
-      {/* Row 2: 1-line excerpt */}
       <p class="mt-1 text-[14.5px] leading-relaxed text-muted dark:text-slate-300/90 line-clamp-1">
         {description}
       </p>
 
-      {/* Row 3: Max 2 crisp pills (Tier 1 category + Tier 2 frosted topic) */}
-      <div class="mt-2.5 flex flex-wrap items-center gap-2">
-        <span
-          class:list={[
-            'rounded-full border px-2.5 py-0.5 font-sans text-xs font-medium tracking-[0.01em] transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 motion-safe:hover:scale-[1.03]',
-            categoryBadge[category] ??
-              'bg-slate-100 text-slate-800 border-slate-300 dark:bg-white/[0.08] dark:text-slate-100 dark:border-white/[0.16]',
-          ]}
-        >
-          {category}
-        </span>
-        {secondaryTopic && <span class={secondaryPillClass}>{secondaryTopic}</span>}
-      </div>
+      {tags.length > 0 && (
+        <div class="relative z-10 mt-2.5 flex flex-wrap items-center gap-1.5">
+          {tags.map((tag) =>
+            tagMode === 'link' ? (
+              <a
+                href={withBase(`/writing?tag=${encodeURIComponent(tag)}`)}
+                aria-label={`Browse writing tagged ${tag}`}
+                class:list={[
+                  'rounded-full border px-2.5 py-0.5 font-sans text-xs font-medium tracking-[0.01em] transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                  getTagTone(tag),
+                ]}
+              >
+                {tag}
+              </a>
+            ) : (
+              <button
+                type="button"
+                data-row-tag={tag}
+                aria-label={`Filter writing by ${tag}`}
+                class:list={[
+                  'rounded-full border px-2.5 py-0.5 font-sans text-xs font-medium tracking-[0.01em] cursor-pointer transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                  getTagTone(tag),
+                ]}
+              >
+                {tag}
+              </button>
+            )
+          )}
+        </div>
+      )}
     </div>
-  </a>
+  </div>
 </article>
