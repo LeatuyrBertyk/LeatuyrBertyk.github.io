@@ -1,0 +1,111 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectItem from '@/components/ProjectItem.astro';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const categories = ['All', 'AI/ML', 'Systems/C++', 'Math/Tools'] as const;
+
+const counts: Record<string, number> = {
+  All: projects.length,
+  'AI/ML': projects.filter((p) => p.data.category === 'AI/ML').length,
+  'Systems/C++': projects.filter((p) => p.data.category === 'Systems/C++').length,
+  'Math/Tools': projects.filter((p) => p.data.category === 'Math/Tools').length,
+};
+---
+
+<BaseLayout
+  title="Projects"
+  description="Selected AI/ML, Systems C++, and mathematical software engineering projects by Phan Gia Lộc."
+>
+  <header class="mb-8">
+    <h1 class="font-heading text-2xl font-semibold text-ink">Projects</h1>
+    <p class="mt-2 text-sm leading-relaxed text-muted max-w-2xl">
+      Systems built from first principles, academic research agents, and developer tooling across
+      Machine Learning, C++ systems, and computational mathematics.
+    </p>
+  </header>
+
+  {/* Category Filter Bar */}
+  <div
+    role="group"
+    aria-label="Filter projects by category"
+    class="mb-6 flex flex-wrap items-center gap-2 border-b border-line pb-4"
+  >
+    {categories.map((cat) => (
+      <button
+        type="button"
+        data-filter-btn
+        data-filter-value={cat}
+        aria-pressed={cat === 'All' ? 'true' : 'false'}
+        class:list={[
+          'rounded border px-3 py-1.5 font-mono text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+          cat === 'All'
+            ? 'border-accent bg-accent text-surface'
+            : 'border-line bg-surface text-muted hover:border-accent hover:text-accent',
+        ]}
+      >
+        <span>{cat}</span>
+        <span class="ml-1.5 opacity-75">({counts[cat]})</span>
+      </button>
+    ))}
+  </div>
+
+  {/* Project List */}
+  <div id="projects-grid" class="grid grid-cols-1 gap-4">
+    {projects.map((project) => (
+      <ProjectItem project={project} />
+    ))}
+  </div>
+
+  <p id="projects-empty" class="hidden py-10 text-center text-sm text-muted border border-line rounded bg-surface">
+    No projects found in this category.
+  </p>
+
+  <script is:inline>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll('[data-filter-btn]'));
+      const cards = Array.from(document.querySelectorAll('[data-project-card]'));
+      const emptyEl = document.getElementById('projects-empty');
+      if (!buttons.length || !cards.length) return;
+
+      const activeClasses = ['border-accent', 'bg-accent', 'text-surface'];
+      const inactiveClasses = ['border-line', 'bg-surface', 'text-muted', 'hover:border-accent', 'hover:text-accent'];
+
+      function applyFilter(category) {
+        let visibleCount = 0;
+
+        buttons.forEach((btn) => {
+          const isMatch = btn.dataset.filterValue === category;
+          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+          if (isMatch) {
+            btn.classList.remove(...inactiveClasses);
+            btn.classList.add(...activeClasses);
+          } else {
+            btn.classList.remove(...activeClasses);
+            btn.classList.add(...inactiveClasses);
+          }
+        });
+
+        cards.forEach((card) => {
+          const show = category === 'All' || card.dataset.category === category;
+          card.hidden = !show;
+          if (show) visibleCount += 1;
+        });
+
+        if (emptyEl) {
+          emptyEl.classList.toggle('hidden', visibleCount > 0);
+        }
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyFilter(btn.dataset.filterValue || 'All');
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

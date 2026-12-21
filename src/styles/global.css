@@ -1,0 +1,316 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-heading: "IBM Plex Sans", "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-subtle: var(--surface-subtle);
+}
+
+:root {
+  color-scheme: light;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-subtle: #F1F5F9;
+  --text: #0F172A;
+  --muted: #475569;
+  --border: #E2E8F0;
+  --accent: #0B2545;
+  --accent-hover: #1D4E89;
+  --accent-soft: #EEF3F9;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg: #071326;
+  --surface: #0D1E38;
+  --surface-subtle: #112645;
+  --text: #E2E8F0;
+  --muted: #94A3B8;
+  --border: #1E3A5F;
+  --accent: #60A5FA;
+  --accent-hover: #93C5FD;
+  --accent-soft: #12284A;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.7;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    color: var(--text);
+    letter-spacing: -0.015em;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--surface);
+  }
+}
+
+/* Editorial academic link utility */
+.academic-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  text-underline-offset: 3px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.academic-link:hover {
+  color: var(--accent-hover);
+  text-decoration-color: var(--accent-hover);
+}
+
+/* Section heading with refined hairline rule */
+.section-heading {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+}
+
+/* Academic prose typography for Markdown & MDX content */
+.prose-academic {
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.78;
+}
+
+.prose-academic > *:first-child {
+  margin-top: 0;
+}
+
+.prose-academic h2 {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 2.25rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.prose-academic h3 {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 1.75rem;
+  margin-bottom: 0.65rem;
+  color: var(--text);
+}
+
+.prose-academic p {
+  margin-top: 0;
+  margin-bottom: 1.1rem;
+}
+
+.prose-academic a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+.prose-academic a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: var(--accent-hover);
+}
+
+.prose-academic strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose-academic ul,
+.prose-academic ol {
+  margin-top: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-left: 1.45rem;
+}
+
+.prose-academic ul {
+  list-style-type: disc;
+}
+
+.prose-academic ol {
+  list-style-type: decimal;
+}
+
+.prose-academic li {
+  margin-bottom: 0.45rem;
+}
+
+.prose-academic li::marker {
+  color: var(--muted);
+}
+
+.prose-academic blockquote {
+  margin: 1.5rem 0;
+  padding: 0.9rem 1.25rem;
+  border-left: 3px solid var(--accent);
+  background-color: var(--surface);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.prose-academic blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose-academic code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.12em 0.36em;
+  color: var(--text);
+}
+
+.prose-academic pre {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  margin: 1.4rem 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow-x: auto;
+  background-color: var(--surface) !important;
+}
+
+.prose-academic pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Shiki dual-theme support */
+html.dark .astro-code,
+html.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--surface) !important;
+}
+
+.prose-academic table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.92rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose-academic thead th {
+  text-align: left;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--text);
+  border-bottom: 2px solid var(--border);
+  padding: 0.6rem 0.75rem;
+  white-space: nowrap;
+}
+
+.prose-academic tbody td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 0.75rem;
+  color: var(--text);
+}
+
+.prose-academic hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2rem 0;
+}
+
+/* KaTeX display math overflow & spacing */
+.prose-academic .katex-display {
+  margin: 1.45rem 0;
+  padding: 0.5rem 0.25rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.prose-academic .katex {
+  font-size: 1.04em;
+}
+
+/* Print styles for formal CV output */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 15mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    font-size: 10.5pt !important;
+    line-height: 1.45 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-full {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    display: block !important;
+  }
+
+  a {
+    color: #0B2545 !important;
+    text-decoration: none !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+}

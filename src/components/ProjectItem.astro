@@ -1,0 +1,78 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '@/utils/paths';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  compact?: boolean;
+}
+
+const { project, compact = false } = Astro.props;
+const { title, summary, category, year, tech, repoUrl, courseOrContext } = project.data;
+---
+
+<article
+  data-project-card
+  data-category={category}
+  class="group rounded border border-line bg-surface p-5 transition-colors hover:border-accent/60"
+>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <h3 class="font-heading text-[1.05rem] font-semibold leading-snug text-ink">
+      <a
+        href={withBase(`/projects/${project.id}`)}
+        class="hover:text-accent transition-colors"
+      >
+        {title}
+      </a>
+    </h3>
+
+    <div class="flex items-center gap-2 font-mono text-xs text-muted shrink-0">
+      <span class="rounded border border-line bg-subtle px-2 py-0.5 text-[0.7rem] text-accent">
+        {category}
+      </span>
+      <span>{year}</span>
+    </div>
+  </div>
+
+  {courseOrContext && !compact && (
+    <p class="mt-1 font-mono text-xs text-muted">
+      {courseOrContext}
+    </p>
+  )}
+
+  <p class="mt-2.5 text-sm leading-relaxed text-muted">
+    {summary}
+  </p>
+
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-line/70">
+    <ul class="flex flex-wrap gap-1.5" aria-label="Technologies used">
+      {tech.map((item) => (
+        <li class="font-mono text-[0.72rem] text-muted bg-subtle px-2 py-0.5 rounded-[3px] border border-line/70">
+          {item}
+        </li>
+      ))}
+    </ul>
+
+    <div class="flex items-center gap-4 text-xs font-mono shrink-0">
+      <a
+        href={withBase(`/projects/${project.id}`)}
+        class="inline-flex items-center gap-1 text-accent hover:text-accent-hover transition-colors"
+      >
+        <span>Details</span>
+        <Icon name="arrow-right" class="w-3.5 h-3.5" />
+      </a>
+      {repoUrl && (
+        <a
+          href={repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 text-muted hover:text-accent transition-colors"
+        >
+          <Icon name="github" class="w-3.5 h-3.5" />
+          <span>Source</span>
+        </a>
+      )}
+    </div>
+  </div>
+</article>

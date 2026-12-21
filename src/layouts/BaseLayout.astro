@@ -1,0 +1,94 @@
+---
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/700.css';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import 'katex/dist/katex.min.css';
+import '@/styles/global.css';
+
+import { SITE } from '@/data/site';
+import { withBase } from '@/utils/paths';
+import Sidebar from '@/components/Sidebar.astro';
+import HeaderNav from '@/components/HeaderNav.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const pageTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} (${SITE.handle})`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://leatuyrbertyk.github.io');
+const currentYear = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.name} />
+    <link rel="canonical" href={canonicalURL.toString()} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+
+    {/* Open Graph */}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL.toString()} />
+    <meta property="og:site_name" content={SITE.name} />
+
+    {/* Anti-FOUC theme initialization (defaults to Light Mode per design spec) */}
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+
+  <body class="bg-canvas text-ink antialiased selection:bg-accent selection:text-surface">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:text-surface"
+    >
+      Skip to main content
+    </a>
+
+    <div class="mx-auto max-w-[1120px] px-5 py-8 sm:px-8 lg:px-10 lg:py-12 print-full">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14 print-full">
+        {/* Left Sticky Sidebar */}
+        <Sidebar />
+
+        {/* Right Scrollable Main Column */}
+        <div class="min-w-0 flex flex-col">
+          <HeaderNav currentPath={Astro.url.pathname} />
+
+          <main id="main-content" class="flex-1">
+            <slot />
+          </main>
+
+          <footer class="no-print mt-16 border-t border-line pt-6 text-xs text-muted flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <p>
+              &copy; {currentYear} {SITE.name} ({SITE.handle}).
+            </p>
+            <p class="font-mono text-[0.72rem]">
+              Built with Astro &amp; Tailwind CSS &middot; KaTeX enabled
+            </p>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

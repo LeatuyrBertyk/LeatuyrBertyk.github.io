@@ -1,0 +1,136 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectItem from '@/components/ProjectItem.astro';
+import WritingItem from '@/components/WritingItem.astro';
+import Icon from '@/components/Icon.astro';
+import { RESEARCH_INTERESTS, SELECTED_HIGHLIGHTS, SITE } from '@/data/site';
+import { withBase } from '@/utils/paths';
+
+const allProjects = await getCollection('projects');
+const featuredProjects = allProjects
+  .filter((p) => p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const recentWriting = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+---
+
+<BaseLayout description={SITE.description}>
+  {/* About / Academic Bio */}
+  <section aria-labelledby="about-heading">
+    <h2 id="about-heading" class="section-heading">About</h2>
+
+    <div class="space-y-4 text-[0.98rem] leading-[1.78] text-ink">
+      <p>
+        I am a second-year undergraduate in the <strong>Honors Program (25CNTN)</strong> at the
+        Faculty of Information Technology, <strong>University of Science, VNU-HCM (HCMUS)</strong>,
+        working toward becoming an <strong>AI Research Engineer</strong>.
+      </p>
+      <p class="text-muted">
+        My training begins in competitive Olympiad Mathematics—where I earned Third Prize at the
+        Vietnam Mathematical Olympiad (VMO 2025)—and extends into algorithms, systems programming in
+        C++, probabilistic machine learning, deep learning, and computer vision. I value deriving
+        methods from first principles, implementing core systems from scratch, and validating
+        ideas empirically.
+      </p>
+      <p class="text-muted">
+        Outside coursework, I have worked through Stanford CS229 derivations and problem sets,
+        competed in the Zalo AI Challenge (<em>LifeMate</em> track), and actively prepare for the
+        Student AI Olympiad.
+      </p>
+    </div>
+  </section>
+
+  {/* Research & Engineering Interests */}
+  <section aria-labelledby="interests-heading" class="mt-12">
+    <h2 id="interests-heading" class="section-heading">Research &amp; Engineering Interests</h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {RESEARCH_INTERESTS.map((item) => (
+        <div class="rounded border border-line bg-surface p-4">
+          <h3 class="font-heading text-sm font-semibold text-ink">
+            {item.area}
+          </h3>
+          <p class="mt-1.5 text-[0.87rem] leading-relaxed text-muted">
+            {item.description}
+          </p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {/* Selected Highlights */}
+  <section aria-labelledby="highlights-heading" class="mt-12">
+    <h2 id="highlights-heading" class="section-heading">Selected Highlights</h2>
+
+    <ol class="divide-y divide-line border-t border-b border-line">
+      {SELECTED_HIGHLIGHTS.map((item) => (
+        <li class="py-3.5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6">
+          <span class="font-mono text-xs text-muted shrink-0 sm:w-32">
+            {item.period}
+          </span>
+          <div class="min-w-0">
+            <h3 class="font-heading text-[0.94rem] font-semibold text-ink">
+              {item.title}
+            </h3>
+            <p class="mt-0.5 text-sm leading-relaxed text-muted">
+              {item.detail}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {/* Selected Projects */}
+  <section aria-labelledby="projects-heading" class="mt-12">
+    <div class="flex items-baseline justify-between border-b border-line pb-2.5 mb-5">
+      <h2
+        id="projects-heading"
+        class="font-heading text-[0.78rem] font-semibold uppercase tracking-[0.09em] text-accent"
+      >
+        Selected Projects
+      </h2>
+      <a
+        href={withBase('/projects')}
+        class="inline-flex items-center gap-1 font-mono text-xs text-accent hover:text-accent-hover transition-colors"
+      >
+        <span>All projects ({allProjects.length})</span>
+        <Icon name="arrow-right" class="w-3.5 h-3.5" />
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4">
+      {featuredProjects.map((project) => (
+        <ProjectItem project={project} compact />
+      ))}
+    </div>
+  </section>
+
+  {/* Recent Writing & Notes */}
+  <section aria-labelledby="writing-heading" class="mt-12">
+    <div class="flex items-baseline justify-between border-b border-line pb-2.5 mb-3">
+      <h2
+        id="writing-heading"
+        class="font-heading text-[0.78rem] font-semibold uppercase tracking-[0.09em] text-accent"
+      >
+        Writing &amp; Notes
+      </h2>
+      <a
+        href={withBase('/writing')}
+        class="inline-flex items-center gap-1 font-mono text-xs text-accent hover:text-accent-hover transition-colors"
+      >
+        <span>All notes</span>
+        <Icon name="arrow-right" class="w-3.5 h-3.5" />
+      </a>
+    </div>
+
+    <div>
+      {recentWriting.map((entry) => (
+        <WritingItem entry={entry} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>
