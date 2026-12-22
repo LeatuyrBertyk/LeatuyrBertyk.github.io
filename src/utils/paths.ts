@@ -26,6 +26,15 @@ export function formatDate(date: Date): string {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+export function formatShortDate(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: '2-digit',
+    timeZone: 'UTC',
   }).format(date);
 }
 

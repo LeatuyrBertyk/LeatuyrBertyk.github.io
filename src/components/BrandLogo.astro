@@ -1,0 +1,69 @@
+---
+interface Props {
+  class?: string;
+  idPrefix?: string;
+}
+
+const { class: className = 'h-7 w-7', idPrefix = 'brand-gl' } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 64 64"
+  aria-hidden="true"
+  class={className}
+>
+  <defs>
+    <linearGradient id={`${idPrefix}-bg`} x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#133260" />
+      <stop offset="50%" stop-color="#0A1B36" />
+      <stop offset="100%" stop-color="#040C1A" />
+    </linearGradient>
+    <radialGradient id={`${idPrefix}-sheen`} cx="16" cy="12" r="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.18" />
+      <stop offset="55%" stop-color="#1D4E89" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#040C1A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id={`${idPrefix}-rim`} x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F1F5F9" stop-opacity="0.48" />
+      <stop offset="45%" stop-color="#93C5FD" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#1E3A5F" stop-opacity="0.38" />
+    </linearGradient>
+    <linearGradient id={`${idPrefix}-inner`} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC" stop-opacity="0.26" />
+      <stop offset="50%" stop-color="#93C5FD" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0.06" />
+    </linearGradient>
+    <linearGradient id={`${idPrefix}-metal`} x1="14" y1="18" x2="50" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="58%" stop-color="#EAF1FB" />
+      <stop offset="100%" stop-color="#C4D4EA" />
+    </linearGradient>
+    <linearGradient id={`${idPrefix}-sapphire`} x1="44" y1="19" x2="51" y2="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" />
+      <stop offset="45%" stop-color="#7DD3FC" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+  </defs>
+
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill={`url(#${idPrefix}-bg)`} stroke={`url(#${idPrefix}-rim)`} stroke-width="1.2" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill={`url(#${idPrefix}-sheen)`} />
+  <rect x="5.5" y="5.5" width="53" height="53" rx="11.5" fill="none" stroke={`url(#${idPrefix}-inner)`} stroke-width="0.75" />
+
+  <path
+    d="M 32.6 23.6 A 10.7 10.7 0 1 0 33.2 40.4 L 33.2 32.4 L 25.8 32.4"
+    fill="none"
+    stroke={`url(#${idPrefix}-metal)`}
+    stroke-width="3.4"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+  />
+  <path
+    d="M 40.6 22.0 L 40.6 42.0 L 50.2 42.0"
+    fill="none"
+    stroke={`url(#${idPrefix}-metal)`}
+    stroke-width="3.4"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+  />
+  <path d="M 48.0 20.4 L 50.7 23.1 L 48.0 25.8 L 45.3 23.1 Z" fill={`url(#${idPrefix}-sapphire)`} />
+</svg>

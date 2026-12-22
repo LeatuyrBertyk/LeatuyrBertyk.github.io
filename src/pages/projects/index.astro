@@ -2,58 +2,65 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProjectItem from '@/components/ProjectItem.astro';
-import ProjectsBlueprint from '@/components/ProjectsBlueprint.astro';
+import ProjectsHeroBackdrop from '@/components/ProjectsHeroBackdrop.astro';
 import Icon from '@/components/Icon.astro';
 import { withBase } from '@/utils/paths';
 
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
 );
+
 const leftProjects = projects.filter((_, idx) => idx % 2 === 0);
 const rightProjects = projects.filter((_, idx) => idx % 2 === 1);
 
-// Count atomic tags across category + tech for each project
-const tagCounts = new Map<string, number>();
-for (const project of projects) {
-  const uniqueProjectTags = new Set([project.data.category, ...project.data.tech]);
-  for (const tag of uniqueProjectTags) {
-    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-  }
+function getFilterGroup(category: string): string {
+  if (category === 'AI' || category === 'Agent') return 'AI & Agents';
+  if (category === 'Systems') return 'Systems';
+  return 'Math & Tooling';
 }
 
-const preferredProjectTags = [
-  'AI',
-  'ML',
-  'DL',
-  'Agent',
-  'Systems',
-  'Tooling',
-  'Math',
-  'Python',
-  'C++',
-  'PyTorch',
-  'Typst',
-  'Linux',
-];
+const categoryGroups = ['All', 'AI & Agents', 'Systems', 'Math & Tooling'] as const;
 
-const presentCategories = new Set(projects.map((p) => p.data.category));
-const filterTags = [
-  'All',
-  ...preferredProjectTags.filter((tag) => presentCategories.has(tag as any) || tagCounts.has(tag)),
-];
+const groupCounts = new Map<string, number>();
+for (const group of categoryGroups) {
+  groupCounts.set(group, 0);
+}
+groupCounts.set('All', projects.length);
+for (const project of projects) {
+  const group = getFilterGroup(project.data.category);
+  groupCounts.set(group, (groupCounts.get(group) ?? 0) + 1);
+}
+
+const statusOrder = ['Active', 'Maintained', 'Competition'];
+const uniqueStatuses = Array.from(new Set(projects.map((p) => p.data.status))).sort((a, b) => {
+  const ia = statusOrder.indexOf(a);
+  const ib = statusOrder.indexOf(b);
+  if (ia !== -1 && ib !== -1) return ia - ib;
+  if (ia !== -1) return -1;
+  if (ib !== -1) return 1;
+  return a.localeCompare(b);
+});
+
+const activeCount = projects.filter((p) => p.data.status.toLowerCase().includes('active')).length;
+const maintainedCount = projects.filter((p) =>
+  p.data.status.toLowerCase().includes('maintained')
+).length;
 ---
 
 <BaseLayout
   title="Projects"
-  description="Selected AI/ML, academic tooling, and engineering projects by Phan Gia Lộc."
+  description="Selected and archived engineering builds across AI agents, systems programming, and mathematical tooling by Gia-Loc Phan."
   layout="wide"
 >
-  <header class="mb-8 pb-6 border-b border-line dark:border-white/[0.08]">
-    {/* Clean Back-Navigation Breadcrumb */}
-    <nav aria-label="Breadcrumb" class="mb-5">
+  {/* Editorial Archive Header with Subtle Animated Orthogonal Blueprint Backdrop */}
+  <header class="relative mb-8">
+    <ProjectsHeroBackdrop />
+
+    <div class="relative z-10">
+      <nav aria-label="Breadcrumb" class="mb-6">
       <a
         href={withBase('/')}
-        class="group inline-flex items-center gap-1.5 font-mono text-[13px] text-muted dark:text-slate-400 hover:text-accent dark:hover:text-sky-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm"
+        class="group inline-flex items-center gap-1.5 font-mono text-[13px] text-slate-500 dark:text-slate-400 hover:text-[#0B2545] dark:hover:text-sky-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm"
       >
         <Icon
           name="arrow-left"
@@ -63,88 +70,158 @@ const filterTags = [
       </a>
     </nav>
 
-    {/* Large Editorial Title, Live Count & Subtitle */}
-    <div class="flex items-start justify-between gap-6">
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-3">
-          <h1 class="font-heading text-3xl sm:text-[2.15rem] font-semibold leading-tight tracking-tight text-ink dark:text-white">
-            Projects
-          </h1>
-          <span
-            id="projects-live-count"
-            data-total-count={projects.length}
-            aria-live="polite"
-            class="inline-flex items-center rounded-full border border-slate-200 dark:border-white/[0.10] bg-slate-100/80 dark:bg-white/[0.04] px-3 py-0.5 font-mono text-xs font-medium text-muted dark:text-slate-300"
-          >
-            {projects.length} {projects.length === 1 ? 'project' : 'projects'}
-          </span>
-        </div>
+    {/* Section Eyebrow */}
+    <p class="font-mono text-xs font-medium uppercase tracking-[0.14em]">
+      <span class="text-[#1D4E89] dark:text-sky-400/90">ARCHIVE</span>
+      <span class="mx-1.5 text-slate-300 dark:text-white/25" aria-hidden="true">/</span>
+      <span class="text-slate-500 dark:text-slate-400">PROJECTS</span>
+    </p>
 
-        <p class="mt-2.5 text-[15.5px] leading-relaxed text-muted dark:text-slate-300 max-w-[64ch]">
-          Open-source work spanning source-grounded research agents, academic typesetting workflows,
-          and developer systems.
+    {/* Large Crisp Title, Subtitle & Monospace Total Count */}
+    <div class="mt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="min-w-0">
+        <h1 class="font-heading text-3xl sm:text-4xl font-bold leading-tight tracking-tight text-slate-900 dark:text-white">
+          Projects
+        </h1>
+        <p class="mt-2.5 text-[15.5px] leading-relaxed text-slate-600 dark:text-slate-400 max-w-2xl">
+          Coursework projects from FIT, HCMUS, competition prototypes like the Zalo AI Challenge, and personal experiments built out of curiosity—focused on clean implementation, first-principles logic, and lean tooling.
         </p>
       </div>
 
-      <ProjectsBlueprint class="hidden sm:block h-12 w-36 shrink-0 mt-1" />
+      <div class="flex items-center gap-3 shrink-0 sm:pb-0.5">
+        <span
+          id="projects-live-count"
+          data-total-count={projects.length}
+          aria-live="polite"
+          class="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400"
+        >
+          {projects.length} {projects.length === 1 ? 'project' : 'projects'}
+        </span>
+        {(activeCount > 0 || maintainedCount > 0) && (
+          <span
+            aria-hidden="true"
+            class="hidden sm:inline-block h-3 w-px bg-slate-200 dark:bg-white/[0.12]"
+          />
+        )}
+        {activeCount > 0 && (
+          <span class="hidden sm:inline-flex items-center gap-1.5 font-mono text-xs text-slate-500 dark:text-slate-400">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-300" aria-hidden="true" />
+            <span>{activeCount} active</span>
+          </span>
+        )}
+      </div>
     </div>
+    </div>
+  </header>
 
-    {/* Full Interactive Atomic Tag Filter Bar */}
+  {/* Clean Filter & Control Bar */}
+  <div
+    class="mb-9 py-4 border-y border-slate-200 dark:border-white/[0.08] flex flex-col md:flex-row md:items-center md:justify-between gap-3.5"
+  >
+    {/* Left: Category Filter Pills */}
     <div
       role="group"
-      aria-label="Filter projects by topic or stack"
-      class="mt-6 flex flex-wrap items-center gap-1.5"
+      aria-label="Filter projects by category"
+      class="flex flex-wrap items-center gap-1.5"
     >
-      {filterTags.map((tag) => {
-        const count = tag === 'All' ? projects.length : (tagCounts.get(tag) ?? 0);
-        const isAll = tag === 'All';
+      {categoryGroups.map((group) => {
+        const count = groupCounts.get(group) ?? 0;
+        const isAll = group === 'All';
         return (
           <button
             type="button"
             data-filter-btn
-            data-filter-value={tag}
+            data-filter-value={group}
             aria-pressed={isAll ? 'true' : 'false'}
             class:list={[
-              'rounded-full border px-3.5 py-1.5 font-sans text-xs font-medium tracking-[0.01em] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+              'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-sans text-xs font-medium tracking-[0.01em] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
               isAll
-                ? 'border-[#1D4E89] bg-[#1D4E89] text-white'
-                : 'border-slate-200 dark:border-white/[0.10] bg-white dark:bg-white/[0.03] text-muted dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/[0.22] hover:bg-slate-100/70 dark:hover:bg-white/[0.08] hover:text-ink dark:hover:text-white',
+                ? 'border-[#0B2545] bg-[#0B2545] text-white dark:border-[#1D4E89] dark:bg-[#1D4E89] dark:text-white'
+                : 'border-slate-200 dark:border-white/[0.10] bg-white dark:bg-white/[0.03] text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/[0.22] hover:bg-slate-100/70 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white',
             ]}
           >
-            <span>{tag}</span>
-            <span class="ml-1 opacity-75">({count})</span>
+            <span>{group}</span>
+            <span class="font-mono text-[11px] opacity-75">{count}</span>
           </button>
         );
       })}
     </div>
-  </header>
 
-  {/* Mobile: single vertical stack in original order */}
+    {/* Right: Compact Status Filter & Subtle Year Sort */}
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <label
+        for="projects-status-filter"
+        class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-white/[0.03] pl-3 pr-2.5 py-1.5 transition-colors hover:border-slate-300 dark:hover:border-white/[0.20]"
+      >
+        <span
+          id="projects-status-dot"
+          aria-hidden="true"
+          class="h-1.5 w-1.5 rounded-full bg-slate-400 dark:bg-slate-400 transition-colors"
+        />
+        <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+          Status
+        </span>
+        <select
+          id="projects-status-filter"
+          aria-label="Filter projects by status"
+          class="bg-transparent font-sans text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
+        >
+          <option value="All" class="bg-white text-slate-900 dark:bg-[#0D1E38] dark:text-slate-100">
+            All
+          </option>
+          {uniqueStatuses.map((status) => (
+            <option
+              value={status}
+              class="bg-white text-slate-900 dark:bg-[#0D1E38] dark:text-slate-100"
+            >
+              {status}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <button
+        type="button"
+        id="projects-sort-btn"
+        data-sort-mode="curated"
+        aria-label="Cycle project sort order"
+        class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-white/[0.03] px-3 py-1.5 font-mono text-[11.5px] font-medium text-slate-600 dark:text-slate-300 transition-colors duration-150 hover:border-slate-300 dark:hover:border-white/[0.22] hover:text-slate-900 dark:hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <Icon name="arrow-up-down" class="w-3.5 h-3.5 opacity-75" />
+        <span data-sort-label>Curated</span>
+      </button>
+    </div>
+  </div>
+
+  {/* Mobile: Single Vertical Stack */}
   <div id="projects-mobile" class="flex flex-col gap-6 md:hidden">
     {projects.map((project, idx) => (
       <ProjectItem
         project={project}
+        variant="archive"
         idPrefix="projects-mobile"
         revealDelay={Math.min((idx % 2) + 1, 2)}
       />
     ))}
   </div>
 
-  {/* Desktop: two independent vertical flex columns */}
-  <div id="projects-grid" class="hidden md:grid md:grid-cols-2 gap-6 items-start">
-    <div id="projects-col-left" class="flex flex-col gap-6">
+  {/* Desktop: Independent 2-Column Flex Stacks (expanding one card never shifts opposite column) */}
+  <div id="projects-grid" class="hidden md:grid md:grid-cols-2 gap-7 items-start">
+    <div id="projects-col-left" class="flex flex-col gap-7">
       {leftProjects.map((project) => (
         <ProjectItem
           project={project}
+          variant="archive"
           idPrefix="projects-desktop"
           revealDelay={1}
         />
       ))}
     </div>
-    <div id="projects-col-right" class="flex flex-col gap-6">
+    <div id="projects-col-right" class="flex flex-col gap-7">
       {rightProjects.map((project) => (
         <ProjectItem
           project={project}
+          variant="archive"
           idPrefix="projects-desktop"
           revealDelay={2}
         />
@@ -152,17 +229,32 @@ const filterTags = [
     </div>
   </div>
 
-  <p
+  {/* Clean Empty State */}
+  <div
     id="projects-empty"
-    class="hidden py-8 text-center font-mono text-[13px] text-muted border border-line dark:border-white/[0.08] rounded-2xl bg-surface"
+    class="hidden py-12 px-6 text-center border border-slate-200 dark:border-white/[0.08] rounded-2xl bg-white dark:bg-white/[0.02]"
   >
-    No public repositories listed under this tag yet.
-  </p>
+    <p class="font-mono text-[13px] text-slate-600 dark:text-slate-400">
+      No projects match the current category and status filters.
+    </p>
+    <button
+      type="button"
+      id="projects-reset-btn"
+      class="mt-4 inline-flex items-center rounded-full border border-slate-300 dark:border-white/[0.14] px-3.5 py-1.5 font-sans text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#0B2545] hover:bg-[#0B2545] hover:text-white dark:hover:border-[#1D4E89] dark:hover:bg-[#1D4E89] dark:hover:text-white transition-colors cursor-pointer"
+    >
+      Reset filters
+    </button>
+  </div>
 
   <script is:inline>
     (function () {
-      function initProjectsFilter() {
+      function initProjectsArchive() {
         const buttons = Array.from(document.querySelectorAll('[data-filter-btn]'));
+        const statusSelect = document.getElementById('projects-status-filter');
+        const statusDot = document.getElementById('projects-status-dot');
+        const sortBtn = document.getElementById('projects-sort-btn');
+        const sortLabel = sortBtn?.querySelector('[data-sort-label]');
+        const resetBtn = document.getElementById('projects-reset-btn');
         const mobileContainer = document.getElementById('projects-mobile');
         const leftCol = document.getElementById('projects-col-left');
         const rightCol = document.getElementById('projects-col-right');
@@ -176,45 +268,114 @@ const filterTags = [
         const mobileCards = Array.from(mobileContainer.querySelectorAll('[data-project-card]'));
         const leftInitial = Array.from(leftCol.querySelectorAll('[data-project-card]'));
         const rightInitial = Array.from(rightCol.querySelectorAll('[data-project-card]'));
-        const desktopOrdered = [];
+        const desktopInitial = [];
         const maxLen = Math.max(leftInitial.length, rightInitial.length);
         for (let i = 0; i < maxLen; i += 1) {
-          if (leftInitial[i]) desktopOrdered.push(leftInitial[i]);
-          if (rightInitial[i]) desktopOrdered.push(rightInitial[i]);
+          if (leftInitial[i]) desktopInitial.push(leftInitial[i]);
+          if (rightInitial[i]) desktopInitial.push(rightInitial[i]);
         }
 
-        const totalCount = desktopOrdered.length;
-        const activeClasses = ['border-[#1D4E89]', 'bg-[#1D4E89]', 'text-white'];
+        const totalCount = desktopInitial.length;
+
+        const activeClasses = [
+          'border-[#0B2545]',
+          'bg-[#0B2545]',
+          'text-white',
+          'dark:border-[#1D4E89]',
+          'dark:bg-[#1D4E89]',
+          'dark:text-white',
+        ];
         const inactiveClasses = [
           'border-slate-200',
           'dark:border-white/[0.10]',
           'bg-white',
           'dark:bg-white/[0.03]',
-          'text-muted',
+          'text-slate-600',
           'dark:text-slate-300',
           'hover:border-slate-300',
           'dark:hover:border-white/[0.22]',
           'hover:bg-slate-100/70',
           'dark:hover:bg-white/[0.08]',
-          'hover:text-ink',
+          'hover:text-slate-900',
           'dark:hover:text-white',
         ];
 
-        function cardMatches(card, tag) {
-          if (tag === 'All') return true;
-          if (card.dataset.category === tag) return true;
-          const cardTags = (card.dataset.tags || '')
-            .split('|')
-            .map((t) => t.trim())
-            .filter(Boolean);
-          return cardTags.includes(tag);
+        const sortModes = [
+          { id: 'curated', label: 'Curated' },
+          { id: 'newest', label: 'Year ↓' },
+          { id: 'oldest', label: 'Year ↑' },
+        ];
+
+        let currentGroup = 'All';
+        let currentStatus = 'All';
+        let sortIndex = 0;
+
+        function normalizeCategoryParam(raw) {
+          const val = (raw || '').trim().toLowerCase();
+          if (!val || val === 'all') return 'All';
+          if (val === 'ai' || val === 'agent' || val === 'ai & agents' || val === 'ai-agents') {
+            return 'AI & Agents';
+          }
+          if (val === 'systems') return 'Systems';
+          if (
+            val === 'tooling' ||
+            val === 'math' ||
+            val === 'math & tooling' ||
+            val === 'math-tooling'
+          ) {
+            return 'Math & Tooling';
+          }
+          return null;
         }
 
-        function applyFilter(tag, updateUrl) {
+        function updateStatusDot(status) {
+          if (!statusDot) return;
+          const lower = status.toLowerCase();
+          statusDot.className = 'h-1.5 w-1.5 rounded-full transition-colors';
+          if (lower.includes('active') || lower.includes('live')) {
+            statusDot.classList.add('bg-emerald-500', 'dark:bg-emerald-300');
+          } else if (lower.includes('maintained')) {
+            statusDot.classList.add('bg-violet-500', 'dark:bg-violet-300');
+          } else if (status !== 'All') {
+            statusDot.classList.add('bg-sky-500', 'dark:bg-sky-300');
+          } else {
+            statusDot.classList.add('bg-slate-400', 'dark:bg-slate-400');
+          }
+        }
+
+        function sortCards(cards, mode) {
+          return [...cards].sort((a, b) => {
+            const orderA = Number(a.dataset.order || 99);
+            const orderB = Number(b.dataset.order || 99);
+            const yearA = parseInt(a.dataset.year || '0', 10) || 0;
+            const yearB = parseInt(b.dataset.year || '0', 10) || 0;
+
+            if (mode === 'newest') {
+              if (yearB !== yearA) return yearB - yearA;
+              return orderA - orderB;
+            }
+            if (mode === 'oldest') {
+              if (yearA !== yearB) return yearA - yearB;
+              return orderA - orderB;
+            }
+            return orderA - orderB;
+          });
+        }
+
+        function cardMatches(card) {
+          const groupMatch = currentGroup === 'All' || card.dataset.group === currentGroup;
+          const statusMatch =
+            currentStatus === 'All' ||
+            (card.dataset.status || '').toLowerCase() === currentStatus.toLowerCase();
+          return groupMatch && statusMatch;
+        }
+
+        function applyFilters(updateUrl) {
+          const mode = sortModes[sortIndex].id;
           let visibleCount = 0;
 
           buttons.forEach((btn) => {
-            const isMatch = btn.dataset.filterValue === tag;
+            const isMatch = btn.dataset.filterValue === currentGroup;
             btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
             if (isMatch) {
               btn.classList.remove(...inactiveClasses);
@@ -225,17 +386,30 @@ const filterTags = [
             }
           });
 
-          mobileCards.forEach((card) => {
-            const show = cardMatches(card, tag);
+          if (statusSelect instanceof HTMLSelectElement) {
+            statusSelect.value = currentStatus;
+          }
+          updateStatusDot(currentStatus);
+
+          if (sortBtn && sortLabel) {
+            sortBtn.dataset.sortMode = mode;
+            sortLabel.textContent = sortModes[sortIndex].label;
+          }
+
+          const orderedMobile = sortCards(mobileCards, mode);
+          orderedMobile.forEach((card) => {
+            const show = cardMatches(card);
             card.hidden = !show;
             if (show) {
               card.setAttribute('data-reveal', 'visible');
             }
+            mobileContainer.appendChild(card);
           });
 
+          const orderedDesktop = sortCards(desktopInitial, mode);
           let desktopVisibleIdx = 0;
-          desktopOrdered.forEach((card) => {
-            const show = cardMatches(card, tag);
+          orderedDesktop.forEach((card) => {
+            const show = cardMatches(card);
             card.hidden = !show;
             if (show) {
               card.setAttribute('data-reveal', 'visible');
@@ -247,11 +421,11 @@ const filterTags = [
           });
 
           if (liveCountEl) {
-            if (tag === 'All') {
-              liveCountEl.textContent = `${totalCount} ${totalCount === 1 ? 'project' : 'projects'}`;
-            } else {
-              liveCountEl.textContent = `${visibleCount} of ${totalCount} ${totalCount === 1 ? 'project' : 'projects'}`;
-            }
+            const isFiltered = currentGroup !== 'All' || currentStatus !== 'All';
+            const noun = totalCount === 1 ? 'project' : 'projects';
+            liveCountEl.textContent = isFiltered
+              ? `Showing ${visibleCount} of ${totalCount} ${noun}`
+              : `${totalCount} ${noun}`;
           }
 
           if (emptyEl) {
@@ -261,11 +435,16 @@ const filterTags = [
           if (updateUrl) {
             try {
               const url = new URL(window.location.href);
-              url.searchParams.delete('category');
-              if (tag === 'All') {
-                url.searchParams.delete('tag');
+              url.searchParams.delete('tag');
+              if (currentGroup === 'All') {
+                url.searchParams.delete('category');
               } else {
-                url.searchParams.set('tag', tag);
+                url.searchParams.set('category', currentGroup);
+              }
+              if (currentStatus === 'All') {
+                url.searchParams.delete('status');
+              } else {
+                url.searchParams.set('status', currentStatus);
               }
               history.replaceState(null, '', url.pathname + url.search + url.hash);
             } catch (_) {}
@@ -274,28 +453,62 @@ const filterTags = [
 
         buttons.forEach((btn) => {
           btn.addEventListener('click', () => {
-            applyFilter(btn.dataset.filterValue || 'All', true);
+            currentGroup = btn.dataset.filterValue || 'All';
+            applyFilters(true);
           });
         });
 
+        if (statusSelect instanceof HTMLSelectElement) {
+          statusSelect.addEventListener('change', () => {
+            currentStatus = statusSelect.value || 'All';
+            applyFilters(true);
+          });
+        }
+
+        if (sortBtn) {
+          sortBtn.addEventListener('click', () => {
+            sortIndex = (sortIndex + 1) % sortModes.length;
+            applyFilters(false);
+          });
+        }
+
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            currentGroup = 'All';
+            currentStatus = 'All';
+            sortIndex = 0;
+            applyFilters(true);
+          });
+        }
+
         const params = new URLSearchParams(window.location.search);
-        const initialParam = params.get('tag') || params.get('category');
-        if (initialParam) {
-          const matchedBtn = buttons.find(
-            (b) => (b.dataset.filterValue || '').toLowerCase() === initialParam.toLowerCase()
+        const initialCategory = normalizeCategoryParam(
+          params.get('category') || params.get('tag')
+        );
+        if (initialCategory) {
+          currentGroup = initialCategory;
+        }
+        const initialStatus = params.get('status');
+        if (initialStatus && statusSelect instanceof HTMLSelectElement) {
+          const matchedOption = Array.from(statusSelect.options).find(
+            (opt) => opt.value.toLowerCase() === initialStatus.toLowerCase()
           );
-          if (matchedBtn && matchedBtn.dataset.filterValue) {
-            applyFilter(matchedBtn.dataset.filterValue, false);
+          if (matchedOption) {
+            currentStatus = matchedOption.value;
           }
+        }
+
+        if (currentGroup !== 'All' || currentStatus !== 'All') {
+          applyFilters(false);
         }
       }
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initProjectsFilter);
+        document.addEventListener('DOMContentLoaded', initProjectsArchive);
       } else {
-        initProjectsFilter();
+        initProjectsArchive();
       }
-      document.addEventListener('astro:page-load', initProjectsFilter);
+      document.addEventListener('astro:page-load', initProjectsArchive);
     })();
   </script>
 </BaseLayout>

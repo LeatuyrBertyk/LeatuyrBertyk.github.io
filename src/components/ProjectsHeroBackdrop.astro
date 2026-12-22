@@ -1,0 +1,287 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+
+const gridXs = Array.from({ length: 19 }, (_, i) => (i + 1) * 48); // 48..912
+const gridYs = [36, 84, 132, 180];
+
+const ticks = [
+  { x: 432, y: 84 },
+  { x: 528, y: 84 },
+  { x: 528, y: 132 },
+  { x: 624, y: 84 },
+  { x: 672, y: 84 },
+  { x: 672, y: 132 },
+  { x: 768, y: 84 },
+  { x: 768, y: 132 },
+  { x: 864, y: 84 },
+];
+---
+
+<div
+  aria-hidden="true"
+  data-projects-hero-backdrop
+  class:list={[
+    'no-print pointer-events-none select-none absolute -inset-x-6 -top-8 -bottom-6 overflow-hidden text-[#0B2545] dark:text-sky-300 opacity-[0.08] dark:opacity-[0.14] [mask-image:radial-gradient(ellipse_78%_92%_at_75%_44%,#000_20%,transparent_86%)] [-webkit-mask-image:radial-gradient(ellipse_78%_92%_at_75%_44%,#000_20%,transparent_86%)]',
+    className,
+  ]}
+>
+  <svg
+    viewBox="0 0 960 220"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    preserveAspectRatio="xMidYMid slice"
+    class="h-full w-full"
+  >
+    {/* Minimalist orthogonal 48px blueprint grid */}
+    <g stroke="currentColor" stroke-width="0.9" stroke-opacity="0.55">
+      {gridXs.map((x) => (
+        <line x1={x} y1="0" x2={x} y2="220" />
+      ))}
+      {gridYs.map((y) => (
+        <line x1="0" y1={y} x2="960" y2={y} />
+      ))}
+    </g>
+
+    {/* Faint intersection ticks that pulse once as micro-packets pass */}
+    <g stroke="currentColor">
+      {ticks.map((pt, idx) => (
+        <g data-hero-tick={idx} data-x={pt.x} data-y={pt.y} style="opacity: 0.42;">
+          <line x1={pt.x - 4.5} y1={pt.y} x2={pt.x + 4.5} y2={pt.y} stroke-width="1.15" />
+          <line x1={pt.x} y1={pt.y - 4.5} x2={pt.x} y2={pt.y + 4.5} stroke-width="1.15" />
+          <circle
+            data-hero-tick-ring
+            cx={pt.x}
+            cy={pt.y}
+            r="5.5"
+            stroke-width="0.9"
+            style="opacity: 0;"
+          />
+        </g>
+      ))}
+    </g>
+
+    {/* 3 crisp micro-packets gliding quietly along orthogonal grid paths */}
+    <g stroke="currentColor" fill="currentColor">
+      <line
+        data-hero-tail="0"
+        x1="432"
+        y1="84"
+        x2="462"
+        y2="84"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-opacity="0.9"
+      />
+      <circle data-hero-head="0" cx="462" cy="84" r="2.2" />
+
+      <line
+        data-hero-tail="1"
+        x1="816"
+        y1="132"
+        x2="788"
+        y2="132"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-opacity="0.85"
+      />
+      <circle data-hero-head="1" cx="788" cy="132" r="2.1" />
+
+      <line
+        data-hero-tail="2"
+        x1="768"
+        y1="180"
+        x2="768"
+        y2="156"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-opacity="0.85"
+      />
+      <circle data-hero-head="2" cx="768" cy="156" r="2.1" />
+    </g>
+  </svg>
+</div>
+
+<script is:inline>
+  (function () {
+    function initProjectsHeroBackdrop() {
+      const roots = Array.from(document.querySelectorAll('[data-projects-hero-backdrop]'));
+      if (!roots.length) return;
+
+      const prefersReduced =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) return;
+
+      const packetConfigs = [
+        {
+          points: [
+            [240, 84],
+            [672, 84],
+            [672, 132],
+            [960, 132],
+          ],
+          speed: 58,
+          offset: 120,
+          tailLen: 32,
+        },
+        {
+          points: [
+            [960, 132],
+            [528, 132],
+            [528, 36],
+            [240, 36],
+          ],
+          speed: 48,
+          offset: 240,
+          tailLen: 28,
+        },
+        {
+          points: [
+            [768, 220],
+            [768, 84],
+            [864, 84],
+            [864, 0],
+          ],
+          speed: 42,
+          offset: 40,
+          tailLen: 26,
+        },
+      ];
+
+      const routes = packetConfigs.map((cfg) => {
+        const segs = [];
+        let total = 0;
+        for (let i = 0; i < cfg.points.length - 1; i += 1) {
+          const [x1, y1] = cfg.points[i];
+          const [x2, y2] = cfg.points[i + 1];
+          const len = Math.hypot(x2 - x1, y2 - y1);
+          segs.push({ x1, y1, x2, y2, len, start: total, end: total + len });
+          total += len;
+        }
+        return { ...cfg, segs, total };
+      });
+
+      function sampleRoute(route, dist) {
+        const d = ((dist % route.total) + route.total) % route.total;
+        for (let i = 0; i < route.segs.length; i += 1) {
+          const s = route.segs[i];
+          if (d <= s.end || i === route.segs.length - 1) {
+            const frac = s.len > 0 ? (d - s.start) / s.len : 0;
+            const x = s.x1 + (s.x2 - s.x1) * frac;
+            const y = s.y1 + (s.y2 - s.y1) * frac;
+            const tailDist = Math.max(s.start, d - route.tailLen);
+            const tFrac = s.len > 0 ? (tailDist - s.start) / s.len : 0;
+            const tx = s.x1 + (s.x2 - s.x1) * tFrac;
+            const ty = s.y1 + (s.y2 - s.y1) * tFrac;
+            return { x, y, tx, ty };
+          }
+        }
+        return { x: 0, y: 84, tx: 0, ty: 84 };
+      }
+
+      roots.forEach((root) => {
+        if (root.dataset.backdropBound === 'true') return;
+        root.dataset.backdropBound = 'true';
+
+        const heads = routes.map((_, i) => root.querySelector('[data-hero-head="' + i + '"]'));
+        const tails = routes.map((_, i) => root.querySelector('[data-hero-tail="' + i + '"]'));
+        const ticks = Array.from(root.querySelectorAll('[data-hero-tick]')).map((el) => ({
+          el,
+          ring: el.querySelector('[data-hero-tick-ring]'),
+          x: Number(el.getAttribute('data-x') || 0),
+          y: Number(el.getAttribute('data-y') || 0),
+          pulse: 0,
+          armed: true,
+        }));
+
+        let visible = true;
+        let rafId = 0;
+        let lastTime = performance.now();
+        const startTime = lastTime;
+
+        function tick(now) {
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+          const elapsed = (now - startTime) / 1000;
+
+          const activeHeads = [];
+          for (let i = 0; i < routes.length; i += 1) {
+            const route = routes[i];
+            const pos = sampleRoute(route, elapsed * route.speed + route.offset);
+            activeHeads.push(pos);
+            if (heads[i]) {
+              heads[i].setAttribute('cx', pos.x.toFixed(1));
+              heads[i].setAttribute('cy', pos.y.toFixed(1));
+            }
+            if (tails[i]) {
+              tails[i].setAttribute('x1', pos.tx.toFixed(1));
+              tails[i].setAttribute('y1', pos.ty.toFixed(1));
+              tails[i].setAttribute('x2', pos.x.toFixed(1));
+              tails[i].setAttribute('y2', pos.y.toFixed(1));
+            }
+          }
+
+          for (let t = 0; t < ticks.length; t += 1) {
+            const node = ticks[t];
+            let near = false;
+            for (let p = 0; p < activeHeads.length; p += 1) {
+              if (Math.hypot(activeHeads[p].x - node.x, activeHeads[p].y - node.y) < 11) {
+                near = true;
+                break;
+              }
+            }
+            if (near && node.armed) {
+              node.pulse = 1;
+              node.armed = false;
+            } else if (!near) {
+              node.armed = true;
+            }
+
+            if (node.pulse > 0) {
+              node.pulse = Math.max(0, node.pulse - dt * 1.45);
+            }
+
+            node.el.style.opacity = (0.42 + node.pulse * 0.58).toFixed(2);
+            if (node.ring) {
+              node.ring.style.opacity = (node.pulse * 0.85).toFixed(2);
+              node.ring.setAttribute('r', (5 + (1 - node.pulse) * 6).toFixed(1));
+            }
+          }
+
+          if (visible) {
+            rafId = window.requestAnimationFrame(tick);
+          }
+        }
+
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              visible = entries.some((e) => e.isIntersecting);
+              if (visible && !rafId) {
+                lastTime = performance.now();
+                rafId = window.requestAnimationFrame(tick);
+              } else if (!visible && rafId) {
+                window.cancelAnimationFrame(rafId);
+                rafId = 0;
+              }
+            },
+            { threshold: 0.01 }
+          );
+          io.observe(root);
+        }
+
+        rafId = window.requestAnimationFrame(tick);
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initProjectsHeroBackdrop);
+    } else {
+      initProjectsHeroBackdrop();
+    }
+    document.addEventListener('astro:page-load', initProjectsHeroBackdrop);
+  })();
+</script>

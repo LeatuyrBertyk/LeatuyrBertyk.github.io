@@ -1,6 +1,6 @@
 ---
 title: "Quarto-Typst Academic Kit"
-summary: "Reusable Quarto + Typst templates that compile Markdown notes and mathematical proofs into publication-grade PDFs in sub-second incremental builds."
+summary: "Reusable Quarto + Typst templates that compile Markdown notes, Mathematical proofs and Academic reports into publication-grade PDFs in sub-second incremental builds."
 category: "Tooling"
 year: "2026"
 status: "Maintained"

@@ -3,8 +3,6 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionHeader from '@/components/SectionHeader.astro';
 import HeroGraph from '@/components/HeroGraph.astro';
-import ProjectsBlueprint from '@/components/ProjectsBlueprint.astro';
-import NotesWave from '@/components/NotesWave.astro';
 import ProjectItem from '@/components/ProjectItem.astro';
 import WritingItem from '@/components/WritingItem.astro';
 import ArchiveCtaBar from '@/components/ArchiveCtaBar.astro';
@@ -12,6 +10,7 @@ import EducationEmblem from '@/components/EducationEmblem.astro';
 import CertificatesSection from '@/components/CertificatesSection.astro';
 import ContactSection from '@/components/ContactSection.astro';
 import Icon from '@/components/Icon.astro';
+import { withBase } from '@/utils/paths';
 import {
   EDUCATION_ENTRIES,
   FOCUS_CARDS,
@@ -27,36 +26,15 @@ const featuredProjects = allProjects.filter((p) => p.data.featured).slice(0, 4);
 const featuredLeft = featuredProjects.filter((_, idx) => idx % 2 === 0);
 const featuredRight = featuredProjects.filter((_, idx) => idx % 2 === 1);
 
-const categoryOrder = ['AI', 'Agent', 'Systems', 'Tooling'];
-const presentCategories = Array.from(new Set(allProjects.map((p) => p.data.category))).sort(
-  (a, b) => categoryOrder.indexOf(a) - categoryOrder.indexOf(b)
-);
-const projectTopicsSummary =
-  presentCategories.length > 1
-    ? `${presentCategories.slice(0, -1).join(', ')} & ${presentCategories.at(-1)}`
-    : (presentCategories[0] ?? 'Engineering');
-
 const allWriting = (await getCollection('writing', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 const recentWriting = allWriting.slice(0, 4);
-
-const focusToneStyles = {
-  sky: {
-    iconColor: 'text-sky-600 dark:text-sky-300',
-  },
-  emerald: {
-    iconColor: 'text-emerald-600 dark:text-emerald-300',
-  },
-  indigo: {
-    iconColor: 'text-indigo-600 dark:text-indigo-300',
-  },
-} as const;
 ---
 
 <BaseLayout description={SITE.description}>
-  {/* 1. ABOUT — Direct Hero Opening + Redesigned Focus Cards */}
-  <section id="about" aria-labelledby="hero-heading" class="relative scroll-mt-20">
+  {/* 1. ABOUT — Direct Hero Opening + Open Architectural 3-Column Focus Band */}
+  <section id="about" aria-labelledby="hero-heading" class="relative scroll-mt-24">
     <HeroGraph />
 
     <div class="relative z-10">
@@ -64,9 +42,9 @@ const focusToneStyles = {
       <h1
         id="hero-heading"
         data-reveal
-        class="font-heading text-2xl sm:text-[1.95rem] font-semibold leading-[1.2] tracking-tight text-ink max-w-[34ch]"
+        class="font-heading text-2xl sm:text-[1.95rem] font-semibold leading-[1.2] tracking-tight text-slate-900 dark:text-white max-w-[34ch]"
       >
-        Phan Gia Lộc &mdash; Honors IT Student exploring AI, Machine Learning &amp; Systems.
+        Honors student exploring AI, Machine Learning &amp; Deep Learning.
       </h1>
 
       {/* Concise 2-3 line bio */}
@@ -75,81 +53,89 @@ const focusToneStyles = {
         data-reveal-delay="1"
         class="mt-3.5 text-[15.5px] leading-relaxed text-muted max-w-[60ch]"
       >
-        <strong class="font-medium text-ink">Honors Student in Information Technology (25CNTN)</strong> at
-        University of Science, VNU-HCM. Grounded in Olympiad Mathematics (VMO 2025 Third Prize) and
-        focused on first-principles ML derivations alongside clean C++ and Python engineering.
+        <strong class="font-medium text-ink">Honors student in Information Technology</strong> at
+        University of Science, VNU-HCM. Grounded in Mathematics Olympiad (3-rd prize in VMO 2025) and
+        focused on first-principles Machine Learning derivations alongside engineering.
       </p>
 
-      {/* Two crisp rounded action buttons */}
+      {/* Balanced single-line Hero CTAs: Primary Pill + Bordered Pill + Tertiary Ghost Link */}
       <div
         data-reveal
         data-reveal-delay="2"
-        class="mt-6 flex flex-wrap items-center gap-3"
+        class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2.5"
       >
         <a
           href="#projects"
-          class="group inline-flex items-center gap-1.5 rounded-full border border-[#1D4E89] bg-[#1D4E89] px-4 py-2 font-sans text-[13.5px] font-medium tracking-[0.01em] text-white transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_20px_-8px_rgba(29,78,137,0.65)]"
+          class="group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#1D4E89] bg-[#1D4E89] px-4 py-2 font-sans text-[13.5px] font-medium tracking-[0.01em] text-white transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <span>Explore Projects</span>
           <span
-            class="inline-block transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0.5"
+            class="inline-block transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0.5"
             aria-hidden="true"
           >
             &darr;
           </span>
         </a>
         <a
-          href="#contact"
-          class="group inline-flex items-center gap-1.5 rounded-full border border-line dark:border-white/[0.14] bg-surface/90 px-4 py-2 font-sans text-[13.5px] font-medium tracking-[0.01em] text-ink transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:border-sky-500/50 dark:hover:border-sky-300/50 hover:bg-subtle/90 dark:hover:bg-white/[0.08] hover:text-accent dark:hover:text-white"
+          href={withBase('/writing')}
+          class="group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-300 bg-white px-4 py-2 font-sans text-[13.5px] font-medium tracking-[0.01em] text-slate-900 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:border-[#1D4E89]/60 hover:bg-[#1D4E89]/[0.06] hover:text-[#0B2545] dark:border-white/[0.16] dark:bg-white/[0.03] dark:text-slate-100 dark:hover:border-sky-400/40 dark:hover:bg-[#1D4E89]/25 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <span>Get in Touch</span>
+          <span>Explore Writing</span>
           <Icon
             name="arrow-right"
-            class="w-3.5 h-3.5 text-muted transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 group-hover:text-accent dark:group-hover:text-white"
+            class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:text-[#0B2545] dark:group-hover:text-white"
+          />
+        </a>
+        <a
+          href="#contact"
+          class="group inline-flex items-center gap-1.5 whitespace-nowrap px-1.5 py-2 font-sans text-[13.5px] font-medium tracking-[0.01em] text-slate-600 dark:text-slate-300 transition-colors duration-200 hover:text-[#0B2545] dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm"
+        >
+          <span class="border-b border-slate-300 dark:border-white/25 pb-0.5 transition-colors duration-200 group-hover:border-[#0B2545] dark:group-hover:border-sky-300">
+            Get in Touch
+          </span>
+          <Icon
+            name="arrow-right"
+            class="w-3.5 h-3.5 text-slate-400 dark:text-slate-400 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:text-[#0B2545] dark:group-hover:text-sky-300"
           />
         </a>
       </div>
 
-      {/* Redesigned 3-Card Focus Grid */}
-      <div
-        data-reveal
-        data-reveal-delay="3"
-        class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4"
-      >
-        {FOCUS_CARDS.map((card) => {
-          const tone = focusToneStyles[card.tone];
-          return (
-            <div class="group rounded-2xl p-6 bg-white dark:bg-white/[0.025] border border-slate-200 dark:border-white/[0.08] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-1 hover:border-slate-300 dark:hover:border-white/[0.20] hover:bg-slate-50/40 dark:hover:bg-white/[0.035]">
-              <div
-                class:list={[
-                  'w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100/90 border border-slate-200/80 dark:bg-white/[0.04] dark:border-white/[0.08] mb-3.5 transition-colors duration-300 group-hover:border-slate-300 dark:group-hover:border-white/[0.16]',
-                  tone.iconColor,
-                ]}
-                aria-hidden="true"
-              >
+      {/* Core Interests — Borderless Open Typographic Columns */}
+      <div data-reveal data-reveal-delay="3" class="mt-9">
+        <p class="mb-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+          Core Interests
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-4 border-t border-slate-200 dark:border-white/[0.08]">
+          {FOCUS_CARDS.map((card) => (
+            <div>
+              <div class="flex items-center gap-2">
                 <Icon
                   name={card.icon}
-                  class="w-[18px] h-[18px] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-3"
+                  class="w-5 h-5 shrink-0 text-[#1D4E89]/85 dark:text-sky-400/85"
                 />
+                <h2 class="font-heading text-[15px] font-semibold tracking-tight text-slate-900 dark:text-white">
+                  {card.title}
+                </h2>
               </div>
-              <h2 class="font-heading text-[15.5px] font-semibold text-ink">
-                {card.title}
-              </h2>
-              <p class="mt-2 text-[14.5px] text-muted dark:text-slate-300 leading-relaxed">
+              <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 {card.description}
               </p>
             </div>
-          );
-        })}
+          ))}
+        </div>
       </div>
     </div>
   </section>
 
   {/* 2. PROJECTS — Curated Featured Highlights + Full-Width Editorial Archive CTA */}
-  <section id="projects" aria-labelledby="projects-heading" class="mt-14 pt-10 border-t border-line scroll-mt-20">
-    <SectionHeader eyebrow="Selected Projects" title="Featured Engineering Work" id="projects-heading">
-      <ProjectsBlueprint slot="action" class="hidden sm:block h-10 w-28 shrink-0" />
-    </SectionHeader>
+  <section id="projects" aria-labelledby="projects-heading" class="mt-20 scroll-mt-24">
+    <SectionHeader
+      index="01"
+      label="PROJECTS"
+      title="Selected Projects"
+      subtitle="A curated mix of Honors coursework builds at HCMUS, competition pipelines, and self-initiated tools—spanning AI agents, systems programming, and mathematical workflows."
+      id="projects-heading"
+    />
 
     {/* Mobile: single vertical stack in original order */}
     <div class="flex flex-col gap-6 md:hidden">
@@ -186,17 +172,21 @@ const focusToneStyles = {
 
     <ArchiveCtaBar
       href="/projects"
-      title="View all projects"
-      meta={`${allProjects.length} total · ${projectTopicsSummary}`}
-      actionLabel="Browse archive"
+      label="Explore all projects"
+      count={allProjects.length}
+      subtitle="Full archive with filters"
     />
   </section>
 
   {/* 3. WRITING — Recent Writing Highlights (Calm Typography Rows, No Filter Bar) + Archive CTA */}
-  <section id="writing" aria-labelledby="writing-heading" class="mt-14 pt-10 border-t border-line scroll-mt-20">
-    <SectionHeader eyebrow="Recent Writing" title="Notes, Derivations & Olympiad Solutions" id="writing-heading">
-      <NotesWave slot="action" class="hidden sm:block h-10 w-28 shrink-0" />
-    </SectionHeader>
+  <section id="writing" aria-labelledby="writing-heading" class="mt-20 scroll-mt-24">
+    <SectionHeader
+      index="02"
+      label="WRITING"
+      title="Selected Writing"
+      subtitle="A quiet corner where I think in public. I enjoy turning complex ideas into clear, first-principles prose—from Olympiad mathematics and CS229/CS231n derivations to technical essays."
+      id="writing-heading"
+    />
 
     {recentWriting.length > 0 ? (
       <div class="divide-y divide-line dark:divide-white/[0.08]">
@@ -210,23 +200,21 @@ const focusToneStyles = {
 
     <ArchiveCtaBar
       href="/writing"
-      title="View all writing"
-      meta={`${allWriting.length} entries · Browse all notes, derivations & Olympiad solutions`}
-      actionLabel="Filter by topic"
+      label="Explore all writing"
+      count={allWriting.length}
+      subtitle="Searchable notes & essays"
     />
   </section>
 
   {/* 4. EXPERIENCE — Education, Honors & Self-Study with Animated Timeline Rail */}
-  <section id="experience" aria-labelledby="education-heading" class="mt-16 scroll-mt-20">
-    <div class="flex items-center gap-4 mb-7">
-      <h2
-        id="education-heading"
-        class="font-sans text-xs font-medium uppercase tracking-[0.12em] text-muted dark:text-slate-400 shrink-0"
-      >
-        Experience &amp; Education
-      </h2>
-      <span class="flex-1 h-px bg-slate-200 dark:bg-white/[0.08]" aria-hidden="true" />
-    </div>
+  <section id="experience" aria-labelledby="education-heading" class="mt-20 scroll-mt-24">
+    <SectionHeader
+      index="03"
+      label="EXPERIENCE"
+      title="Experience & Education"
+      subtitle="Academic trajectory, national mathematics honors, independent study, and credentials."
+      id="education-heading"
+    />
 
     {/* Scroll-Linked 1px Vertical Timeline connecting Education & Honors */}
     <div data-reveal data-experience-timeline class="relative pl-6 sm:pl-7">
@@ -280,27 +268,36 @@ const focusToneStyles = {
         <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-muted mb-3.5">
           Honors &amp; Awards
         </p>
-        <ol class="space-y-2.5">
+        <ol class="space-y-3">
           {HONORS_AND_AWARDS.map((item, idx) => (
             <li
               data-timeline-item="inactive"
-              class="relative flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-6"
+              class="relative flex items-baseline justify-between gap-4"
             >
               <span
                 aria-hidden="true"
                 data-timeline-node
-                class="no-print pointer-events-none absolute -left-[20px] sm:-left-[24px] top-[8.5px] h-[7px] w-[7px] rounded-full border border-slate-300 bg-white dark:border-white/25 dark:bg-[#071120] transition-colors duration-300"
+                class="no-print pointer-events-none absolute -left-[20px] sm:-left-[24px] top-[7.5px] h-[7px] w-[7px] rounded-full border border-slate-300 bg-white dark:border-white/25 dark:bg-[#071120] transition-colors duration-300"
               />
-              <span class="font-mono text-[13.5px] text-muted shrink-0 sm:w-32">
-                {item.period}
-              </span>
-              <p
+              <div
                 data-timeline-content
                 style={`transition-delay: ${idx * 45}ms;`}
-                class="text-[14.5px] leading-relaxed text-muted"
+                class="flex flex-1 items-baseline justify-between gap-4 min-w-0"
               >
-                <strong class="font-medium text-ink">{item.title}</strong>
-              </p>
+                <div class="min-w-0">
+                  <p class="text-[14.5px] leading-snug font-medium text-ink">
+                    {item.title}
+                  </p>
+                  {item.subtitle && (
+                    <p class="mt-0.5 text-[13px] leading-snug text-slate-500 dark:text-slate-400">
+                      {item.subtitle}
+                    </p>
+                  )}
+                </div>
+                <span class="font-mono text-sm text-slate-500 dark:text-slate-400 shrink-0">
+                  {item.period}
+                </span>
+              </div>
             </li>
           ))}
         </ol>

@@ -1,16 +1,36 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { estimateReadingTime, formatDate, withBase } from '@/utils/paths';
+import { formatDate, formatShortDate, withBase } from '@/utils/paths';
 import Icon from './Icon.astro';
 
 interface Props {
   entry: CollectionEntry<'writing'>;
   tagMode?: 'filter' | 'link';
+  variant?: 'default' | 'archive';
+  dateFormat?: 'full' | 'short';
 }
 
-const { entry, tagMode = 'filter' } = Astro.props;
+const {
+  entry,
+  tagMode = 'filter',
+  variant = 'default',
+  dateFormat = 'full',
+} = Astro.props;
 const { title, description, pubDate, tags } = entry.data;
-const readingTime = estimateReadingTime(entry.body ?? '');
+const isArchive = variant === 'archive';
+const formattedDate = dateFormat === 'short' ? formatShortDate(pubDate) : formatDate(pubDate);
+const entryYear = String(pubDate.getUTCFullYear());
+
+function normalizeSearchText(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd');
+}
+
+const rawSearch = `${title} ${description} ${tags.join(' ')} ${entryYear}`.toLowerCase();
+const searchIndex = `${rawSearch} ${normalizeSearchText(rawSearch)}`;
 
 const skyTags = new Set(['AI', 'ML', 'DL', 'Agent', 'CS229', 'CS231n', 'CV', 'RL']);
 const indigoTags = new Set(['VMO', 'Olympiad']);
@@ -29,38 +49,57 @@ function getTagTone(tag: string): string {
 <article
   data-writing-card
   data-tags={tags.join('|')}
+  data-year={entryYear}
+  data-search={searchIndex}
   data-reveal
-  class="py-1.5 first:pt-0 last:pb-0 transition-opacity duration-200"
+  class:list={[
+    'transition-opacity duration-200',
+    isArchive ? 'py-1 first:pt-0 last:pb-0' : 'py-1.5 first:pt-0 last:pb-0',
+  ]}
 >
-  <div class="group relative flex flex-col md:flex-row md:items-start gap-1.5 md:gap-5 rounded-xl px-3.5 py-3.5 -mx-3.5 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-sky-500/[0.06] dark:hover:bg-sky-400/[0.06]">
+  <div
+    class:list={[
+      'group relative flex flex-col md:flex-row md:items-start rounded-xl transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
+      isArchive
+        ? 'gap-1.5 md:gap-6 px-4 py-4 -mx-4 hover:bg-slate-900/[0.025] dark:hover:bg-white/[0.025]'
+        : 'gap-1.5 md:gap-5 px-3.5 py-3.5 -mx-3.5 hover:bg-sky-500/[0.06] dark:hover:bg-sky-400/[0.06]',
+    ]}
+  >
     {/* Left column: Fixed-width monospace date */}
     <time
       datetime={pubDate.toISOString()}
-      class="font-mono text-[13.5px] text-muted dark:text-slate-400 shrink-0 md:w-32 md:pt-[2px]"
+      class:list={[
+        'font-mono tabular-nums text-muted dark:text-slate-400 shrink-0',
+        dateFormat === 'short' ? 'text-[13px] md:w-20 md:pt-[3px]' : 'text-[13.5px] md:w-32 md:pt-[2px]',
+      ]}
     >
-      {formatDate(pubDate)}
+      {formattedDate}
     </time>
 
-    {/* Right column: Pure typography — title + reading time, 1-line excerpt, atomic tag pills */}
+    {/* Right column: Pure typography — title, 1-line excerpt, atomic tag pills */}
     <div class="flex-1 min-w-0">
-      <div class="flex items-baseline justify-between gap-4">
-        <h3 class="font-heading text-[1rem] font-semibold leading-snug text-ink dark:text-white group-hover:text-accent transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:translate-x-1 min-w-0">
-          <a
-            href={withBase(`/writing/${entry.id}`)}
-            class="inline-flex items-baseline gap-1.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent after:absolute after:inset-0 after:content-['']"
-          >
-            <span class="min-w-0">{title}</span>
-            <Icon
-              name="arrow-right"
-              class="w-3.5 h-3.5 shrink-0 translate-y-[2px] -translate-x-2 text-accent opacity-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-hover:translate-x-0"
-            />
-          </a>
-        </h3>
-
-        <span class="shrink-0 font-mono text-[13px] text-muted dark:text-slate-400">
-          {readingTime}
-        </span>
-      </div>
+      <h3
+        class:list={[
+          'font-heading font-semibold leading-snug text-ink dark:text-white group-hover:text-accent dark:group-hover:text-sky-300 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] min-w-0',
+          isArchive ? 'text-[1.04rem] sm:text-[1.08rem]' : 'text-[1rem] motion-safe:group-hover:translate-x-1',
+        ]}
+      >
+        <a
+          href={withBase(`/writing/${entry.id}`)}
+          class="inline-flex items-baseline gap-1.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent after:absolute after:inset-0 after:content-['']"
+        >
+          <span class="min-w-0">{title}</span>
+          <Icon
+            name="arrow-right"
+            class:list={[
+              'w-3.5 h-3.5 shrink-0 translate-y-[2px] text-accent dark:text-sky-300 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
+              isArchive
+                ? 'opacity-40 -translate-x-0.5 group-hover:opacity-100 group-hover:translate-x-1'
+                : '-translate-x-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-0',
+            ]}
+          />
+        </a>
+      </h3>
 
       <p class="mt-1 text-[14.5px] leading-relaxed text-muted dark:text-slate-300/90 line-clamp-1">
         {description}

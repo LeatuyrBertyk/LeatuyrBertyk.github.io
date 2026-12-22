@@ -2,6 +2,7 @@
 import { SITE } from '@/data/site';
 import { withBase } from '@/utils/paths';
 import Icon from './Icon.astro';
+import BrandLogo from './BrandLogo.astro';
 
 interface Props {
   currentPath: string;
@@ -76,7 +77,8 @@ const pillInactive =
 
 <header
   data-is-home={isHome ? 'true' : 'false'}
-  class="no-print fixed top-0 inset-x-0 z-50 h-16 bg-canvas/90 dark:bg-[#071326]/90 backdrop-blur-md border-b border-line dark:border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+  style="-webkit-backdrop-filter: blur(12px);"
+  class="no-print fixed top-0 inset-x-0 z-50 h-16 bg-white/75 dark:bg-[#060D1A]/75 backdrop-blur-md border-b border-slate-200/80 dark:border-white/[0.08]"
 >
   <div class="mx-auto max-w-6xl px-5 sm:px-8 h-full flex items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
     {/* Left Zone: Minimal Outlined Monogram + Single-Line Name */}
@@ -86,12 +88,10 @@ const pillInactive =
       class="group lg:justify-self-start inline-flex items-center gap-2.5 min-w-0 rounded-lg opacity-95 transition-all duration-200 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       aria-label={`${SITE.name} — Home`}
     >
-      <span
-        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-900/[0.12] bg-slate-900/[0.04] font-heading text-[11px] font-semibold leading-none tracking-wider text-slate-800 transition-all duration-200 group-hover:border-slate-900/[0.24] group-hover:bg-slate-900/[0.08] group-hover:text-slate-950 dark:border-white/[0.14] dark:bg-white/[0.06] dark:text-slate-100 dark:group-hover:border-white/[0.28] dark:group-hover:bg-white/[0.12] dark:group-hover:text-white"
-        aria-hidden="true"
-      >
-        PL
-      </span>
+      <BrandLogo
+        idPrefix="header-gl"
+        class="h-8 w-8 shrink-0 transition-transform duration-200 motion-safe:group-hover:scale-[1.04]"
+      />
       <span class="truncate font-heading text-[15px] font-semibold leading-none tracking-tight text-slate-900 dark:text-white">
         {SITE.name}
       </span>
@@ -170,7 +170,8 @@ const pillInactive =
   <div
     id="mobile-nav-drawer"
     hidden
-    class="md:hidden border-b border-line dark:border-white/[0.08] bg-canvas/95 dark:bg-[#071326]/95 backdrop-blur-md"
+    style="-webkit-backdrop-filter: blur(12px);"
+    class="md:hidden border-b border-slate-200/80 dark:border-white/[0.08] bg-white/90 dark:bg-[#060D1A]/90 backdrop-blur-md"
   >
     <nav
       aria-label="Mobile navigation"

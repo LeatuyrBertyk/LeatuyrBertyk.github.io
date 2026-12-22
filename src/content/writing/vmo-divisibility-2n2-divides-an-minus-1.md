@@ -1,6 +1,6 @@
 ---
-title: "Tìm tất cả số nguyên dương n sao cho 2n^2 | a^n - 1 với mọi gcd(a, n) = 1"
-description: "Lời giải trọn vẹn bài toán chia hết số học sử dụng bổ đề LTE, định lý Thặng dư Trung Hoa và căn nguyên thủy modulo p để xác định tập nghiệm {2, 6, 42, 1806}."
+title: "Một bài toán Số học hay sử dụng định lý Thặng dư Trung Hoa"
+description: "Bài toán phương trình nghiệm nguyên trong số học sử dụng bổ đề LTE, định lý Thặng dư Trung Hoa và căn nguyên thủy modulo p"
 pubDate: 2025-04-02
 tags:
   - VMO

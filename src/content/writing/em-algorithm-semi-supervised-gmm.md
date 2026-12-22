@@ -1,5 +1,5 @@
 ---
-title: "Jensen's Inequality and the EM Algorithm for Semi-Supervised GMMs"
+title: "The Expectation-Maximmization Algorithm for Semi-Supervised Gaussian Mixture Models"
 description: "Variational lower-bound derivation of Expectation-Maximization and exact E-step and M-step parameter updates for semi-supervised Gaussian Mixture Models."
 pubDate: 2026-12-08
 tags:

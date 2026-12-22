@@ -14,6 +14,7 @@ export interface NavItem {
 export interface HighlightItem {
   period: string;
   title: string;
+  subtitle?: string;
   detail: string;
 }
 
@@ -64,10 +65,10 @@ export const EDUCATION_ENTRIES: EducationEntry[] = [
 ];
 
 export const SITE = {
-  name: 'Phan Gia Lộc',
+  name: 'Gia-Loc Phan',
   englishName: 'Gia-Loc Phan',
   handle: 'LeatuyrBertyk',
-  monogram: 'PGL',
+  monogram: 'GL',
   /**
    * Optional portrait path relative to `public/` (e.g., '/avatar.jpg').
    * Leave as `null` to display the abstract Deep Learning SVG artwork.
@@ -80,7 +81,7 @@ export const SITE = {
   location: 'Ho Chi Minh City, Vietnam',
   tagline: 'Aspiring AI Research Engineer — Olympiad Mathematics, Systems C++, and Machine Learning.',
   description:
-    'Academic and engineering portfolio of Phan Gia Lộc (LeatuyrBertyk), Honors Student in Information Technology (25CNTN) at University of Science, VNU-HCM (HCMUS).',
+    'Academic and engineering portfolio of Gia-Loc Phan (LeatuyrBertyk), Honors Student in Information Technology (25CNTN) at University of Science, VNU-HCM (HCMUS).',
   email: 'phangialoc07@gmail.com',
   github: 'https://github.com/LeatuyrBertyk',
   linkedin: 'https://www.linkedin.com/in/gia-loc-phan-256510304/',
@@ -130,54 +131,27 @@ export const SOCIAL_LINKS: SocialLink[] = [
 export interface FocusCard {
   title: string;
   description: string;
-  tone: 'sky' | 'emerald' | 'indigo';
   icon: 'brain-circuit' | 'terminal' | 'sigma';
 }
 
 export const FOCUS_CARDS: FocusCard[] = [
   {
-    title: 'AI & Research',
+    title: 'Artificial Intelligence',
     description:
-      'Machine Learning, Deep Learning, Computer Vision, and Reinforcement Learning.',
-    tone: 'sky',
+      'Machine Learning, Deep Learning, Computer Vision, and Agentic AI.',
     icon: 'brain-circuit',
   },
   {
-    title: 'Systems & Code',
+    title: 'Systems & Workspace',
     description:
-      'C++, Python, algorithms, data structures, and Linux/terminal tooling.',
-    tone: 'emerald',
+      'Data structure & Algorithms, and Linux tooling.',
     icon: 'terminal',
   },
   {
     title: 'Math Foundation',
     description:
-      'Combinatorics, Probability, Linear Algebra, and Olympiad geometry/number theory.',
-    tone: 'indigo',
+      'Probability & Statistics, Linear Algebra, Calculus, and Olympiad Mathematics.',
     icon: 'sigma',
-  },
-];
-
-export const RESEARCH_INTERESTS = [
-  {
-    area: 'Machine Learning & Deep Learning',
-    description:
-      'Statistical learning theory, probabilistic graphical models, neural representation learning, and first-principles implementations.',
-  },
-  {
-    area: 'Agentic AI & Computer Vision',
-    description:
-      'Structured tool-calling pipelines, source-grounded academic reasoning agents, and compact vision/multimodal architectures.',
-  },
-  {
-    area: 'Algorithms & Systems Engineering',
-    description:
-      'On-disk storage engines, data compression, string matching, and low-level C++ systems with predictable memory and I/O behavior.',
-  },
-  {
-    area: 'Olympiad & Pure Mathematics',
-    description:
-      'Combinatorics, algebra, number theory, olympiad geometry, and mathematical foundations of cryptography.',
   },
 ];
 
@@ -187,6 +161,12 @@ export interface SelfStudyItem {
 }
 
 export const HONORS_AND_AWARDS: HighlightItem[] = [
+  {
+    period: '2025',
+    title: 'Odon Vallet Scholarship',
+    subtitle: 'Rencontres du Vietnam',
+    detail: 'Awarded by Rencontres du Vietnam & Vallet Foundation.',
+  },
   {
     period: '2025',
     title: 'National Third Prize — Vietnam Mathematical Olympiad',

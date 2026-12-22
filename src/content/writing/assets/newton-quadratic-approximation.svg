@@ -1,97 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" fill="none">
-  <rect width="760" height="400" fill="#FFFFFF" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" role="img" aria-label="So sánh xấp xỉ tuyến tính bậc một và xấp xỉ parabol bậc hai của phương pháp Newton">
+  <defs>
+    <marker id="axis-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="newton-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#E11D48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
 
-  <!-- Subtle background grid -->
-  <g stroke="#E2E8F0" stroke-width="1">
-    <path d="M72 60H712M72 120H712M72 180H712M72 240H712M72 300H712" />
-    <path d="M152 44V344M232 44V344M312 44V344M392 44V344M472 44V344M552 44V344M632 44V344" />
+  <!-- Crisp academic white canvas -->
+  <rect width="760" height="420" fill="#FFFFFF" />
+
+  <!-- Subtle architectural coordinate grid -->
+  <g fill="none" stroke="#E2E8F0" stroke-width="1">
+    <path d="M 88 76 H 706 M 88 138 H 706 M 88 200 H 706 M 88 262 H 706" />
+    <path d="M 164 42 V 326 M 244 42 V 326 M 324 42 V 326 M 404 42 V 326 M 484 42 V 326 M 564 42 V 326 M 644 42 V 326" />
   </g>
 
   <!-- Coordinate axes -->
-  <g stroke="#0F172A" stroke-width="1.6" stroke-linecap="round">
-    <!-- x-axis -->
-    <line x1="60" y1="324" x2="716" y2="324" />
-    <path d="M708 319L716 324L708 329" fill="none" />
-    <!-- y-axis -->
-    <line x1="112" y1="354" x2="112" y2="36" />
-    <path d="M107 44L112 36L117 44" fill="none" />
+  <g fill="none" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round">
+    <line x1="68" y1="326.00" x2="714" y2="326.00" marker-end="url(#axis-arrow)" />
+    <line x1="100" y1="354" x2="100" y2="34" marker-end="url(#axis-arrow)" />
   </g>
-  <text x="722" y="329" fill="#0F172A" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="18">θ</text>
-  <text x="122" y="48" fill="#0F172A" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="17">f(θ)</text>
-
-  <!-- True convex objective curve f(θ) (asymmetric valley, minimum around x = 350, y = 286) -->
-  <!-- Function shape: steeper on right, flatter on left -->
-  <path
-    d="M 140 128 C 190 225, 265 286, 350 286 C 435 286, 515 248, 578 164 C 608 124, 634 80, 654 44"
-    stroke="#0B2545"
-    stroke-width="2.75"
-    stroke-linecap="round"
-  />
-
-  <!-- Tangent line at θ_k (x = 578, y = 164): first-order Taylor approximation (GD) -->
-  <line
-    x1="448"
-    y1="336"
-    x2="652"
-    y2="66"
-    stroke="#0284C7"
-    stroke-width="1.8"
-    stroke-dasharray="6 5"
-    stroke-linecap="round"
-  />
-
-  <!-- Second-order Taylor parabola q_k(θ) tangent to f at θ_k = (578, 164), vertex at θ_{k+1} = (420, 268) -->
-  <!-- Parabola: y(x) = 268 - 0.004166 * (x - 420)^2 -> at x=578: 268 - 0.004166*(158)^2 = 164, slope = -1.316 -->
-  <path
-    d="M 272 177 Q 420 359 578 164 Q 618 114 646 55"
-    stroke="#E11D48"
-    stroke-width="2.25"
-    stroke-linecap="round"
-  />
+  <text x="724" y="331.00" fill="#0F172A" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="18">θ</text>
+  <text x="112" y="44" fill="#0F172A" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="17">f(θ)</text>
 
   <!-- Vertical projection lines -->
-  <g stroke="#64748B" stroke-width="1.25" stroke-dasharray="4 4">
-    <!-- θ_k -->
-    <line x1="578" y1="164" x2="578" y2="324" />
-    <!-- θ_{k+1} (vertex of q_k) -->
-    <line x1="420" y1="268" x2="420" y2="324" />
-    <!-- θ* (true minimum) -->
-    <line x1="350" y1="286" x2="350" y2="324" />
+  <g fill="none" stroke="#64748B" stroke-width="1.25" stroke-dasharray="4 4">
+    <line x1="299.99" y1="260.49" x2="299.99" y2="326.00" />
+    <line x1="396.97" y1="228.28" x2="396.97" y2="326.00" stroke="#E11D48" stroke-opacity="0.7" />
+    <line x1="583.00" y1="130.55" x2="583.00" y2="326.00" />
   </g>
 
-  <!-- Newton step arrow along x-axis from θ_k to θ_{k+1} -->
-  <g stroke="#E11D48" stroke-width="2" stroke-linecap="round">
-    <line x1="572" y1="340" x2="427" y2="340" />
-    <path d="M435 335L426 340L435 345" fill="none" />
-  </g>
-  <text x="499" y="362" text-anchor="middle" fill="#BE123C" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Bước Newton: d = −H(θₖ)⁻¹∇f(θₖ)</text>
+  <!-- Subtle horizontal tangent cue at parabola vertex q_k(theta_k+1) -->
+  <line x1="362.97" y1="228.28" x2="430.97" y2="228.28" fill="none" stroke="#E11D48" stroke-width="1.2" stroke-dasharray="3 3" stroke-opacity="0.65" />
+
+  <!-- True strictly convex objective curve f(theta) -->
+  <path d="M 125.75 222.24 C 151.58 233.32, 177.42 242.09, 203.25 248.43 C 235.50 256.34, 267.74 260.49, 299.99 260.49 C 332.31 260.49, 364.64 256.34, 396.97 247.29 C 427.98 238.61, 458.99 225.45, 490.00 206.56 C 521.00 187.68, 552.00 163.12, 583.00 130.55 C 604.70 107.75, 626.40 81.01, 648.10 48.97" fill="none" stroke="#0B2545" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Exact 1st-order Taylor tangent line at theta_k, intersecting theta-axis exactly at theta_k+1 -->
+  <line x1="396.97" y1="326.00" x2="648.10" y2="62.16" fill="none" stroke="#0284C7" stroke-width="1.9" stroke-dasharray="6 5" stroke-linecap="round" />
+
+  <!-- Exact 2nd-order Taylor parabola q_k(theta) osculating f(theta) at theta_k with exact vertex at theta_k+1 -->
+  <path d="M 238.90 157.72 Q 437.30 334.84 635.70 67.34" fill="none" stroke="#E11D48" stroke-width="2.35" stroke-linecap="round" />
 
   <!-- Key points -->
-  <!-- True minimum θ* -->
-  <circle cx="350" cy="286" r="5" fill="#0B2545" stroke="#FFFFFF" stroke-width="1.5" />
-  <circle cx="350" cy="324" r="3" fill="#0B2545" />
-  <text x="350" y="346" text-anchor="middle" fill="#0F172A" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="15">θ*</text>
+  <!-- True minimum theta* -->
+  <circle cx="299.99" cy="260.49" r="5" fill="#0B2545" stroke="#FFFFFF" stroke-width="1.75" />
+  <circle cx="299.99" cy="326.00" r="3.2" fill="#0B2545" />
+  <text x="299.99" y="349.00" text-anchor="middle" fill="#0F172A" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="16">θ<tspan dy="-5" font-size="11.5" font-style="normal">*</tspan></text>
 
-  <!-- Next iterate θ_{k+1} on parabola vertex and on curve -->
-  <circle cx="420" cy="268" r="5" fill="#E11D48" stroke="#FFFFFF" stroke-width="1.5" />
-  <circle cx="420" cy="324" r="3" fill="#E11D48" />
-  <text x="420" y="346" text-anchor="middle" fill="#BE123C" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="15">θₖ₊₁</text>
+  <!-- Next iterate theta_k+1: vertex of parabola & exact tangent x-axis intersection -->
+  <circle cx="396.97" cy="228.28" r="5" fill="#E11D48" stroke="#FFFFFF" stroke-width="1.75" />
+  <circle cx="396.97" cy="326.00" r="4.2" fill="#E11D48" stroke="#FFFFFF" stroke-width="1.4" />
+  <text x="396.97" y="349.00" text-anchor="middle" fill="#BE123C" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="16">θ<tspan dy="4" font-size="11" font-style="normal">k+1</tspan></text>
 
-  <!-- Current point θ_k -->
-  <circle cx="578" cy="164" r="5.5" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.5" />
-  <circle cx="578" cy="324" r="3" fill="#0284C7" />
-  <text x="578" y="346" text-anchor="middle" fill="#0369A1" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="15">θₖ</text>
+  <!-- Current iterate theta_k: exact point of tangency -->
+  <circle cx="583.00" cy="130.55" r="5.5" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.75" />
+  <circle cx="583.00" cy="326.00" r="3.2" fill="#0284C7" />
+  <text x="583.00" y="349.00" text-anchor="middle" fill="#0369A1" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="16">θ<tspan dy="4" font-size="11" font-style="normal">k</tspan></text>
+
+  <!-- Clean Newton step arrow below axis labels -->
+  <line x1="577.00" y1="368" x2="403.97" y2="368" fill="none" stroke="#E11D48" stroke-width="1.9" stroke-linecap="round" marker-end="url(#newton-arrow)" />
+  <text x="489.98" y="393" text-anchor="middle" fill="#BE123C" font-family="Inter, 'IBM Plex Sans', system-ui, sans-serif" font-size="13" font-weight="600">Bước Newton: d = −H(θ<tspan dy="2.5" font-size="9.5">k</tspan><tspan dy="-2.5">)</tspan><tspan dy="-4.5" font-size="9.5">−1</tspan><tspan dy="4.5"> ∇f(θ</tspan><tspan dy="2.5" font-size="9.5">k</tspan><tspan dy="-2.5">)</tspan></text>
 
   <!-- Clean Legend Box -->
-  <g transform="translate(132, 54)">
-    <rect width="270" height="86" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
-    <line x1="16" y1="24" x2="46" y2="24" stroke="#0B2545" stroke-width="2.75" stroke-linecap="round" />
-    <text x="56" y="28" fill="#0F172A" font-family="Inter, system-ui, sans-serif" font-size="12.5" font-weight="500">Hàm mục tiêu f(θ)</text>
+  <g transform="translate(134, 54)">
+    <rect width="328" height="88" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+    <line x1="16" y1="23" x2="46" y2="23" fill="none" stroke="#0B2545" stroke-width="2.75" stroke-linecap="round" />
+    <text x="56" y="27" fill="#0F172A" font-family="Inter, 'IBM Plex Sans', system-ui, sans-serif" font-size="12.5" font-weight="600">Hàm mục tiêu f(θ)</text>
 
-    <line x1="16" y1="46" x2="46" y2="46" stroke="#0284C7" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round" />
-    <text x="56" y="50" fill="#334155" font-family="Inter, system-ui, sans-serif" font-size="12.5">Xấp xỉ tuyến tính bậc 1 (Gradient Descent)</text>
+    <line x1="16" y1="45" x2="46" y2="45" fill="none" stroke="#0284C7" stroke-width="1.9" stroke-dasharray="5 4" stroke-linecap="round" />
+    <text x="56" y="49" fill="#334155" font-family="Inter, 'IBM Plex Sans', system-ui, sans-serif" font-size="12.5">Tiếp tuyến bậc nhất tại θ<tspan dy="2.5" font-size="9.5">k</tspan><tspan dy="-2.5"> (Gradient Descent)</tspan></text>
 
-    <line x1="16" y1="68" x2="46" y2="68" stroke="#E11D48" stroke-width="2.25" stroke-linecap="round" />
-    <text x="56" y="72" fill="#334155" font-family="Inter, system-ui, sans-serif" font-size="12.5">Xấp xỉ bậc hai q(θ) tại θₖ (Newton)</text>
+    <line x1="16" y1="68" x2="46" y2="68" fill="none" stroke="#E11D48" stroke-width="2.35" stroke-linecap="round" />
+    <text x="56" y="72" fill="#334155" font-family="Inter, 'IBM Plex Sans', system-ui, sans-serif" font-size="12.5">Xấp xỉ bậc hai q<tspan dy="2.5" font-size="9.5">k</tspan><tspan dy="-2.5">(θ) tại θ</tspan><tspan dy="2.5" font-size="9.5">k</tspan><tspan dy="-2.5"> (Newton)</tspan></text>
   </g>
 </svg>

@@ -17,7 +17,7 @@ import Icon from '@/components/Icon.astro';
 interface Props {
   title?: string;
   description?: string;
-  layout?: 'sidebar' | 'wide';
+  layout?: 'sidebar' | 'wide' | 'reader';
 }
 
 const { title, description = SITE.description, layout = 'sidebar' } = Astro.props;
@@ -79,7 +79,13 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://leatuyrb
 
     {/* Main Content Area (clears h-16 fixed header cleanly) */}
     {layout === 'wide' ? (
-      <div class="flex-1 mx-auto w-full max-w-5xl px-5 sm:px-8 pt-24 lg:pt-28 pb-4 print-full">
+      <div class="flex-1 mx-auto w-full max-w-5xl px-6 pt-24 sm:pt-28 pb-12 print-full">
+        <main id="main-content" class="min-w-0">
+          <slot />
+        </main>
+      </div>
+    ) : layout === 'reader' ? (
+      <div class="flex-1 mx-auto w-full max-w-[82rem] px-6 pt-24 sm:pt-28 pb-12 print-full">
         <main id="main-content" class="min-w-0">
           <slot />
         </main>
@@ -114,33 +120,54 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://leatuyrb
       <Icon name="arrow-up" class="w-4 h-4" />
     </button>
 
-    {/* Lightweight IntersectionObserver for staggered fade-up entrance */}
+    {/* Lightweight IntersectionObserver for staggered fade-up entrance + one-shot section hairline draw */}
     <script is:inline>
       (function () {
-        const items = Array.from(document.querySelectorAll('[data-reveal]'));
-        if (!items.length) return;
+        const prefersReduced =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const hasIO = 'IntersectionObserver' in window;
 
-        if (
-          (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
-          !('IntersectionObserver' in window)
-        ) {
-          items.forEach((el) => el.setAttribute('data-reveal', 'visible'));
-          return;
+        const items = Array.from(document.querySelectorAll('[data-reveal]'));
+        if (items.length) {
+          if (prefersReduced || !hasIO) {
+            items.forEach((el) => el.setAttribute('data-reveal', 'visible'));
+          } else {
+            const observer = new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    entry.target.setAttribute('data-reveal', 'visible');
+                    observer.unobserve(entry.target);
+                  }
+                });
+              },
+              { rootMargin: '0px 0px -30px 0px', threshold: 0.06 }
+            );
+
+            items.forEach((el) => observer.observe(el));
+          }
         }
 
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.setAttribute('data-reveal', 'visible');
-                observer.unobserve(entry.target);
-              }
-            });
-          },
-          { rootMargin: '0px 0px -30px 0px', threshold: 0.06 }
-        );
+        const ruleHeaders = Array.from(document.querySelectorAll('[data-section-header]'));
+        if (ruleHeaders.length) {
+          if (prefersReduced || !hasIO) {
+            ruleHeaders.forEach((el) => el.setAttribute('data-rule-drawn', 'true'));
+          } else {
+            const ruleObserver = new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    entry.target.setAttribute('data-rule-drawn', 'true');
+                    ruleObserver.unobserve(entry.target);
+                  }
+                });
+              },
+              { rootMargin: '0px 0px -40px 0px', threshold: 0.1 }
+            );
 
-        items.forEach((el) => observer.observe(el));
+            ruleHeaders.forEach((el) => ruleObserver.observe(el));
+          }
+        }
       })();
     </script>
 

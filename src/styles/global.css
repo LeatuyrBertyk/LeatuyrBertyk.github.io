@@ -411,7 +411,10 @@ html.dark .astro-code span {
   .contact-beacon-ring-secondary,
   .timeline-node-ping,
   .sidebar-wave-drift,
-  .sidebar-wave-drift-alt {
+  .sidebar-wave-drift-alt,
+  .writing-contour-drift,
+  .writing-contour-drift-slow,
+  .writing-contour-drift-reverse {
     animation: none !important;
   }
 
@@ -439,6 +442,17 @@ html.dark .astro-code span {
   .contact-reactive-rim,
   .contact-reactive-surface {
     display: none !important;
+  }
+
+  .section-rule-line {
+    transform: scaleX(1) !important;
+    transition: none !important;
+  }
+
+  .section-rule-tick {
+    animation: none !important;
+    left: calc(100% - 4px) !important;
+    opacity: 0.45 !important;
   }
 }
 
@@ -689,6 +703,72 @@ html.dark .contact-reactive-surface {
   animation: sidebar-wave-drift 18s linear infinite reverse;
 }
 
+/* 7. Writing Archive Header: slow-drifting harmonic contour waves (seamless 320px period) */
+@keyframes writing-contour-glide {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-320px, 0, 0);
+  }
+}
+
+.writing-contour-drift {
+  animation: writing-contour-glide 24s linear infinite;
+  will-change: transform;
+}
+
+.writing-contour-drift-slow {
+  animation: writing-contour-glide 34s linear infinite;
+  will-change: transform;
+}
+
+.writing-contour-drift-reverse {
+  animation: writing-contour-glide 29s linear infinite reverse;
+  will-change: transform;
+}
+
+/* Unified Section Header Hairline Draw + Single Calm Accent Tick Glide */
+@keyframes section-tick-glide {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    left: calc(100% - 4px);
+    opacity: 0.45;
+  }
+}
+
+.section-rule-line {
+  transform: scaleX(1);
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-ready [data-section-header]:not([data-rule-drawn="true"]) .section-rule-line {
+  transform: scaleX(0);
+}
+
+.section-rule-tick {
+  left: calc(100% - 4px);
+  opacity: 0.45;
+}
+
+.reveal-ready [data-section-header]:not([data-rule-drawn="true"]) .section-rule-tick {
+  left: 0%;
+  opacity: 0;
+}
+
+.reveal-ready [data-section-header][data-rule-drawn="true"] .section-rule-tick {
+  animation: section-tick-glide 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Smooth staggered entrance animations (progressive: visible without JS) */
 .reveal-ready [data-reveal] {
   opacity: 0;
@@ -717,6 +797,33 @@ html.dark .contact-reactive-surface {
 
 .reveal-ready [data-reveal-delay="4"] {
   transition-delay: 280ms;
+}
+
+/* Ultra-subtle thin scrollbar for sticky article TOC dock */
+.toc-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+}
+
+html.dark .toc-scroll {
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+.toc-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.toc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.toc-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+html.dark .toc-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.14);
 }
 
 /* Print styles for formal CV output */

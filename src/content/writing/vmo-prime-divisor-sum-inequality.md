@@ -1,6 +1,6 @@
 ---
-title: "Bất đẳng thức số học cho hàm tổng ước nguyên tố f((p-1)^p + 1) > p^2 / 2"
-description: "Chứng minh bất đẳng thức f((p-1)^p + 1) > p^2 / 2 với mọi số nguyên tố lẻ p bằng cấp modulo, định lý Fermat nhỏ và tính đơn điệu của hàm g(x) = x / ln x."
+title: "Bất đẳng thức số học của một hàm số học lạ"
+description: "Chứng minh bất đẳng thức từ một hàm số học hay và lạ, sử dụng kỹ thuật trong Số học và Giải tích"
 pubDate: 2025-03-15
 tags:
   - VMO

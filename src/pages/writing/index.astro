@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import WritingItem from '@/components/WritingItem.astro';
-import NotesWave from '@/components/NotesWave.astro';
+import WritingHeroBackdrop from '@/components/WritingHeroBackdrop.astro';
 import Icon from '@/components/Icon.astro';
 import { withBase } from '@/utils/paths';
 
@@ -23,15 +23,15 @@ const preferredOrder = [
   'ML',
   'DL',
   'Agent',
-  'Optimization',
   'CS229',
   'CS231n',
   'CV',
   'RL',
   'Probability',
   'Statistics',
-  'VMO',
+  'Optimization',
   'Olympiad',
+  'VMO',
   'Combinatorics',
   'Algebra',
   'Geometry',
@@ -51,61 +51,176 @@ const uniqueTags = Array.from(tagCounts.keys()).sort((a, b) => {
 });
 
 const filterTags = ['All', ...uniqueTags];
+
+// Group entries by UTC publication year (descending)
+const yearMap = new Map<number, typeof entries>();
+for (const entry of entries) {
+  const year = entry.data.pubDate.getUTCFullYear();
+  const bucket = yearMap.get(year) ?? [];
+  bucket.push(entry);
+  yearMap.set(year, bucket);
+}
+const yearGroups = Array.from(yearMap.entries()).sort((a, b) => b[0] - a[0]);
 ---
 
 <BaseLayout
   title="Writing"
-  description="Machine learning derivations, CS229 study notes, and Vietnam Mathematical Olympiad (VMO) solutions typeset with KaTeX by Phan Gia Lộc."
+  description="First-principles ML derivations, CS229/CS231n study notes, essays, and Olympiad mathematics by Gia-Loc Phan."
   layout="wide"
 >
-  <div data-writing-filter-root data-sync-query="true">
-    <header class="mb-7 pb-6 border-b border-line dark:border-white/[0.08]">
-      {/* Clean Back-Navigation Breadcrumb */}
-      <nav aria-label="Breadcrumb" class="mb-5">
-        <a
-          href={withBase('/')}
-          class="group inline-flex items-center gap-1.5 font-mono text-[13px] text-muted dark:text-slate-400 hover:text-accent dark:hover:text-sky-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm"
-        >
-          <Icon
-            name="arrow-left"
-            class="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5"
-          />
-          <span>Back to overview</span>
-        </a>
-      </nav>
+  <div data-writing-archive-root data-sync-query="true">
+    {/* Editorial Archive Header with Subtle Drifting Mathematical Contour Backdrop */}
+    <header class="relative mb-6">
+      <WritingHeroBackdrop />
 
-      {/* Large Editorial Title, Live Count & Subtitle */}
-      <div class="flex items-start justify-between gap-6">
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-3">
-            <h1 class="font-heading text-3xl sm:text-[2.15rem] font-semibold leading-tight tracking-tight text-ink dark:text-white">
+      <div class="relative z-10">
+        <nav aria-label="Breadcrumb" class="mb-6">
+          <a
+            href={withBase('/')}
+            class="group inline-flex items-center gap-1.5 font-mono text-[13px] text-slate-500 dark:text-slate-400 hover:text-[#0B2545] dark:hover:text-sky-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm"
+          >
+            <Icon
+              name="arrow-left"
+              class="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5"
+            />
+            <span>Back to overview</span>
+          </a>
+        </nav>
+
+        {/* Section Eyebrow */}
+        <p class="font-mono text-xs font-medium uppercase tracking-[0.14em]">
+          <span class="text-[#1D4E89] dark:text-sky-400/90">ARCHIVE</span>
+          <span class="mx-1.5 text-slate-300 dark:text-white/25" aria-hidden="true">/</span>
+          <span class="text-slate-500 dark:text-slate-400">WRITING</span>
+        </p>
+
+        {/* Large Crisp Title with Editorial Index Count Badge & Personal Author Intro */}
+        <div class="mt-4">
+          <div class="flex items-center gap-3">
+            <h1 class="font-heading text-3xl sm:text-4xl font-bold leading-tight tracking-tight text-slate-900 dark:text-white">
               Writing
             </h1>
             <span
+              aria-label={`${entries.length} total articles`}
+              class="inline-flex items-center rounded-full border border-slate-200 dark:border-white/[0.10] bg-slate-100/70 dark:bg-white/[0.03] px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400"
+            >
+              {entries.length}
+            </span>
+          </div>
+          <p class="mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+            I like writing because it forces me to truly understand what I think I know. This is my
+            personal notebook for long-form expositions—bridging clean, ground-up{' '}
+            <strong class="font-medium text-slate-900 dark:text-slate-100">Olympiad mathematics</strong>{' '}
+            (geometry, combinatorics, number theory),{' '}
+            <strong class="font-medium text-slate-900 dark:text-slate-100">
+              Machine Learning &amp; Deep Learning
+            </strong>{' '}
+            derivations (CS229, CS231n), and notes on building thoughtful software.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    {/* Borderless 3-Column Editorial Micro-Index */}
+    <section
+      aria-label="Notebook topics overview"
+      class="grid grid-cols-1 sm:grid-cols-3 gap-6 py-4 my-6 border-y border-slate-200 dark:border-white/[0.08]"
+    >
+      <div>
+        <h2 class="font-heading text-[13.5px] font-semibold tracking-tight text-slate-900 dark:text-white">
+          Olympiad Math
+        </h2>
+        <p class="mt-1 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
+          Synthetic proofs, generating functions, and clean problem write-ups.
+        </p>
+      </div>
+      <div>
+        <h2 class="font-heading text-[13.5px] font-semibold tracking-tight text-slate-900 dark:text-white">
+          ML &amp; Deep Learning
+        </h2>
+        <p class="mt-1 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
+          Matrix calculus, probabilistic models, and study notes from CS229/CS231n.
+        </p>
+      </div>
+      <div>
+        <h2 class="font-heading text-[13.5px] font-semibold tracking-tight text-slate-900 dark:text-white">
+          Essays &amp; Notes
+        </h2>
+        <p class="mt-1 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
+          Reflections on engineering, algorithms, and learning from first principles.
+        </p>
+      </div>
+    </section>
+
+    {/* Search + Atomic Tag Filter Bar */}
+    {entries.length > 0 && (
+      <section
+        aria-label="Search and filter writing"
+        class="mb-10 pb-5 border-b border-slate-200 dark:border-white/[0.08] space-y-4"
+      >
+        {/* Row 1: Flat 1px Search Input + Live Count & Reset */}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <label for="writing-search-input" class="sr-only">
+              Search titles, topics, or tags
+            </label>
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+            >
+              <Icon name="search" class="w-4 h-4" />
+            </span>
+            <input
+              id="writing-search-input"
+              data-writing-search
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Search titles, topics, or tags..."
+              class="w-full rounded-xl border border-slate-200 dark:border-white/[0.10] bg-white dark:bg-white/[0.025] pl-10 pr-10 py-2 font-sans text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors duration-150 focus:border-[#0B2545] dark:focus:border-sky-400/60 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            />
+            <button
+              type="button"
+              data-writing-search-clear
+              aria-label="Clear search query"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 transition-colors cursor-pointer"
+            >
+              <Icon name="close" class="w-3.5 h-3.5" />
+            </button>
+            <kbd
+              data-search-kbd-hint
+              aria-hidden="true"
+              class="hidden sm:inline-flex pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 items-center rounded border border-slate-200 dark:border-white/[0.10] px-1.5 py-0.5 font-mono text-[10.5px] leading-none text-slate-400 dark:text-slate-500"
+            >
+              /
+            </kbd>
+          </div>
+
+          <div
+            data-writing-filter-status
+            class="hidden items-center shrink-0"
+          >
+            <p
               data-writing-live-count
               data-total-count={entries.length}
               aria-live="polite"
-              class="inline-flex items-center rounded-full border border-slate-200 dark:border-white/[0.10] bg-slate-100/80 dark:bg-white/[0.04] px-3 py-0.5 font-mono text-xs font-medium text-muted dark:text-slate-300"
+              class="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400"
+            />
+            <button
+              type="button"
+              data-writing-reset
+              class="ml-2 font-mono text-xs text-[#1D4E89] hover:text-[#0B2545] dark:text-sky-400 dark:hover:text-sky-300 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm"
             >
-              {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
-            </span>
+              Reset
+            </button>
           </div>
-
-          <p class="mt-2.5 text-[15.5px] leading-relaxed text-muted dark:text-slate-300 max-w-[64ch]">
-            Long-form derivations in machine learning, probability, and Olympiad mathematics,
-            typeset with KaTeX.
-          </p>
         </div>
 
-        <NotesWave class="hidden sm:block h-12 w-36 shrink-0 mt-1" />
-      </div>
-
-      {/* Full Interactive Atomic Tag Filter Bar */}
-      {entries.length > 0 && (
+        {/* Row 2: Horizontal Wrap Bar of Atomic Tag Pills with Soft Monospace Counts */}
         <div
           role="group"
           aria-label="Filter writing by tag"
-          class="mt-6 flex flex-wrap items-center gap-1.5"
+          class="flex flex-wrap items-center gap-2"
         >
           {filterTags.map((tag) => {
             const count = tag === 'All' ? entries.length : (tagCounts.get(tag) ?? 0);
@@ -117,178 +232,361 @@ const filterTags = ['All', ...uniqueTags];
                 data-filter-value={tag}
                 aria-pressed={isAll ? 'true' : 'false'}
                 class:list={[
-                  'rounded-full border px-3.5 py-1.5 font-sans text-xs font-medium tracking-[0.01em] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                  'inline-flex items-center rounded-full border px-3.5 py-1.5 font-sans text-xs tracking-[0.01em] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                  isAll ? 'font-semibold' : 'font-medium',
                   isAll
-                    ? 'border-[#1D4E89] bg-[#1D4E89] text-white'
-                    : 'border-slate-200 dark:border-white/[0.10] bg-white dark:bg-white/[0.03] text-muted dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/[0.22] hover:bg-slate-100/70 dark:hover:bg-white/[0.08] hover:text-ink dark:hover:text-white',
+                    ? 'border-[#0B2545] bg-[#0B2545] text-white dark:border-[#1D4E89] dark:bg-[#1D4E89] dark:text-white'
+                    : 'border-slate-200 dark:border-white/[0.10] bg-white dark:bg-white/[0.03] text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/[0.22] hover:bg-slate-100/70 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white',
                 ]}
               >
                 <span>{tag}</span>
-                <span class="ml-1 opacity-75">({count})</span>
+                <span
+                  data-pill-count
+                  class:list={[
+                    'ml-1.5 font-mono text-[10px] tabular-nums transition-opacity duration-150',
+                    isAll ? 'opacity-80' : 'opacity-55',
+                  ]}
+                >
+                  {count}
+                </span>
               </button>
             );
           })}
         </div>
-      )}
-    </header>
+      </section>
+    )}
 
-    {entries.length > 0 ? (
-      <div data-writing-list class="divide-y divide-line dark:divide-white/[0.08]">
-        {entries.map((entry) => (
-          <WritingItem entry={entry} tagMode="filter" />
+    {/* Year-Grouped Pure Typographic Index */}
+    {yearGroups.length > 0 ? (
+      <div data-writing-index class="space-y-12">
+        {yearGroups.map(([year, yearEntries]) => (
+          <section
+            data-writing-year-group={String(year)}
+            aria-labelledby={`writing-year-${year}`}
+          >
+            {/* Bold Monospace Year Header + 1px Horizontal Hairline */}
+            <div class="mb-3 pb-3 border-b border-slate-200 dark:border-white/[0.10]">
+              <h2
+                id={`writing-year-${year}`}
+                class="font-mono text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white tabular-nums"
+              >
+                {year}
+              </h2>
+            </div>
+
+            <div class="divide-y divide-slate-200/80 dark:divide-white/[0.08]">
+              {yearEntries.map((entry) => (
+                <WritingItem
+                  entry={entry}
+                  tagMode="filter"
+                  variant="archive"
+                  dateFormat="short"
+                />
+              ))}
+            </div>
+          </section>
         ))}
       </div>
     ) : (
       <p class="text-[14.5px] text-muted">No writing published yet.</p>
     )}
 
-    <p
+    {/* Clean Empty State */}
+    <div
       data-writing-empty
-      class="hidden py-8 text-center font-mono text-[13px] text-muted border border-line dark:border-white/[0.08] rounded-2xl bg-surface"
+      class="hidden py-12 px-6 text-center border border-slate-200 dark:border-white/[0.08] rounded-2xl bg-white dark:bg-white/[0.02]"
     >
-      No writing found for this tag.
-    </p>
+      <p class="font-mono text-[13px] text-slate-600 dark:text-slate-400">
+        No writing entries match your current search and tag filters.
+      </p>
+      <button
+        type="button"
+        data-writing-reset-empty
+        class="mt-4 inline-flex items-center rounded-full border border-slate-300 dark:border-white/[0.14] px-3.5 py-1.5 font-sans text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#0B2545] hover:bg-[#0B2545] hover:text-white dark:hover:border-[#1D4E89] dark:hover:bg-[#1D4E89] dark:hover:text-white transition-colors cursor-pointer"
+      >
+        Reset filters
+      </button>
+    </div>
   </div>
 
   <script is:inline>
     (function () {
-      function initWritingFilters() {
-        const roots = document.querySelectorAll('[data-writing-filter-root]');
-        const activeClasses = ['border-[#1D4E89]', 'bg-[#1D4E89]', 'text-white'];
+      function normalizeQuery(str) {
+        return (str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .trim();
+      }
+
+      function initWritingArchive() {
+        const root = document.querySelector('[data-writing-archive-root]');
+        if (!root || root.dataset.filterBound === 'true') return;
+        root.dataset.filterBound = 'true';
+
+        const buttons = Array.from(root.querySelectorAll('[data-writing-filter-btn]'));
+        const yearSections = Array.from(root.querySelectorAll('[data-writing-year-group]'));
+        const cards = Array.from(root.querySelectorAll('[data-writing-card]'));
+        const rowTagButtons = Array.from(root.querySelectorAll('[data-row-tag]'));
+        const searchInput = root.querySelector('[data-writing-search]');
+        const clearSearchBtn = root.querySelector('[data-writing-search-clear]');
+        const kbdHint = root.querySelector('[data-search-kbd-hint]');
+        const emptyEl = root.querySelector('[data-writing-empty]');
+        const filterStatusEl = root.querySelector('[data-writing-filter-status]');
+        const liveCountEl = root.querySelector('[data-writing-live-count]');
+        const resetBtn = root.querySelector('[data-writing-reset]');
+        const resetEmptyBtn = root.querySelector('[data-writing-reset-empty]');
+        const syncQuery = root.dataset.syncQuery === 'true';
+
+        if (!cards.length) return;
+
+        const totalCount = cards.length;
+        let currentTag = 'All';
+        let currentQuery = '';
+
+        const activeClasses = [
+          'border-[#0B2545]',
+          'bg-[#0B2545]',
+          'text-white',
+          'dark:border-[#1D4E89]',
+          'dark:bg-[#1D4E89]',
+          'dark:text-white',
+        ];
         const inactiveClasses = [
           'border-slate-200',
           'dark:border-white/[0.10]',
           'bg-white',
           'dark:bg-white/[0.03]',
-          'text-muted',
+          'text-slate-600',
           'dark:text-slate-300',
           'hover:border-slate-300',
           'dark:hover:border-white/[0.22]',
           'hover:bg-slate-100/70',
           'dark:hover:bg-white/[0.08]',
-          'hover:text-ink',
+          'hover:text-slate-900',
           'dark:hover:text-white',
         ];
-        const activeRowTagRing = ['ring-1', 'ring-[#1D4E89]', 'dark:ring-sky-300'];
+        const activeRowTagRing = ['ring-1', 'ring-[#0B2545]', 'dark:ring-sky-300'];
 
-        roots.forEach((root) => {
-          if (root.dataset.filterBound === 'true') return;
-          root.dataset.filterBound = 'true';
+        function updateSearchAffordances() {
+          const hasText = currentQuery.length > 0;
+          if (clearSearchBtn) {
+            clearSearchBtn.classList.toggle('hidden', !hasText);
+          }
+          if (kbdHint) {
+            const focused = document.activeElement === searchInput;
+            kbdHint.classList.toggle('sm:inline-flex', !hasText && !focused);
+          }
+        }
 
-          const buttons = Array.from(root.querySelectorAll('[data-writing-filter-btn]'));
-          const cards = Array.from(root.querySelectorAll('[data-writing-card]'));
-          const rowTagButtons = Array.from(root.querySelectorAll('[data-row-tag]'));
-          const emptyEl = root.querySelector('[data-writing-empty]');
-          const liveCountEl = root.querySelector('[data-writing-live-count]');
-          const syncQuery = root.dataset.syncQuery === 'true';
+        function applyFilters(updateUrl) {
+          const normalizedTokens = normalizeQuery(currentQuery)
+            .split(/\s+/)
+            .filter(Boolean);
 
-          if (!buttons.length || !cards.length) return;
+          let visibleCount = 0;
 
-          const totalCount = cards.length;
-          let currentTag = 'All';
-
-          function applyFilter(tag, updateUrl) {
-            currentTag = tag;
-            let visibleCount = 0;
-
-            buttons.forEach((btn) => {
-              const isMatch = btn.dataset.filterValue === tag;
-              btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
-              if (isMatch) {
-                btn.classList.remove(...inactiveClasses);
-                btn.classList.add(...activeClasses);
-              } else {
-                btn.classList.remove(...activeClasses);
-                btn.classList.add(...inactiveClasses);
+          buttons.forEach((btn) => {
+            const isMatch = btn.dataset.filterValue === currentTag;
+            btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+            const countSpan = btn.querySelector('[data-pill-count]');
+            if (isMatch) {
+              btn.classList.remove(...inactiveClasses);
+              btn.classList.add(...activeClasses);
+              if (countSpan) {
+                countSpan.classList.remove('opacity-55');
+                countSpan.classList.add('opacity-80');
               }
-            });
-
-            rowTagButtons.forEach((pill) => {
-              const isActive = tag !== 'All' && pill.dataset.rowTag === tag;
-              pill.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-              if (isActive) {
-                pill.classList.add(...activeRowTagRing);
-              } else {
-                pill.classList.remove(...activeRowTagRing);
+            } else {
+              btn.classList.remove(...activeClasses);
+              btn.classList.add(...inactiveClasses);
+              if (countSpan) {
+                countSpan.classList.remove('opacity-80');
+                countSpan.classList.add('opacity-55');
               }
-            });
+            }
+          });
 
-            cards.forEach((card) => {
+          rowTagButtons.forEach((pill) => {
+            const isActive = currentTag !== 'All' && pill.dataset.rowTag === currentTag;
+            pill.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            if (isActive) {
+              pill.classList.add(...activeRowTagRing);
+            } else {
+              pill.classList.remove(...activeRowTagRing);
+            }
+          });
+
+          yearSections.forEach((section) => {
+            const sectionCards = Array.from(section.querySelectorAll('[data-writing-card]'));
+            let sectionVisible = 0;
+
+            sectionCards.forEach((card) => {
               const cardTags = (card.dataset.tags || '')
                 .split('|')
                 .map((t) => t.trim())
                 .filter(Boolean);
-              const show = tag === 'All' || cardTags.includes(tag);
+              const tagMatch = currentTag === 'All' || cardTags.includes(currentTag);
+
+              let searchMatch = true;
+              if (normalizedTokens.length > 0) {
+                const haystack = card.dataset.search || '';
+                searchMatch = normalizedTokens.every((token) => haystack.includes(token));
+              }
+
+              const show = tagMatch && searchMatch;
               card.hidden = !show;
               if (show) {
                 card.setAttribute('data-reveal', 'visible');
+                sectionVisible += 1;
                 visibleCount += 1;
               }
             });
 
-            if (liveCountEl) {
-              if (tag === 'All') {
-                liveCountEl.textContent = `${totalCount} ${totalCount === 1 ? 'entry' : 'entries'}`;
+            section.hidden = sectionVisible === 0;
+          });
+
+          const hasActiveFilter = currentTag !== 'All' || currentQuery.trim().length > 0;
+
+          if (filterStatusEl) {
+            filterStatusEl.classList.toggle('hidden', !hasActiveFilter);
+            filterStatusEl.classList.toggle('flex', hasActiveFilter);
+          }
+
+          if (liveCountEl) {
+            liveCountEl.textContent = hasActiveFilter ? `${visibleCount} / ${totalCount}` : '';
+          }
+
+          if (emptyEl) {
+            emptyEl.classList.toggle('hidden', visibleCount > 0);
+          }
+
+          updateSearchAffordances();
+
+          if (syncQuery && updateUrl) {
+            try {
+              const url = new URL(window.location.href);
+              url.searchParams.delete('category');
+              if (currentTag === 'All') {
+                url.searchParams.delete('tag');
               } else {
-                liveCountEl.textContent = `${visibleCount} of ${totalCount} ${totalCount === 1 ? 'entry' : 'entries'}`;
+                url.searchParams.set('tag', currentTag);
               }
-            }
-
-            if (emptyEl) {
-              emptyEl.classList.toggle('hidden', visibleCount > 0);
-            }
-
-            if (syncQuery && updateUrl) {
-              try {
-                const url = new URL(window.location.href);
-                url.searchParams.delete('category');
-                if (tag === 'All') {
-                  url.searchParams.delete('tag');
-                } else {
-                  url.searchParams.set('tag', tag);
-                }
-                history.replaceState(null, '', url.pathname + url.search + url.hash);
-              } catch (_) {}
-            }
-          }
-
-          buttons.forEach((btn) => {
-            btn.addEventListener('click', () => {
-              applyFilter(btn.dataset.filterValue || 'All', true);
-            });
-          });
-
-          rowTagButtons.forEach((pill) => {
-            pill.addEventListener('click', (e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              const clickedTag = pill.dataset.rowTag || 'All';
-              const nextTag = currentTag === clickedTag ? 'All' : clickedTag;
-              applyFilter(nextTag, true);
-            });
-          });
-
-          if (syncQuery) {
-            const params = new URLSearchParams(window.location.search);
-            const initialParam = params.get('tag') || params.get('category');
-            if (initialParam) {
-              const matchedBtn = buttons.find(
-                (b) => (b.dataset.filterValue || '').toLowerCase() === initialParam.toLowerCase()
-              );
-              if (matchedBtn && matchedBtn.dataset.filterValue) {
-                applyFilter(matchedBtn.dataset.filterValue, false);
+              if (!currentQuery.trim()) {
+                url.searchParams.delete('q');
+              } else {
+                url.searchParams.set('q', currentQuery.trim());
               }
-            }
+              history.replaceState(null, '', url.pathname + url.search + url.hash);
+            } catch (_) {}
           }
+        }
+
+        function resetAll() {
+          currentTag = 'All';
+          currentQuery = '';
+          if (searchInput instanceof HTMLInputElement) {
+            searchInput.value = '';
+          }
+          applyFilters(true);
+        }
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentTag = btn.dataset.filterValue || 'All';
+            applyFilters(true);
+          });
         });
+
+        rowTagButtons.forEach((pill) => {
+          pill.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const clickedTag = pill.dataset.rowTag || 'All';
+            currentTag = currentTag === clickedTag ? 'All' : clickedTag;
+            applyFilters(true);
+          });
+        });
+
+        if (searchInput instanceof HTMLInputElement) {
+          searchInput.addEventListener('input', () => {
+            currentQuery = searchInput.value;
+            applyFilters(true);
+          });
+          searchInput.addEventListener('focus', updateSearchAffordances);
+          searchInput.addEventListener('blur', updateSearchAffordances);
+          searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              if (searchInput.value) {
+                searchInput.value = '';
+                currentQuery = '';
+                applyFilters(true);
+              } else {
+                searchInput.blur();
+              }
+            }
+          });
+
+          document.addEventListener('keydown', (e) => {
+            if (
+              e.key === '/' &&
+              !e.metaKey &&
+              !e.ctrlKey &&
+              !e.altKey &&
+              document.activeElement !== searchInput &&
+              !(document.activeElement instanceof HTMLInputElement) &&
+              !(document.activeElement instanceof HTMLTextAreaElement) &&
+              !(document.activeElement instanceof HTMLSelectElement)
+            ) {
+              e.preventDefault();
+              searchInput.focus();
+            }
+          });
+        }
+
+        if (clearSearchBtn) {
+          clearSearchBtn.addEventListener('click', () => {
+            if (searchInput instanceof HTMLInputElement) {
+              searchInput.value = '';
+              searchInput.focus();
+            }
+            currentQuery = '';
+            applyFilters(true);
+          });
+        }
+
+        if (resetBtn) resetBtn.addEventListener('click', resetAll);
+        if (resetEmptyBtn) resetEmptyBtn.addEventListener('click', resetAll);
+
+        if (syncQuery) {
+          const params = new URLSearchParams(window.location.search);
+          const initialTag = params.get('tag') || params.get('category');
+          if (initialTag) {
+            const matchedBtn = buttons.find(
+              (b) => (b.dataset.filterValue || '').toLowerCase() === initialTag.toLowerCase()
+            );
+            if (matchedBtn && matchedBtn.dataset.filterValue) {
+              currentTag = matchedBtn.dataset.filterValue;
+            }
+          }
+          const initialQ = params.get('q');
+          if (initialQ && searchInput instanceof HTMLInputElement) {
+            searchInput.value = initialQ;
+            currentQuery = initialQ;
+          }
+          if (currentTag !== 'All' || currentQuery) {
+            applyFilters(false);
+          }
+        }
       }
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initWritingFilters);
+        document.addEventListener('DOMContentLoaded', initWritingArchive);
       } else {
-        initWritingFilters();
+        initWritingArchive();
       }
-      document.addEventListener('astro:page-load', initWritingFilters);
+      document.addEventListener('astro:page-load', initWritingArchive);
     })();
   </script>
 </BaseLayout>

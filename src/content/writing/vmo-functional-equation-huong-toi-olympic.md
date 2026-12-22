@@ -1,6 +1,6 @@
 ---
-title: "Phương trình hàm f(xy^n + f(y)^{2n}) = f(x)f(y)^n + (yf(y))^n trên R^+"
-description: "Lời giải phương trình hàm của Leatuyr Bertyk trên Group Hướng tới Olympic Toán VN bằng kỹ thuật thêm biến, xây dựng quan hệ cộng tính dịch chuyển và nguyên lý kẹp."
+title: "Một bài toán Phương trình hàm hay từ tác giả người Nhật Bản"
+description: "Lời giải của tôi cho một bài toán Phương trình hàm trên Group Facebook Hướng tới Olympic Toán VN của một tác giả người Nhật Bản, sử dụng kỹ thuật thêm biến, kỹ thuật giả cộng tính và nguyên lý kẹp."
 pubDate: 2025-04-20
 tags:
   - VMO

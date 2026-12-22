@@ -1,6 +1,6 @@
 ---
 title: "Tối ưu hóa trong Machine Learning: Từ Gradient Descent đến Natural Gradient"
-description: "Tổng quan toán học từ Gradient Descent, phương pháp Newton, phân kỳ KL và ma trận thông tin Fisher đến Natural Gradient và các bộ tối ưu thích nghi như AdamW."
+description: "Tổng quan toán học từ Gradient Descent, phương pháp Newton, Kullback-Leibler divergence và ma trận thông tin Fisher đến Natural Gradient và các bộ tối ưu thích nghi như RMSProp, Adam, AdamW."
 pubDate: 2026-12-21
 tags:
   - ML
