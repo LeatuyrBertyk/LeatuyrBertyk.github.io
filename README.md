@@ -1,8 +1,10 @@
-# Academic & Engineering Portfolio — Phan Gia Lộc (`LeatuyrBertyk`)
+# Portfolio - Gia-Loc Phan
 
-Minimalist, static academic portfolio built with **Astro 5**, **Tailwind CSS v4**, **Astro Content Collections**, and native **KaTeX** math rendering (`remark-math` + `rehype-katex`).
+_LeatuyrBertyk_
 
-## Local Development
+> Minimalist, static academic portfolio built with **Astro 5**, **Tailwind CSS v4**, **Astro Content Collections**, and native **KaTeX** math rendering.
+
+## Local development
 
 ```bash
 npm install
@@ -16,21 +18,21 @@ npm run build
 npm run preview
 ```
 
-## Updating Content
+## Updating content
 
 - **Profile, Links & CV Metadata:** Edit `src/data/site.ts`.
   - To add a portrait photo, place your image in `public/avatar.jpg` and set `avatar: '/avatar.jpg'` in `SITE`.
   - To update the downloadable PDF CV, replace `public/CV.pdf` with your compiled PDF.
-- **Projects:** Add or edit Markdown/MDX files in `src/content/projects/`. Supported categories: `AI/ML`, `Systems/C++`, `Math/Tools`.
-- **Writing & Notes:** Add or edit Markdown/MDX files in `src/content/writing/`. Inline (`$...$`) and display (`$$...$$`) LaTeX equations render automatically at build time with KaTeX.
+- **Projects:** Add or edit Markdown/MDX files in `src/content/projects/`.
+- **Writing:** Add or edit Markdown/MDX files in `src/content/writing/`. Inline (`$...$`) and display (`$$...$$`) LaTeX equations render automatically at build time with `KaTeX`.
 
 ## Deployment
 
-### GitHub Pages (Included Workflow)
+### GitHub Pages
 
 1. Push this repository to GitHub (`main` branch).
 2. In repository **Settings -> Pages**, set **Source** to **GitHub Actions**.
-3. `.github/workflows/deploy.yml` automatically configures `SITE_URL` and `BASE_PATH` for both user sites (`leatuyrbertyk.github.io`) and project subpaths (`leatuyrbertyk.github.io/portfolio`).
+3. `.github/workflows/deploy.yml` automatically configures `SITE_URL` and `BASE_PATH` for both user sites `leatuyrbertyk.github.io` and project sub-paths `leatuyrbertyk.github.io/portfolio`.
 
 ### Vercel
 
