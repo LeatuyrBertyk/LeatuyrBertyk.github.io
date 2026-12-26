@@ -76,7 +76,14 @@
     return path;
   }
 
-  function notifyParent(type) {
+  function notifyAuthRequired(type) {
+    const eventName =
+      type === "fineco:need-backend"
+        ? "fineco-owner-need-backend"
+        : "fineco-owner-need-auth";
+    try {
+      window.dispatchEvent(new CustomEvent(eventName));
+    } catch (_) {}
     try {
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type }, window.location.origin);
@@ -84,9 +91,18 @@
     } catch (_) {}
   }
 
+  const nativeFetch = window.fetch.bind(window);
+
   window.__FINECO_STATIC_HOST__ = true;
+  window.__FINECO_NATIVE_FETCH__ = nativeFetch;
+  window.__FINECO_GET_DEFAULT_BACKEND_URL__ = function () {
+    return normalizeBackendUrl(window.__FINECO_DEFAULT_BACKEND_URL__ || "");
+  };
   window.__FINECO_GET_API_BASE__ = function () {
     return activeBackendUrl;
+  };
+  window.__FINECO_GET_ACCESS_KEY__ = function () {
+    return activeAccessKey;
   };
   window.__FINECO_IS_BACKEND_READY__ = function () {
     return Boolean(activeBackendUrl && backendVerifiedReady);
@@ -151,7 +167,6 @@
   }
 
   // Transparently route fetch("/api/...") and fetch("/health") to the remote backend
-  const nativeFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
     let targetPath = null;
     let isRequestObj = false;
@@ -178,14 +193,14 @@
 
     if (!activeBackendUrl || !backendVerifiedReady) {
       if (method !== "GET" && method !== "HEAD") {
-        notifyParent(activeBackendUrl ? "fineco:need-auth" : "fineco:need-backend");
+        notifyAuthRequired(activeBackendUrl ? "fineco:need-auth" : "fineco:need-backend");
       }
       return Promise.resolve(
         new Response(
           JSON.stringify({
             detail: activeBackendUrl
-              ? "Chế độ xem giao diện — cần đăng nhập mật khẩu chủ sở hữu để dùng AI."
-              : "Chưa kết nối backend server FinEco Agent.",
+              ? "Guest mode — sign in as Owner to unlock private AI & database."
+              : "FinEco Agent backend server is not connected.",
           }),
           {
             status: activeBackendUrl ? 401 : 503,
@@ -203,7 +218,7 @@
     return reqPromise.then((res) => {
       if (res.status === 401 && targetPath.startsWith("/api/")) {
         backendVerifiedReady = false;
-        notifyParent("fineco:need-auth");
+        notifyAuthRequired("fineco:need-auth");
       }
       return res;
     });
