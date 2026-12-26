@@ -1,6 +1,6 @@
 ---
 title: "FinEco Agent"
-summary: "Local-first multi-stage research agent that drafts economics and finance papers with deterministic citation grounding and split-pane Markdown/PDF preview."
+summary: "Multi-stage academic research agent for finance and economics with deterministic citation grounding, split-pane Markdown/Typst PDF preview, and a cloud-connected web workbench."
 category: "Agent"
 year: "2026"
 status: "Active"
@@ -9,13 +9,17 @@ featured: true
 order: 1
 tech:
   - Python
+  - FastAPI
   - AI
   - Agent
-  - PDF
+  - Typst
+  - Docker
 highlights:
-  - "Separates LLM synthesis from deterministic Python harness checks to prevent fabricated figures and broken citations."
-  - "Ingests PDF, PPTX, XLSX, CSV, and Markdown sources into traceable chunks before generating grounded outlines."
-  - "Provides split-pane Markdown editing with live PDF preview and offline grounding evaluation hooks."
+  - "Separates LLM synthesis from deterministic Python harness checks (D1–D6) to prevent fabricated figures and broken citations."
+  - "Ingests PDF, PPTX, XLSX, CSV, and Markdown sources into Hybrid RAG (BM25 + Dense + RRF) with an AST-validated Python quant sandbox."
+  - "Embedded directly in this portfolio at /fineco-agent and connects over HTTPS + CORS to a Dockerized FastAPI backend (Hugging Face Spaces / Render)."
 repoUrl: "https://github.com/LeatuyrBertyk/FinEco-Agent"
-courseOrContext: "Local-First Academic Research Agent"
+demoUrl: "/fineco-agent"
+demoLabel: "Launch App"
+courseOrContext: "Academic Research Agent · Cloud & Local Workbench"
 ---

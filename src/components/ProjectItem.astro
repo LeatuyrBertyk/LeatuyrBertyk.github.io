@@ -23,10 +23,15 @@ const {
   highlights,
   repoUrl,
   demoUrl,
+  demoLabel,
   courseOrContext,
   thumbnail,
   thumbnailAlt,
 } = project.data;
+
+const demoHref = demoUrl ? withBase(demoUrl) : null;
+const isInternalDemo = Boolean(demoUrl && demoUrl.startsWith('/'));
+const resolvedDemoLabel = demoLabel ?? 'Demo';
 
 const thumbnailSrc = thumbnail ? withBase(thumbnail) : null;
 const previewAlt = thumbnailAlt ?? `${title} preview`;
@@ -293,19 +298,29 @@ const filterGroup =
     )}
 
     <div class="flex items-center gap-2">
-      {demoUrl && (
+      {demoHref && (
         <a
-          href={demoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="group/demo inline-flex items-center gap-1 rounded-full border border-line dark:border-white/[0.14] bg-canvas dark:bg-white/[0.05] px-3 py-1 font-sans text-[13px] font-medium tracking-[0.01em] text-muted dark:text-slate-200 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:border-sky-500/50 dark:hover:border-sky-300/50 hover:bg-sky-50 dark:hover:bg-sky-400/15 hover:text-ink dark:hover:text-white"
+          href={demoHref}
+          target={isInternalDemo ? undefined : '_blank'}
+          rel={isInternalDemo ? undefined : 'noopener noreferrer'}
+          class:list={[
+            'group/demo inline-flex items-center gap-1 rounded-full border px-3 py-1 font-sans text-[13px] font-medium tracking-[0.01em] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5',
+            isInternalDemo
+              ? 'border-[#1D4E89] bg-[#1D4E89] text-white hover:brightness-110 dark:border-sky-400/45 dark:bg-[#1D4E89] dark:text-white'
+              : 'border-line dark:border-white/[0.14] bg-canvas dark:bg-white/[0.05] text-muted dark:text-slate-200 hover:border-sky-500/50 dark:hover:border-sky-300/50 hover:bg-sky-50 dark:hover:bg-sky-400/15 hover:text-ink dark:hover:text-white',
+          ]}
         >
-          <span>Demo</span>
+          <span>{resolvedDemoLabel}</span>
           <span
-            class="inline-block transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5"
+            class:list={[
+              'inline-block transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
+              isInternalDemo
+                ? 'group-hover/demo:translate-x-0.5'
+                : 'group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5',
+            ]}
             aria-hidden="true"
           >
-            &#8599;
+            {isInternalDemo ? '→' : '↗'}
           </span>
         </a>
       )}

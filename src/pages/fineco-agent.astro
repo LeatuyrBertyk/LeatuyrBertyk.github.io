@@ -1,0 +1,762 @@
+---
+import { SITE } from '@/data/site';
+import { withBase } from '@/utils/paths';
+
+const pageTitle = `FinEco Agent — ${SITE.name}`;
+const description =
+  'Cloud-connected FinEco Agent academic authoring workbench integrated into Gia-Loc Phan’s portfolio on GitHub Pages.';
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://leatuyrbertyk.github.io');
+const workbenchSrc = withBase('/fineco-agent/workbench/index.html');
+const configScriptSrc = withBase('/fineco-agent/config.js');
+const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.name} />
+    <link rel="canonical" href={canonicalURL.toString()} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/fineco-agent/workbench/static/favicon.svg')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL.toString()} />
+    <meta property="og:site_name" content={SITE.name} />
+    <script is:inline src={configScriptSrc}></script>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        background: #07111e;
+        color: #eef2f6;
+        font-family:
+          'Inter',
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .host-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+      }
+      .host-bar {
+        height: 40px;
+        flex-shrink: 0;
+        background: #050d17;
+        border-bottom: 1px solid #182940;
+        padding: 0 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12.5px;
+      }
+      .host-cluster {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .host-link,
+      .host-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid #1e334f;
+        background: #0b1728;
+        color: #c5d3e3;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+      }
+      .host-link:hover,
+      .host-btn:hover {
+        border-color: #304d73;
+        background: #112036;
+        color: #eef2f6;
+      }
+      .host-divider {
+        width: 1px;
+        height: 14px;
+        background: #182940;
+        flex-shrink: 0;
+      }
+      .host-tag {
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        color: #7c96b4;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        flex-shrink: 0;
+        background: #5d7491;
+      }
+      .status-dot.ok {
+        background: #34b88a;
+      }
+      .status-dot.warn {
+        background: #d4a042;
+      }
+      .status-dot.err {
+        background: #d96b70;
+      }
+      .status-pill-connected {
+        border-color: rgba(52, 184, 138, 0.35);
+        background: rgba(52, 184, 138, 0.08);
+        color: #d6f5e9;
+      }
+      .status-pill-warn {
+        border-color: rgba(212, 160, 66, 0.38);
+        background: rgba(212, 160, 66, 0.1);
+        color: #f4d799;
+      }
+      .frame-wrap {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        background: #07111e;
+      }
+      .workbench-frame {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #07111e;
+      }
+      .modal-backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: 50;
+        background: rgba(5, 13, 23, 0.78);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .modal-backdrop.hidden {
+        display: none;
+      }
+      .modal-card {
+        width: 100%;
+        max-width: 560px;
+        max-height: calc(100vh - 76px);
+        overflow-y: auto;
+        border-radius: 14px;
+        border: 1px solid #223854;
+        background: #0c1829;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        padding: 20px 22px;
+      }
+      .modal-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .modal-kicker {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #38a8d8;
+        margin: 0 0 4px 0;
+      }
+      .modal-title {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0;
+        color: #eef2f6;
+      }
+      .modal-desc {
+        font-size: 13px;
+        line-height: 1.55;
+        color: #8ea3bc;
+        margin: 6px 0 0 0;
+      }
+      .modal-close {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        border: 1px solid #223854;
+        background: #091526;
+        color: #8ea3bc;
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .modal-close:hover {
+        color: #eef2f6;
+        border-color: #304d73;
+      }
+      .field-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #c5d3e3;
+        margin-bottom: 6px;
+      }
+      .url-row {
+        display: flex;
+        gap: 8px;
+      }
+      .url-input {
+        flex: 1;
+        min-width: 0;
+        height: 38px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid #223854;
+        background: #091526;
+        color: #eef2f6;
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 12.5px;
+        outline: none;
+      }
+      .url-input:focus {
+        border-color: #38a8d8;
+      }
+      .btn-primary {
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 8px;
+        border: 1px solid #2d6eaa;
+        background: #245b8f;
+        color: #eef2f6;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn-primary:hover {
+        background: #2d6eaa;
+      }
+      .btn-primary:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .btn-secondary {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid #223854;
+        background: #091526;
+        color: #c5d3e3;
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .btn-secondary:hover {
+        border-color: #304d73;
+        background: #112036;
+        color: #eef2f6;
+      }
+      .probe-box {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #182940;
+        background: #091526;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: #8ea3bc;
+      }
+      .probe-box.ok {
+        border-color: rgba(52, 184, 138, 0.32);
+        background: rgba(52, 184, 138, 0.08);
+        color: #b7ebd6;
+      }
+      .probe-box.err {
+        border-color: rgba(217, 107, 112, 0.35);
+        background: rgba(217, 107, 112, 0.09);
+        color: #f3b5b8;
+      }
+      .probe-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .cap-badge {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid #223854;
+        background: #0c1829;
+        color: #c5d3e3;
+      }
+      .guide-box {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid #182940;
+      }
+      .guide-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #c5d3e3;
+        margin: 0 0 8px 0;
+      }
+      .guide-list {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: #8ea3bc;
+      }
+      .guide-list li + li {
+        margin-top: 4px;
+      }
+      .guide-list code {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 11.5px;
+        color: #9ed4ee;
+        background: #091526;
+        border: 1px solid #182940;
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+      .modal-actions {
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid #182940;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .hide-sm {
+        display: inline;
+      }
+      @media (max-width: 680px) {
+        .hide-sm {
+          display: none;
+        }
+        .url-row {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="host-shell">
+      <!-- Slim Portfolio & Cloud Backend Status Bar -->
+      <header class="host-bar">
+        <div class="host-cluster">
+          <a href={withBase('/projects')} class="host-link" title="Back to Projects Archive">
+            <span aria-hidden="true">&larr;</span>
+            <span>Projects</span>
+          </a>
+          <a href={withBase('/')} class="host-link hide-sm" title="Back to Portfolio Home">
+            <span>{SITE.handle}</span>
+          </a>
+          <span class="host-divider hide-sm" aria-hidden="true"></span>
+          <span class="host-tag hide-sm">FinEco Agent · GitHub Pages Workbench</span>
+        </div>
+
+        <div class="host-cluster">
+          <button
+            id="backend-status-btn"
+            type="button"
+            class="host-btn status-pill-warn"
+            title="Configure FinEco Agent Cloud Backend URL"
+          >
+            <span id="backend-status-dot" class="status-dot warn" aria-hidden="true"></span>
+            <span id="backend-status-label">Connect Backend</span>
+          </button>
+
+          <a
+            id="backend-direct-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="host-link hide-sm"
+            style="display: none;"
+            title="Open backend server directly"
+          >
+            <span>Direct &#8599;</span>
+          </a>
+
+          <a
+            href={finecoRepoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="host-link"
+            title="View FinEco-Agent source code on GitHub"
+          >
+            <span>GitHub &#8599;</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Full-Bleed Embedded FinEco Agent Workbench + Cloud Backend Connector Modal -->
+      <main class="frame-wrap">
+        <iframe
+          id="fineco-workbench-frame"
+          src={workbenchSrc}
+          title="FinEco Agent Academic Authoring Workbench"
+          class="workbench-frame"
+          allow="clipboard-read; clipboard-write"
+        ></iframe>
+
+        <div id="backend-connector-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="connector-title">
+          <div class="modal-card">
+            <div class="modal-header">
+              <div>
+                <p class="modal-kicker">Cloud Backend Connector</p>
+                <h1 id="connector-title" class="modal-title">Connect FinEco Agent Python Backend</h1>
+                <p class="modal-desc">
+                  This UI is hosted statically on GitHub Pages (<code>leatuyrbertyk.github.io/fineco-agent</code>).
+                  Connect your deployed Docker backend (Hugging Face Spaces, Render, or VPS) to enable full
+                  Hybrid RAG, Python Quant Sandbox, Typst PDF compilation, and DOCX/LaTeX export—no local <code>127.0.0.1</code> needed.
+                </p>
+              </div>
+              <button id="connector-close-btn" type="button" class="modal-close" aria-label="Close">
+                &times;
+              </button>
+            </div>
+
+            <form id="connector-form">
+              <label for="backend-url-input" class="field-label">Backend Server URL (HTTPS)</label>
+              <div class="url-row">
+                <input
+                  id="backend-url-input"
+                  type="url"
+                  placeholder="https://leatuyrbertyk-fineco-agent.hf.space"
+                  autocomplete="url"
+                  class="url-input"
+                />
+                <button id="connector-submit-btn" type="submit" class="btn-primary">
+                  Test &amp; Connect
+                </button>
+              </div>
+            </form>
+
+            <div id="connector-probe-box" class="probe-box">
+              Enter your deployed FinEco Agent URL and click <strong>Test &amp; Connect</strong>. The URL is saved locally in your browser.
+            </div>
+
+            <div class="guide-box">
+              <p class="guide-title">Free Cloud Backend Deployment (Zero 127.0.0.1)</p>
+              <ol class="guide-list">
+                <li>
+                  <strong>Hugging Face Spaces (Recommended, Free 16GB RAM):</strong> Create a new <em>Docker</em> Space from <code>FinEco-Agent</code> (uses included <code>Dockerfile</code> with Typst + Pandoc), add <code>GEMINI_API_KEY</code> in Space Secrets, then paste <code>https://&lt;user&gt;-&lt;space&gt;.hf.space</code> above.
+                </li>
+                <li>
+                  <strong>Render Blueprint:</strong> Connect the <code>FinEco-Agent</code> repo on Render using the included <code>render.yaml</code>, set <code>GEMINI_API_KEY</code>, and paste your <code>https://*.onrender.com</code> URL above.
+                </li>
+                <li>
+                  <strong>Auto-connect for everyone:</strong> Set <code>window.__FINECO_DEFAULT_BACKEND_URL__</code> in <code>public/fineco-agent/config.js</code> inside the portfolio repo (or share <code>?backend=https://...</code>).
+                </li>
+              </ol>
+            </div>
+
+            <div class="modal-actions">
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button id="connector-clear-btn" type="button" class="btn-secondary">
+                  Disconnect
+                </button>
+                <button id="connector-local-btn" type="button" class="btn-secondary" title="Fill local development URL">
+                  Use Local (127.0.0.1:8000)
+                </button>
+              </div>
+              <button id="connector-preview-btn" type="button" class="btn-secondary">
+                Preview UI Offline
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script is:inline>
+      (function () {
+        const STORAGE_KEY = 'fineco_agent_backend_url_v1';
+        const frame = document.getElementById('fineco-workbench-frame');
+        const statusBtn = document.getElementById('backend-status-btn');
+        const statusDot = document.getElementById('backend-status-dot');
+        const statusLabel = document.getElementById('backend-status-label');
+        const directLink = document.getElementById('backend-direct-link');
+        const modal = document.getElementById('backend-connector-modal');
+        const closeBtn = document.getElementById('connector-close-btn');
+        const previewBtn = document.getElementById('connector-preview-btn');
+        const clearBtn = document.getElementById('connector-clear-btn');
+        const localBtn = document.getElementById('connector-local-btn');
+        const form = document.getElementById('connector-form');
+        const urlInput = document.getElementById('backend-url-input');
+        const submitBtn = document.getElementById('connector-submit-btn');
+        const probeBox = document.getElementById('connector-probe-box');
+
+        let frameLoaded = false;
+        let pendingPush = null;
+
+        function normalizeUrl(raw) {
+          const cleaned = String(raw || '').trim().replace(/\/+$/, '');
+          if (!cleaned) return '';
+          if (!/^https?:\/\//i.test(cleaned)) return 'https://' + cleaned;
+          return cleaned;
+        }
+
+        function shortHost(url) {
+          try {
+            return new URL(url).host;
+          } catch (_) {
+            return url;
+          }
+        }
+
+        function getInitialUrl() {
+          try {
+            const params = new URLSearchParams(window.location.search);
+            const fromQuery = normalizeUrl(params.get('backend'));
+            if (fromQuery) {
+              localStorage.setItem(STORAGE_KEY, fromQuery);
+              return fromQuery;
+            }
+          } catch (_) {}
+
+          try {
+            const fromStorage = normalizeUrl(localStorage.getItem(STORAGE_KEY));
+            if (fromStorage) return fromStorage;
+          } catch (_) {}
+
+          return normalizeUrl(window.__FINECO_DEFAULT_BACKEND_URL__ || '');
+        }
+
+        function setModalOpen(open) {
+          if (!modal) return;
+          modal.classList.toggle('hidden', !open);
+          if (open && urlInput) {
+            setTimeout(() => urlInput.focus(), 40);
+          }
+        }
+
+        function setStatusUI(state, labelText, backendUrl) {
+          if (!statusBtn || !statusDot || !statusLabel) return;
+          statusBtn.classList.remove('status-pill-connected', 'status-pill-warn');
+          statusDot.classList.remove('ok', 'warn', 'err');
+
+          if (state === 'connected') {
+            statusBtn.classList.add('status-pill-connected');
+            statusDot.classList.add('ok');
+          } else if (state === 'error') {
+            statusBtn.classList.add('status-pill-warn');
+            statusDot.classList.add('err');
+          } else {
+            statusBtn.classList.add('status-pill-warn');
+            statusDot.classList.add('warn');
+          }
+          statusLabel.textContent = labelText;
+
+          if (directLink) {
+            if (backendUrl && state === 'connected') {
+              directLink.href = backendUrl;
+              directLink.style.display = 'inline-flex';
+            } else {
+              directLink.style.display = 'none';
+            }
+          }
+        }
+
+        function pushBackendToFrame(backendUrl, modelConfig) {
+          const payload = {
+            type: 'fineco:set-backend',
+            backendUrl: backendUrl || '',
+            modelConfig: modelConfig || null,
+          };
+          pendingPush = payload;
+          if (frameLoaded && frame && frame.contentWindow) {
+            frame.contentWindow.postMessage(payload, window.location.origin);
+          }
+        }
+
+        function renderProbeResult(kind, htmlContent) {
+          if (!probeBox) return;
+          probeBox.classList.remove('ok', 'err');
+          if (kind === 'ok') probeBox.classList.add('ok');
+          if (kind === 'err') probeBox.classList.add('err');
+          probeBox.innerHTML = htmlContent;
+        }
+
+        async function probeAndConnect(rawUrl, { silentOnSuccess = false } = {}) {
+          const url = normalizeUrl(rawUrl);
+          if (!url) {
+            setStatusUI('idle', 'Connect Backend', '');
+            renderProbeResult(
+              'idle',
+              'Enter your deployed FinEco Agent URL and click <strong>Test &amp; Connect</strong>.',
+            );
+            setModalOpen(true);
+            return false;
+          }
+
+          if (submitBtn) submitBtn.disabled = true;
+          setStatusUI('connecting', `Connecting · ${shortHost(url)}…`, url);
+          renderProbeResult('idle', `Checking <code>${url}/health</code>…`);
+
+          const started = performance.now();
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 12000);
+            const res = await fetch(`${url}/health`, {
+              method: 'GET',
+              mode: 'cors',
+              cache: 'no-store',
+              signal: controller.signal,
+            });
+            clearTimeout(timer);
+
+            if (!res.ok) {
+              throw new Error(`HTTP ${res.status} ${res.statusText}`);
+            }
+            const data = await res.json();
+            const latencyMs = Math.round(performance.now() - started);
+
+            try {
+              localStorage.setItem(STORAGE_KEY, url);
+            } catch (_) {}
+
+            const typstOk = Boolean(data?.typst_available);
+            const pandocOk = Boolean(data?.pandoc_available);
+            const xelatexOk = Boolean(data?.xelatex_available);
+
+            setStatusUI(
+              'connected',
+              `Connected · ${shortHost(url)}${typstOk ? ' · Typst ✓' : ''}`,
+              url,
+            );
+            renderProbeResult(
+              'ok',
+              `<strong>Connected to ${shortHost(url)}</strong> (${latencyMs} ms)` +
+                `<div class="probe-badges">` +
+                `<span class="cap-badge">Typst: ${typstOk ? 'Ready' : 'Fallback'}</span>` +
+                `<span class="cap-badge">Pandoc: ${pandocOk ? 'Ready' : 'Fallback'}</span>` +
+                `<span class="cap-badge">XeLaTeX: ${xelatexOk ? 'Ready' : 'Optional'}</span>` +
+                `</div>`,
+            );
+
+            pushBackendToFrame(url, data?.model_config || null);
+            if (silentOnSuccess) {
+              setModalOpen(false);
+            } else {
+              setTimeout(() => setModalOpen(false), 650);
+            }
+            return true;
+          } catch (err) {
+            const msg =
+              err && err.name === 'AbortError'
+                ? 'Timed out waiting for backend (cloud free tiers may need 20–40s to wake up on cold start).'
+                : String(err?.message || err || 'Connection failed');
+            setStatusUI('error', `Offline · ${shortHost(url)}`, url);
+            renderProbeResult(
+              'err',
+              `<strong>Could not reach ${url}/health</strong><br/>${msg}<br/>` +
+                `<span style="opacity:0.85;">Verify the server is running and <code>CORS_ORIGINS</code> includes <code>${window.location.origin}</code>.</span>`,
+            );
+            setModalOpen(true);
+            return false;
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+          }
+        }
+
+        if (frame) {
+          frame.addEventListener('load', function () {
+            frameLoaded = true;
+            if (pendingPush && frame.contentWindow) {
+              frame.contentWindow.postMessage(pendingPush, window.location.origin);
+            }
+          });
+        }
+
+        statusBtn?.addEventListener('click', () => setModalOpen(true));
+        closeBtn?.addEventListener('click', () => setModalOpen(false));
+        previewBtn?.addEventListener('click', () => setModalOpen(false));
+        modal?.addEventListener('click', (e) => {
+          if (e.target === modal) setModalOpen(false);
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+            setModalOpen(false);
+          }
+        });
+
+        localBtn?.addEventListener('click', () => {
+          if (urlInput) {
+            urlInput.value = 'http://127.0.0.1:8000';
+            urlInput.focus();
+          }
+        });
+
+        clearBtn?.addEventListener('click', () => {
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (_) {}
+          if (urlInput) urlInput.value = '';
+          setStatusUI('idle', 'Connect Backend', '');
+          pushBackendToFrame('', null);
+          renderProbeResult(
+            'idle',
+            'Disconnected. Enter a backend URL above to reconnect, or click <strong>Preview UI Offline</strong>.',
+          );
+        });
+
+        form?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          probeAndConnect(urlInput?.value || '');
+        });
+
+        const initialUrl = getInitialUrl();
+        if (urlInput && initialUrl) {
+          urlInput.value = initialUrl;
+        }
+        if (initialUrl) {
+          probeAndConnect(initialUrl, { silentOnSuccess: true });
+        } else {
+          setStatusUI('idle', 'Connect Backend', '');
+          setModalOpen(true);
+        }
+      })();
+    </script>
+  </body>
+</html>

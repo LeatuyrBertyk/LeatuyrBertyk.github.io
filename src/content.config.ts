@@ -16,7 +16,14 @@ const projects = defineCollection({
     tech: z.array(z.string()),
     highlights: z.array(z.string()).default([]),
     repoUrl: z.string().url().optional(),
-    demoUrl: z.string().url().optional(),
+    demoUrl: z
+      .string()
+      .refine(
+        (val) => val.startsWith('/') || /^https?:\/\//i.test(val),
+        'demoUrl must be a relative path starting with / or an http(s) URL'
+      )
+      .optional(),
+    demoLabel: z.string().optional(),
     courseOrContext: z.string().optional(),
     thumbnail: z.string().optional(),
     thumbnailAlt: z.string().optional(),

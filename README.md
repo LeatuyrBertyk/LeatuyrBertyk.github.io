@@ -24,6 +24,7 @@ Built as a fast, minimalist static site focused on research writing, Olympiad ma
 ## Key Features
 
 - **Editorial Academic Architecture** - Responsive layout with a sticky profile sidebar, dedicated `/projects` and `/writing` archives, article reader with table of contents, and a print-ready `/cv` view.
+- **Integrated FinEco Agent Workbench (`/fineco-agent`)** - Full-viewport dark-slate FinEco Agent UI embedded directly on GitHub Pages (launched from the Projects section) with a built-in HTTPS + CORS Cloud Backend Connector for Hugging Face Spaces or Render Docker deployments.
 - **Native Build-Time Math & Code Typesetting** - Automatic inline (`$...$`) and display (`$$...$$`) LaTeX rendering via `remark-math` + `rehype-katex` (`KaTeX`), paired with dual-theme Shiki syntax highlighting (`github-light` / `github-dark-dimmed`).
 - **Type-Safe Content Collections** - Structured `projects` and `writing` collections validated at build time with Astro Content Collections and Zod schemas.
 - **Light & Dark Theme** - Instant theme initialization without flash of unstyled content (FOUC), using self-hosted fonts (`IBM Plex Sans`, `Inter`, `JetBrains Mono`).
@@ -52,6 +53,7 @@ Built as a fast, minimalist static site focused on research writing, Olympiad ma
 ├── .github/workflows/
 │   └── deploy.yml             # CI/CD pipeline for GitHub Pages
 ├── public/
+│   ├── fineco-agent/          # FinEco Agent static UI bundle, backend bridge & default backend config
 │   ├── images/                # Static logos & certificate images
 │   ├── CV.pdf                 # Downloadable PDF resume
 │   ├── favicon.svg
@@ -68,6 +70,7 @@ Built as a fast, minimalist static site focused on research writing, Olympiad ma
 │   │   └── BaseLayout.astro   # Shared document shell, theme script & layouts
 │   ├── pages/
 │   │   ├── index.astro        # Home page
+│   │   ├── fineco-agent.astro # Embedded FinEco Agent workbench host (/fineco-agent)
 │   │   ├── cv.astro           # Printable HTML CV & PDF download
 │   │   ├── 404.astro          # Custom 404 page
 │   │   ├── projects/          # Projects archive
@@ -125,7 +128,7 @@ Edit [`src/data/site.ts`](src/data/site.ts) to update personal metadata, navigat
 
 ### Projects
 
-Add a `.md` or `.mdx` file inside `src/content/projects/`. Supported categories are `AI`, `Agent`, `Systems`, and `Tooling`.
+Add a `.md` or `.mdx` file inside `src/content/projects/`. Supported categories are `AI`, `Agent`, `Systems`, and `Tooling`. `demoUrl` accepts either an external `https://...` URL or an internal route such as `/fineco-agent` (with an optional `demoLabel`).
 
 ```markdown
 ---
@@ -140,10 +143,20 @@ tech: ["Python", "PyTorch"]
 highlights:
   - "Key architectural or empirical result."
 repoUrl: "https://github.com/LeatuyrBertyk/repo-name"
+demoUrl: "/fineco-agent" # optional internal route or external URL
+demoLabel: "Launch App"  # optional custom button label
 ---
 
 Detailed project notes here.
 ```
+
+### Embedded FinEco Agent Workbench (`/fineco-agent`)
+
+The **FinEco Agent** card in **Projects** launches the integrated workbench at [`/fineco-agent`](https://leatuyrbertyk.github.io/fineco-agent), hosted statically on GitHub Pages while delegating Python FastAPI execution (Hybrid RAG, Quant Sandbox, Typst PDF, DOCX/LaTeX export) to a Dockerized cloud backend over HTTPS + CORS:
+
+- **Default cloud backend URL:** Edit [`public/fineco-agent/config.js`](public/fineco-agent/config.js) and set `window.__FINECO_DEFAULT_BACKEND_URL__` to your deployed Hugging Face Spaces (`https://<user>-<space>.hf.space`) or Render (`https://<service>.onrender.com`) URL so visitors auto-connect.
+- **Runtime override:** Click the **Backend** status pill in the top bar (stored in `localStorage`) or pass `?backend=https://your-backend-url` in the page URL.
+- **Syncing UI updates:** After modifying the frontend in the sibling `FinEco-Agent` repository, run `make sync-portfolio` from `FinEco-Agent` to regenerate `public/fineco-agent/workbench/`.
 
 ### Writing & Technical Notes
 
