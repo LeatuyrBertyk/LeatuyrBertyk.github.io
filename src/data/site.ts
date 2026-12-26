@@ -144,7 +144,7 @@ export const FOCUS_CARDS: FocusCard[] = [
   {
     title: 'Systems & Workspace',
     description:
-      'Data structure & Algorithms, and Linux tooling.',
+      'Linux tools, Rust tools, Neovim, tmux, and Git.',
     icon: 'terminal',
   },
   {
