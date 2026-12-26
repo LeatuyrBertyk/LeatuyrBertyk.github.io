@@ -4,11 +4,12 @@ import { withBase } from '@/utils/paths';
 
 const pageTitle = `FinEco Agent — ${SITE.name}`;
 const description =
-  'Cloud-connected FinEco Agent academic authoring workbench integrated into Gia-Loc Phan’s portfolio on GitHub Pages.';
+  'FinEco Agent academic authoring workbench integrated into Gia-Loc Phan’s portfolio on GitHub Pages.';
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://leatuyrbertyk.github.io');
 const workbenchSrc = withBase('/fineco-agent/workbench/index.html');
 const configScriptSrc = withBase('/fineco-agent/config.js');
 const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
+const hfNewSpaceUrl = 'https://huggingface.co/new-space';
 ---
 
 <!doctype html>
@@ -63,16 +64,15 @@ const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
         overflow: hidden;
       }
       .host-bar {
-        height: 40px;
+        height: 34px;
         flex-shrink: 0;
         background: #050d17;
-        border-bottom: 1px solid #182940;
-        padding: 0 14px;
+        border-bottom: 1px solid #15253b;
+        padding: 0 12px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        font-size: 12.5px;
+        gap: 8px;
       }
       .host-cluster {
         display: flex;
@@ -85,12 +85,12 @@ const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        height: 26px;
+        height: 24px;
         padding: 0 10px;
         border-radius: 999px;
-        border: 1px solid #1e334f;
-        background: #0b1728;
-        color: #c5d3e3;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #8ea3bc;
         text-decoration: none;
         font-size: 12px;
         font-weight: 500;
@@ -100,28 +100,23 @@ const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
       }
       .host-link:hover,
       .host-btn:hover {
-        border-color: #304d73;
-        background: #112036;
+        border-color: #223854;
+        background: #0c1829;
         color: #eef2f6;
       }
-      .host-divider {
-        width: 1px;
-        height: 14px;
-        background: #182940;
-        flex-shrink: 0;
+      .status-btn {
+        border-color: #1e334f;
+        background: #0b1728;
+        color: #c5d3e3;
       }
-      .host-tag {
-        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 11px;
-        color: #7c96b4;
-        letter-spacing: 0.04em;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+      .status-btn.is-ok {
+        border-color: rgba(52, 184, 138, 0.35);
+        background: rgba(52, 184, 138, 0.08);
+        color: #c9f2e3;
       }
       .status-dot {
-        width: 7px;
-        height: 7px;
+        width: 6px;
+        height: 6px;
         border-radius: 999px;
         flex-shrink: 0;
         background: #5d7491;
@@ -131,19 +126,6 @@ const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
       }
       .status-dot.warn {
         background: #d4a042;
-      }
-      .status-dot.err {
-        background: #d96b70;
-      }
-      .status-pill-connected {
-        border-color: rgba(52, 184, 138, 0.35);
-        background: rgba(52, 184, 138, 0.08);
-        color: #d6f5e9;
-      }
-      .status-pill-warn {
-        border-color: rgba(212, 160, 66, 0.38);
-        background: rgba(212, 160, 66, 0.1);
-        color: #f4d799;
       }
       .frame-wrap {
         position: relative;
@@ -159,350 +141,249 @@ const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
         border: 0;
         background: #07111e;
       }
-      .modal-backdrop {
+
+      /* Compact, calm server popover (only opens on click or when an action needs a server) */
+      .popover-backdrop {
         position: absolute;
         inset: 0;
         z-index: 50;
-        background: rgba(5, 13, 23, 0.78);
-        backdrop-filter: blur(4px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-      }
-      .modal-backdrop.hidden {
-        display: none;
-      }
-      .modal-card {
-        width: 100%;
-        max-width: 560px;
-        max-height: calc(100vh - 76px);
-        overflow-y: auto;
-        border-radius: 14px;
-        border: 1px solid #223854;
-        background: #0c1829;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-        padding: 20px 22px;
-      }
-      .modal-header {
+        background: rgba(5, 13, 23, 0.45);
         display: flex;
         align-items: flex-start;
+        justify-content: flex-end;
+        padding: 10px 12px;
+      }
+      .popover-backdrop.hidden {
+        display: none;
+      }
+      .popover-card {
+        width: 100%;
+        max-width: 390px;
+        border-radius: 12px;
+        border: 1px solid #223854;
+        background: #0c1829;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+        padding: 15px 16px;
+      }
+      .pop-head {
+        display: flex;
+        align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 14px;
+        gap: 8px;
+        margin-bottom: 6px;
       }
-      .modal-kicker {
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        color: #38a8d8;
-        margin: 0 0 4px 0;
-      }
-      .modal-title {
-        font-size: 17px;
-        font-weight: 700;
+      .pop-title {
+        font-size: 14px;
+        font-weight: 600;
         margin: 0;
         color: #eef2f6;
       }
-      .modal-desc {
-        font-size: 13px;
-        line-height: 1.55;
+      .pop-close {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        background: transparent;
         color: #8ea3bc;
-        margin: 6px 0 0 0;
-      }
-      .modal-close {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        border: 1px solid #223854;
-        background: #091526;
-        color: #8ea3bc;
-        font-size: 18px;
+        font-size: 16px;
         line-height: 1;
         cursor: pointer;
-        flex-shrink: 0;
       }
-      .modal-close:hover {
+      .pop-close:hover {
+        border-color: #223854;
+        background: #112036;
         color: #eef2f6;
-        border-color: #304d73;
       }
-      .field-label {
-        display: block;
-        font-size: 12px;
-        font-weight: 600;
-        color: #c5d3e3;
-        margin-bottom: 6px;
+      .pop-sub {
+        margin: 0 0 12px 0;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: #8ea3bc;
       }
       .url-row {
         display: flex;
-        gap: 8px;
+        gap: 6px;
       }
       .url-input {
         flex: 1;
         min-width: 0;
-        height: 38px;
-        padding: 0 12px;
+        height: 34px;
+        padding: 0 10px;
         border-radius: 8px;
         border: 1px solid #223854;
         background: #091526;
         color: #eef2f6;
         font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-size: 12.5px;
+        font-size: 12px;
         outline: none;
       }
       .url-input:focus {
         border-color: #38a8d8;
       }
-      .btn-primary {
-        height: 38px;
-        padding: 0 16px;
+      .btn-connect {
+        height: 34px;
+        padding: 0 13px;
         border-radius: 8px;
         border: 1px solid #2d6eaa;
         background: #245b8f;
         color: #eef2f6;
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 600;
         cursor: pointer;
         white-space: nowrap;
       }
-      .btn-primary:hover {
+      .btn-connect:hover {
         background: #2d6eaa;
       }
-      .btn-primary:disabled {
+      .btn-connect:disabled {
         opacity: 0.6;
         cursor: wait;
       }
-      .btn-secondary {
-        height: 34px;
-        padding: 0 12px;
-        border-radius: 8px;
-        border: 1px solid #223854;
-        background: #091526;
-        color: #c5d3e3;
-        font-size: 12.5px;
-        font-weight: 500;
-        cursor: pointer;
-      }
-      .btn-secondary:hover {
-        border-color: #304d73;
-        background: #112036;
-        color: #eef2f6;
-      }
-      .probe-box {
-        margin-top: 12px;
-        padding: 10px 12px;
-        border-radius: 8px;
-        border: 1px solid #182940;
-        background: #091526;
-        font-size: 12.5px;
-        line-height: 1.5;
-        color: #8ea3bc;
-      }
-      .probe-box.ok {
-        border-color: rgba(52, 184, 138, 0.32);
-        background: rgba(52, 184, 138, 0.08);
-        color: #b7ebd6;
-      }
-      .probe-box.err {
-        border-color: rgba(217, 107, 112, 0.35);
-        background: rgba(217, 107, 112, 0.09);
-        color: #f3b5b8;
-      }
-      .probe-badges {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 6px;
-      }
-      .cap-badge {
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-size: 11px;
-        padding: 2px 8px;
-        border-radius: 999px;
-        border: 1px solid #223854;
-        background: #0c1829;
-        color: #c5d3e3;
-      }
-      .guide-box {
-        margin-top: 16px;
-        padding-top: 14px;
-        border-top: 1px solid #182940;
-      }
-      .guide-title {
+      .status-note {
+        margin-top: 9px;
         font-size: 12px;
-        font-weight: 600;
-        color: #c5d3e3;
-        margin: 0 0 8px 0;
-      }
-      .guide-list {
-        margin: 0;
-        padding-left: 18px;
-        font-size: 12.5px;
-        line-height: 1.6;
+        line-height: 1.45;
         color: #8ea3bc;
       }
-      .guide-list li + li {
-        margin-top: 4px;
+      .status-note.ok {
+        color: #7ee2be;
       }
-      .guide-list code {
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-size: 11.5px;
-        color: #9ed4ee;
-        background: #091526;
-        border: 1px solid #182940;
-        border-radius: 4px;
-        padding: 1px 5px;
+      .status-note.warn {
+        color: #e8c374;
       }
-      .modal-actions {
-        margin-top: 16px;
-        padding-top: 12px;
+      .pop-footer {
+        margin-top: 12px;
+        padding-top: 10px;
         border-top: 1px solid #182940;
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
+        flex-wrap: wrap;
       }
-      .hide-sm {
-        display: inline;
+      .pop-action {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: #7cc4e8;
+        font-size: 12px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
       }
-      @media (max-width: 680px) {
-        .hide-sm {
-          display: none;
-        }
-        .url-row {
-          flex-direction: column;
-        }
+      .pop-action:hover {
+        color: #b4e1f7;
+        text-decoration: underline;
+      }
+      .pop-action-muted {
+        color: #8ea3bc;
+      }
+      .pop-action-muted:hover {
+        color: #eef2f6;
       }
     </style>
   </head>
 
   <body>
     <div class="host-shell">
-      <!-- Slim Portfolio & Cloud Backend Status Bar -->
+      <!-- Minimal 34px Portfolio Bar: Back · Server Status · GitHub -->
       <header class="host-bar">
         <div class="host-cluster">
-          <a href={withBase('/projects')} class="host-link" title="Back to Projects Archive">
+          <a href={withBase('/#projects')} class="host-link" title="Back to Portfolio">
             <span aria-hidden="true">&larr;</span>
-            <span>Projects</span>
+            <span>Portfolio</span>
           </a>
-          <a href={withBase('/')} class="host-link hide-sm" title="Back to Portfolio Home">
-            <span>{SITE.handle}</span>
-          </a>
-          <span class="host-divider hide-sm" aria-hidden="true"></span>
-          <span class="host-tag hide-sm">FinEco Agent · GitHub Pages Workbench</span>
         </div>
 
         <div class="host-cluster">
           <button
             id="backend-status-btn"
             type="button"
-            class="host-btn status-pill-warn"
-            title="Configure FinEco Agent Cloud Backend URL"
+            class="host-btn status-btn"
+            title="Cấu hình server backend FinEco Agent"
           >
-            <span id="backend-status-dot" class="status-dot warn" aria-hidden="true"></span>
-            <span id="backend-status-label">Connect Backend</span>
+            <span id="backend-status-dot" class="status-dot" aria-hidden="true"></span>
+            <span id="backend-status-label">Server: Chưa kết nối</span>
           </button>
-
-          <a
-            id="backend-direct-link"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="host-link hide-sm"
-            style="display: none;"
-            title="Open backend server directly"
-          >
-            <span>Direct &#8599;</span>
-          </a>
 
           <a
             href={finecoRepoUrl}
             target="_blank"
             rel="noopener noreferrer"
             class="host-link"
-            title="View FinEco-Agent source code on GitHub"
+            title="FinEco-Agent GitHub Repository"
           >
             <span>GitHub &#8599;</span>
           </a>
         </div>
       </header>
 
-      <!-- Full-Bleed Embedded FinEco Agent Workbench + Cloud Backend Connector Modal -->
+      <!-- Full-Bleed Embedded FinEco Agent Workbench -->
       <main class="frame-wrap">
         <iframe
           id="fineco-workbench-frame"
           src={workbenchSrc}
-          title="FinEco Agent Academic Authoring Workbench"
+          title="FinEco Agent Workbench"
           class="workbench-frame"
           allow="clipboard-read; clipboard-write"
         ></iframe>
 
-        <div id="backend-connector-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="connector-title">
-          <div class="modal-card">
-            <div class="modal-header">
-              <div>
-                <p class="modal-kicker">Cloud Backend Connector</p>
-                <h1 id="connector-title" class="modal-title">Connect FinEco Agent Python Backend</h1>
-                <p class="modal-desc">
-                  This UI is hosted statically on GitHub Pages (<code>leatuyrbertyk.github.io/fineco-agent</code>).
-                  Connect your deployed Docker backend (Hugging Face Spaces, Render, or VPS) to enable full
-                  Hybrid RAG, Python Quant Sandbox, Typst PDF compilation, and DOCX/LaTeX export—no local <code>127.0.0.1</code> needed.
-                </p>
-              </div>
-              <button id="connector-close-btn" type="button" class="modal-close" aria-label="Close">
+        <!-- Compact Server Popover (hidden by default — never blocks initial launch) -->
+        <div
+          id="backend-popover"
+          class="popover-backdrop hidden"
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="server-pop-title"
+        >
+          <div class="popover-card">
+            <div class="pop-head">
+              <h1 id="server-pop-title" class="pop-title">Kết nối Server FinEco Agent</h1>
+              <button id="pop-close-btn" type="button" class="pop-close" aria-label="Đóng">
                 &times;
               </button>
             </div>
+            <p class="pop-sub">
+              Dán link backend Python đã deploy (Hugging Face Spaces / Render) để chạy AI, RAG và biên dịch PDF.
+            </p>
 
-            <form id="connector-form">
-              <label for="backend-url-input" class="field-label">Backend Server URL (HTTPS)</label>
-              <div class="url-row">
-                <input
-                  id="backend-url-input"
-                  type="url"
-                  placeholder="https://leatuyrbertyk-fineco-agent.hf.space"
-                  autocomplete="url"
-                  class="url-input"
-                />
-                <button id="connector-submit-btn" type="submit" class="btn-primary">
-                  Test &amp; Connect
-                </button>
-              </div>
+            <form id="server-form" class="url-row">
+              <input
+                id="backend-url-input"
+                type="url"
+                placeholder="https://ten-space.hf.space"
+                autocomplete="url"
+                class="url-input"
+              />
+              <button id="server-submit-btn" type="submit" class="btn-connect">
+                Kết nối
+              </button>
             </form>
 
-            <div id="connector-probe-box" class="probe-box">
-              Enter your deployed FinEco Agent URL and click <strong>Test &amp; Connect</strong>. The URL is saved locally in your browser.
-            </div>
+            <div id="server-status-note" class="status-note"></div>
 
-            <div class="guide-box">
-              <p class="guide-title">Free Cloud Backend Deployment (Zero 127.0.0.1)</p>
-              <ol class="guide-list">
-                <li>
-                  <strong>Hugging Face Spaces (Recommended, Free 16GB RAM):</strong> Create a new <em>Docker</em> Space from <code>FinEco-Agent</code> (uses included <code>Dockerfile</code> with Typst + Pandoc), add <code>GEMINI_API_KEY</code> in Space Secrets, then paste <code>https://&lt;user&gt;-&lt;space&gt;.hf.space</code> above.
-                </li>
-                <li>
-                  <strong>Render Blueprint:</strong> Connect the <code>FinEco-Agent</code> repo on Render using the included <code>render.yaml</code>, set <code>GEMINI_API_KEY</code>, and paste your <code>https://*.onrender.com</code> URL above.
-                </li>
-                <li>
-                  <strong>Auto-connect for everyone:</strong> Set <code>window.__FINECO_DEFAULT_BACKEND_URL__</code> in <code>public/fineco-agent/config.js</code> inside the portfolio repo (or share <code>?backend=https://...</code>).
-                </li>
-              </ol>
-            </div>
-
-            <div class="modal-actions">
-              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button id="connector-clear-btn" type="button" class="btn-secondary">
-                  Disconnect
+            <div class="pop-footer">
+              <a
+                href={hfNewSpaceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pop-action"
+              >
+                Chưa có link? Tạo HF Space miễn phí &#8599;
+              </a>
+              <div style="display: flex; gap: 10px; align-items: center;">
+                <button id="pop-local-btn" type="button" class="pop-action pop-action-muted">
+                  Dùng localhost
                 </button>
-                <button id="connector-local-btn" type="button" class="btn-secondary" title="Fill local development URL">
-                  Use Local (127.0.0.1:8000)
+                <button
+                  id="pop-clear-btn"
+                  type="button"
+                  class="pop-action pop-action-muted"
+                  style="display: none;"
+                >
+                  Ngắt
                 </button>
               </div>
-              <button id="connector-preview-btn" type="button" class="btn-secondary">
-                Preview UI Offline
-              </button>
             </div>
           </div>
         </div>
@@ -516,16 +397,14 @@ const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
         const statusBtn = document.getElementById('backend-status-btn');
         const statusDot = document.getElementById('backend-status-dot');
         const statusLabel = document.getElementById('backend-status-label');
-        const directLink = document.getElementById('backend-direct-link');
-        const modal = document.getElementById('backend-connector-modal');
-        const closeBtn = document.getElementById('connector-close-btn');
-        const previewBtn = document.getElementById('connector-preview-btn');
-        const clearBtn = document.getElementById('connector-clear-btn');
-        const localBtn = document.getElementById('connector-local-btn');
-        const form = document.getElementById('connector-form');
+        const popover = document.getElementById('backend-popover');
+        const closeBtn = document.getElementById('pop-close-btn');
+        const form = document.getElementById('server-form');
         const urlInput = document.getElementById('backend-url-input');
-        const submitBtn = document.getElementById('connector-submit-btn');
-        const probeBox = document.getElementById('connector-probe-box');
+        const submitBtn = document.getElementById('server-submit-btn');
+        const statusNote = document.getElementById('server-status-note');
+        const localBtn = document.getElementById('pop-local-btn');
+        const clearBtn = document.getElementById('pop-clear-btn');
 
         let frameLoaded = false;
         let pendingPush = null;
@@ -545,57 +424,37 @@ const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
           }
         }
 
-        function getInitialUrl() {
-          try {
-            const params = new URLSearchParams(window.location.search);
-            const fromQuery = normalizeUrl(params.get('backend'));
-            if (fromQuery) {
-              localStorage.setItem(STORAGE_KEY, fromQuery);
-              return fromQuery;
-            }
-          } catch (_) {}
-
-          try {
-            const fromStorage = normalizeUrl(localStorage.getItem(STORAGE_KEY));
-            if (fromStorage) return fromStorage;
-          } catch (_) {}
-
-          return normalizeUrl(window.__FINECO_DEFAULT_BACKEND_URL__ || '');
-        }
-
-        function setModalOpen(open) {
-          if (!modal) return;
-          modal.classList.toggle('hidden', !open);
+        function setPopoverOpen(open) {
+          if (!popover) return;
+          popover.classList.toggle('hidden', !open);
           if (open && urlInput) {
-            setTimeout(() => urlInput.focus(), 40);
+            setTimeout(() => urlInput.focus(), 30);
           }
         }
 
-        function setStatusUI(state, labelText, backendUrl) {
-          if (!statusBtn || !statusDot || !statusLabel) return;
-          statusBtn.classList.remove('status-pill-connected', 'status-pill-warn');
-          statusDot.classList.remove('ok', 'warn', 'err');
-
-          if (state === 'connected') {
-            statusBtn.classList.add('status-pill-connected');
-            statusDot.classList.add('ok');
-          } else if (state === 'error') {
-            statusBtn.classList.add('status-pill-warn');
-            statusDot.classList.add('err');
-          } else {
-            statusBtn.classList.add('status-pill-warn');
-            statusDot.classList.add('warn');
+        function setStatus(state, text, connectedUrl) {
+          if (statusBtn) {
+            statusBtn.classList.toggle('is-ok', state === 'ok');
           }
-          statusLabel.textContent = labelText;
-
-          if (directLink) {
-            if (backendUrl && state === 'connected') {
-              directLink.href = backendUrl;
-              directLink.style.display = 'inline-flex';
-            } else {
-              directLink.style.display = 'none';
-            }
+          if (statusDot) {
+            statusDot.classList.remove('ok', 'warn');
+            if (state === 'ok') statusDot.classList.add('ok');
+            if (state === 'busy') statusDot.classList.add('warn');
           }
+          if (statusLabel) {
+            statusLabel.textContent = text;
+          }
+          if (clearBtn) {
+            clearBtn.style.display = connectedUrl ? 'inline' : 'none';
+          }
+        }
+
+        function setNote(kind, message) {
+          if (!statusNote) return;
+          statusNote.classList.remove('ok', 'warn');
+          if (kind === 'ok') statusNote.classList.add('ok');
+          if (kind === 'warn') statusNote.classList.add('warn');
+          statusNote.textContent = message || '';
         }
 
         function pushBackendToFrame(backendUrl, modelConfig) {
@@ -610,34 +469,22 @@ const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
           }
         }
 
-        function renderProbeResult(kind, htmlContent) {
-          if (!probeBox) return;
-          probeBox.classList.remove('ok', 'err');
-          if (kind === 'ok') probeBox.classList.add('ok');
-          if (kind === 'err') probeBox.classList.add('err');
-          probeBox.innerHTML = htmlContent;
-        }
-
-        async function probeAndConnect(rawUrl, { silentOnSuccess = false } = {}) {
+        async function connectUrl(rawUrl, { silent = false, timeoutMs = 10000 } = {}) {
           const url = normalizeUrl(rawUrl);
           if (!url) {
-            setStatusUI('idle', 'Connect Backend', '');
-            renderProbeResult(
-              'idle',
-              'Enter your deployed FinEco Agent URL and click <strong>Test &amp; Connect</strong>.',
-            );
-            setModalOpen(true);
+            if (!silent) {
+              setNote('warn', 'Hãy dán link server của bạn (ví dụ: https://ten-space.hf.space).');
+            }
             return false;
           }
 
           if (submitBtn) submitBtn.disabled = true;
-          setStatusUI('connecting', `Connecting · ${shortHost(url)}…`, url);
-          renderProbeResult('idle', `Checking <code>${url}/health</code>…`);
+          setStatus('busy', 'Đang kết nối…', '');
+          if (!silent) setNote('', 'Đang kiểm tra kết nối…');
 
-          const started = performance.now();
           try {
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 12000);
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
             const res = await fetch(`${url}/health`, {
               method: 'GET',
               mode: 'cors',
@@ -646,54 +493,31 @@ const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
             });
             clearTimeout(timer);
 
-            if (!res.ok) {
-              throw new Error(`HTTP ${res.status} ${res.statusText}`);
-            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
-            const latencyMs = Math.round(performance.now() - started);
 
             try {
               localStorage.setItem(STORAGE_KEY, url);
             } catch (_) {}
+            if (urlInput) urlInput.value = url;
 
-            const typstOk = Boolean(data?.typst_available);
-            const pandocOk = Boolean(data?.pandoc_available);
-            const xelatexOk = Boolean(data?.xelatex_available);
-
-            setStatusUI(
-              'connected',
-              `Connected · ${shortHost(url)}${typstOk ? ' · Typst ✓' : ''}`,
-              url,
-            );
-            renderProbeResult(
-              'ok',
-              `<strong>Connected to ${shortHost(url)}</strong> (${latencyMs} ms)` +
-                `<div class="probe-badges">` +
-                `<span class="cap-badge">Typst: ${typstOk ? 'Ready' : 'Fallback'}</span>` +
-                `<span class="cap-badge">Pandoc: ${pandocOk ? 'Ready' : 'Fallback'}</span>` +
-                `<span class="cap-badge">XeLaTeX: ${xelatexOk ? 'Ready' : 'Optional'}</span>` +
-                `</div>`,
-            );
-
+            const typst = data?.typst_available ? ' · Typst' : '';
+            setStatus('ok', `Đã kết nối · ${shortHost(url)}`, url);
+            setNote('ok', `Sẵn sàng (${shortHost(url)}${typst}).`);
             pushBackendToFrame(url, data?.model_config || null);
-            if (silentOnSuccess) {
-              setModalOpen(false);
-            } else {
-              setTimeout(() => setModalOpen(false), 650);
+
+            if (!silent) {
+              setTimeout(() => setPopoverOpen(false), 500);
             }
             return true;
-          } catch (err) {
-            const msg =
-              err && err.name === 'AbortError'
-                ? 'Timed out waiting for backend (cloud free tiers may need 20–40s to wake up on cold start).'
-                : String(err?.message || err || 'Connection failed');
-            setStatusUI('error', `Offline · ${shortHost(url)}`, url);
-            renderProbeResult(
-              'err',
-              `<strong>Could not reach ${url}/health</strong><br/>${msg}<br/>` +
-                `<span style="opacity:0.85;">Verify the server is running and <code>CORS_ORIGINS</code> includes <code>${window.location.origin}</code>.</span>`,
-            );
-            setModalOpen(true);
+          } catch (_) {
+            setStatus('idle', 'Server: Chưa kết nối', '');
+            if (!silent) {
+              setNote(
+                'warn',
+                'Không kết nối được tới link này. Hãy kiểm tra server đã bật (hoặc đang khởi động trên cloud).',
+              );
+            }
             return false;
           } finally {
             if (submitBtn) submitBtn.disabled = false;
@@ -709,23 +533,30 @@ const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
           });
         }
 
-        statusBtn?.addEventListener('click', () => setModalOpen(true));
-        closeBtn?.addEventListener('click', () => setModalOpen(false));
-        previewBtn?.addEventListener('click', () => setModalOpen(false));
-        modal?.addEventListener('click', (e) => {
-          if (e.target === modal) setModalOpen(false);
-        });
-        window.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
-            setModalOpen(false);
+        // Open compact popover only when user tries an interactive API call while disconnected
+        window.addEventListener('message', function (event) {
+          if (event.origin !== window.location.origin) return;
+          if (event.data && event.data.type === 'fineco:need-backend') {
+            setNote('warn', 'Cần kết nối backend server để thực hiện thao tác này.');
+            setPopoverOpen(true);
           }
         });
 
+        statusBtn?.addEventListener('click', () => {
+          const isHidden = popover?.classList.contains('hidden');
+          setPopoverOpen(Boolean(isHidden));
+        });
+        closeBtn?.addEventListener('click', () => setPopoverOpen(false));
+        popover?.addEventListener('click', (e) => {
+          if (e.target === popover) setPopoverOpen(false);
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') setPopoverOpen(false);
+        });
+
         localBtn?.addEventListener('click', () => {
-          if (urlInput) {
-            urlInput.value = 'http://127.0.0.1:8000';
-            urlInput.focus();
-          }
+          if (urlInput) urlInput.value = 'http://127.0.0.1:8000';
+          connectUrl('http://127.0.0.1:8000', { silent: false, timeoutMs: 4000 });
         });
 
         clearBtn?.addEventListener('click', () => {
@@ -733,29 +564,44 @@ const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
             localStorage.removeItem(STORAGE_KEY);
           } catch (_) {}
           if (urlInput) urlInput.value = '';
-          setStatusUI('idle', 'Connect Backend', '');
+          setStatus('idle', 'Server: Chưa kết nối', '');
+          setNote('', 'Đã ngắt kết nối.');
           pushBackendToFrame('', null);
-          renderProbeResult(
-            'idle',
-            'Disconnected. Enter a backend URL above to reconnect, or click <strong>Preview UI Offline</strong>.',
-          );
         });
 
         form?.addEventListener('submit', (e) => {
           e.preventDefault();
-          probeAndConnect(urlInput?.value || '');
+          connectUrl(urlInput?.value || '', { silent: false });
         });
 
-        const initialUrl = getInitialUrl();
-        if (urlInput && initialUrl) {
-          urlInput.value = initialUrl;
-        }
-        if (initialUrl) {
-          probeAndConnect(initialUrl, { silentOnSuccess: true });
-        } else {
-          setStatusUI('idle', 'Connect Backend', '');
-          setModalOpen(true);
-        }
+        // Silent auto-connect on load (query param -> saved -> config.js -> optional local probe)
+        (async function autoConnect() {
+          let initial = '';
+          try {
+            const params = new URLSearchParams(window.location.search);
+            initial = normalizeUrl(params.get('backend'));
+          } catch (_) {}
+
+          if (!initial) {
+            try {
+              initial = normalizeUrl(localStorage.getItem(STORAGE_KEY));
+            } catch (_) {}
+          }
+          if (!initial) {
+            initial = normalizeUrl(window.__FINECO_DEFAULT_BACKEND_URL__ || '');
+          }
+
+          if (initial) {
+            if (urlInput) urlInput.value = initial;
+            await connectUrl(initial, { silent: true, timeoutMs: 9000 });
+            return;
+          }
+
+          // Quietly check if a local FinEco-Agent server happens to be running (never shows error if not)
+          if (window.location.protocol === 'http:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+            await connectUrl('http://127.0.0.1:8000', { silent: true, timeoutMs: 1200 });
+          }
+        })();
       })();
     </script>
   </body>

@@ -92,15 +92,31 @@
     return normalized;
   };
 
+  function notifyParentNeedsBackend(method) {
+    // Only prompt parent when user triggers a write/interactive action (not passive background GETs)
+    const upper = String(method || "GET").toUpperCase();
+    if (upper !== "GET" && upper !== "HEAD") {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(
+            { type: "fineco:need-backend" },
+            window.location.origin,
+          );
+        }
+      } catch (_) {}
+    }
+  }
+
   // Transparently route fetch("/api/...") and fetch("/health") to the remote backend
   const nativeFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
     if (typeof input === "string" && isApiPath(input)) {
       if (!activeBackendUrl) {
+        notifyParentNeedsBackend(init?.method || "GET");
         return Promise.resolve(
           new Response(
             JSON.stringify({
-              detail: "No FinEco Agent cloud backend is connected yet.",
+              detail: "Chưa kết nối backend server FinEco Agent.",
             }),
             {
               status: 503,
@@ -117,10 +133,11 @@
         const parsed = new URL(input.url);
         if (parsed.origin === window.location.origin && isApiPath(parsed.pathname)) {
           if (!activeBackendUrl) {
+            notifyParentNeedsBackend(init?.method || input.method || "GET");
             return Promise.resolve(
               new Response(
                 JSON.stringify({
-                  detail: "No FinEco Agent cloud backend is connected yet.",
+                  detail: "Chưa kết nối backend server FinEco Agent.",
                 }),
                 {
                   status: 503,
