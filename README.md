@@ -154,8 +154,8 @@ Detailed project notes here.
 
 The **FinEco Agent** card in **Projects** launches the integrated workbench at [`/fineco-agent`](https://leatuyrbertyk.github.io/fineco-agent), hosted statically on GitHub Pages while delegating Python FastAPI execution (Hybrid RAG, Quant Sandbox, Typst PDF, DOCX/LaTeX export) to a Dockerized cloud backend over HTTPS + CORS:
 
-- **Default cloud backend URL:** Edit [`public/fineco-agent/config.js`](public/fineco-agent/config.js) and set `window.__FINECO_DEFAULT_BACKEND_URL__` to your deployed Hugging Face Spaces (`https://<user>-<space>.hf.space`) or Render (`https://<service>.onrender.com`) URL so visitors auto-connect.
-- **Runtime override:** Click the **Backend** status pill in the top bar (stored in `localStorage`) or pass `?backend=https://your-backend-url` in the page URL.
+- **Default cloud backend URL:** Configured in [`public/fineco-agent/config.js`](public/fineco-agent/config.js) (`window.__FINECO_DEFAULT_BACKEND_URL__`, pointing to `https://fineco-agent-backend.onrender.com`).
+- **Owner protection (`APP_ACCESS_KEY`):** Visitors can browse the full workbench UI in read-only **Demo View** without accessing private projects or API quotas; the owner unlocks full AI + Supabase Storage persistent workspaces (`fineco_agent.db` + `workspace/`) by entering `APP_ACCESS_KEY` once via the **Owner Login** pill in the top bar (stored in `localStorage`).
 - **Syncing UI updates:** After modifying the frontend in the sibling `FinEco-Agent` repository, run `make sync-portfolio` from `FinEco-Agent` to regenerate `public/fineco-agent/workbench/`.
 
 ### Writing & Technical Notes

@@ -9,7 +9,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://leatuyrb
 const workbenchSrc = withBase('/fineco-agent/workbench/index.html');
 const configScriptSrc = withBase('/fineco-agent/config.js');
 const finecoRepoUrl = 'https://github.com/LeatuyrBertyk/FinEco-Agent';
-const hfNewSpaceUrl = 'https://huggingface.co/new-space';
 ---
 
 <!doctype html>
@@ -142,12 +141,12 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
         background: #07111e;
       }
 
-      /* Compact, calm server popover (only opens on click or when an action needs a server) */
+      /* Compact Owner Login & Server Popover (hidden on launch) */
       .popover-backdrop {
         position: absolute;
         inset: 0;
         z-index: 50;
-        background: rgba(5, 13, 23, 0.45);
+        background: rgba(5, 13, 23, 0.48);
         display: flex;
         align-items: flex-start;
         justify-content: flex-end;
@@ -158,7 +157,7 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
       }
       .popover-card {
         width: 100%;
-        max-width: 390px;
+        max-width: 370px;
         border-radius: 12px;
         border: 1px solid #223854;
         background: #0c1829;
@@ -200,11 +199,11 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
         line-height: 1.5;
         color: #8ea3bc;
       }
-      .url-row {
+      .field-row {
         display: flex;
         gap: 6px;
       }
-      .url-input {
+      .text-input {
         flex: 1;
         min-width: 0;
         height: 34px;
@@ -217,10 +216,10 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
         font-size: 12px;
         outline: none;
       }
-      .url-input:focus {
+      .text-input:focus {
         border-color: #38a8d8;
       }
-      .btn-connect {
+      .btn-primary {
         height: 34px;
         padding: 0 13px;
         border-radius: 8px;
@@ -232,10 +231,10 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
         cursor: pointer;
         white-space: nowrap;
       }
-      .btn-connect:hover {
+      .btn-primary:hover {
         background: #2d6eaa;
       }
-      .btn-connect:disabled {
+      .btn-primary:disabled {
         opacity: 0.6;
         cursor: wait;
       }
@@ -251,42 +250,79 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
       .status-note.warn {
         color: #e8c374;
       }
-      .pop-footer {
-        margin-top: 12px;
-        padding-top: 10px;
-        border-top: 1px solid #182940;
-        display: flex;
+      .owner-bar {
+        display: none;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        flex-wrap: wrap;
+        padding: 9px 11px;
+        border-radius: 8px;
+        border: 1px solid rgba(52, 184, 138, 0.3);
+        background: rgba(52, 184, 138, 0.08);
+        font-size: 12.5px;
+        color: #c9f2e3;
+      }
+      .owner-bar.visible {
+        display: flex;
+      }
+      .btn-logout {
+        border: 1px solid #223854;
+        background: #091526;
+        color: #c5d3e3;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .btn-logout:hover {
+        border-color: #304d73;
+        color: #eef2f6;
+      }
+      .adv-details {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid #182940;
+      }
+      .adv-summary {
+        font-size: 11.5px;
+        color: #7c96b4;
+        cursor: pointer;
+        user-select: none;
+      }
+      .adv-summary:hover {
+        color: #c5d3e3;
+      }
+      .adv-body {
+        margin-top: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .adv-links {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11.5px;
       }
       .pop-action {
         background: transparent;
         border: 0;
         padding: 0;
         color: #7cc4e8;
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 500;
-        text-decoration: none;
         cursor: pointer;
       }
       .pop-action:hover {
         color: #b4e1f7;
         text-decoration: underline;
       }
-      .pop-action-muted {
-        color: #8ea3bc;
-      }
-      .pop-action-muted:hover {
-        color: #eef2f6;
-      }
     </style>
   </head>
 
   <body>
     <div class="host-shell">
-      <!-- Minimal 34px Portfolio Bar: Back · Server Status · GitHub -->
+      <!-- Minimal 34px Bar: Back · Owner/Demo Status · GitHub -->
       <header class="host-bar">
         <div class="host-cluster">
           <a href={withBase('/#projects')} class="host-link" title="Back to Portfolio">
@@ -300,10 +336,10 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
             id="backend-status-btn"
             type="button"
             class="host-btn status-btn"
-            title="Cấu hình server backend FinEco Agent"
+            title="Đăng nhập chủ sở hữu hoặc cài đặt server"
           >
             <span id="backend-status-dot" class="status-dot" aria-hidden="true"></span>
-            <span id="backend-status-label">Server: Chưa kết nối</span>
+            <span id="backend-status-label">Demo View · Owner Login</span>
           </button>
 
           <a
@@ -328,7 +364,7 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
           allow="clipboard-read; clipboard-write"
         ></iframe>
 
-        <!-- Compact Server Popover (hidden by default — never blocks initial launch) -->
+        <!-- Compact Owner Login Popover (never auto-opens on initial page load) -->
         <div
           id="backend-popover"
           class="popover-backdrop hidden"
@@ -338,53 +374,63 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
         >
           <div class="popover-card">
             <div class="pop-head">
-              <h1 id="server-pop-title" class="pop-title">Kết nối Server FinEco Agent</h1>
+              <h1 id="server-pop-title" class="pop-title">Chế độ Chủ sở hữu (Owner)</h1>
               <button id="pop-close-btn" type="button" class="pop-close" aria-label="Đóng">
                 &times;
               </button>
             </div>
-            <p class="pop-sub">
-              Dán link backend Python đã deploy (Hugging Face Spaces / Render) để chạy AI, RAG và biên dịch PDF.
+            <p id="pop-sub-text" class="pop-sub">
+              Khách có thể xem tự do giao diện FinEco Agent. Nhập mật khẩu chủ sở hữu để mở khóa AI &amp; database riêng.
             </p>
 
-            <form id="server-form" class="url-row">
+            <!-- Logged-in bar -->
+            <div id="owner-logged-bar" class="owner-bar">
+              <span id="owner-logged-text">Đã mở khóa Owner</span>
+              <button id="owner-logout-btn" type="button" class="btn-logout">Đăng xuất</button>
+            </div>
+
+            <!-- Owner Access Key Form -->
+            <form id="owner-auth-form" class="field-row">
               <input
-                id="backend-url-input"
-                type="url"
-                placeholder="https://ten-space.hf.space"
-                autocomplete="url"
-                class="url-input"
+                id="owner-key-input"
+                type="password"
+                placeholder="Nhập APP_ACCESS_KEY…"
+                autocomplete="current-password"
+                class="text-input"
               />
-              <button id="server-submit-btn" type="submit" class="btn-connect">
-                Kết nối
+              <button id="owner-submit-btn" type="submit" class="btn-primary">
+                Mở khóa
               </button>
             </form>
 
             <div id="server-status-note" class="status-note"></div>
 
-            <div class="pop-footer">
-              <a
-                href={hfNewSpaceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="pop-action"
-              >
-                Chưa có link? Tạo HF Space miễn phí &#8599;
-              </a>
-              <div style="display: flex; gap: 10px; align-items: center;">
-                <button id="pop-local-btn" type="button" class="pop-action pop-action-muted">
-                  Dùng localhost
-                </button>
-                <button
-                  id="pop-clear-btn"
-                  type="button"
-                  class="pop-action pop-action-muted"
-                  style="display: none;"
-                >
-                  Ngắt
-                </button>
+            <!-- Collapsible Advanced Server URL Override (tucked away cleanly) -->
+            <details class="adv-details">
+              <summary class="adv-summary">Nâng cao: Đổi Server URL</summary>
+              <div class="adv-body">
+                <div class="field-row">
+                  <input
+                    id="backend-url-input"
+                    type="url"
+                    placeholder="https://fineco-agent-backend.onrender.com"
+                    autocomplete="url"
+                    class="text-input"
+                  />
+                  <button id="server-save-btn" type="button" class="btn-primary">
+                    Lưu
+                  </button>
+                </div>
+                <div class="adv-links">
+                  <button id="pop-local-btn" type="button" class="pop-action">
+                    Dùng local (127.0.0.1:8000)
+                  </button>
+                  <button id="pop-reset-url-btn" type="button" class="pop-action">
+                    Khôi phục mặc định
+                  </button>
+                </div>
               </div>
-            </div>
+            </details>
           </div>
         </div>
       </main>
@@ -392,22 +438,33 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
 
     <script is:inline>
       (function () {
-        const STORAGE_KEY = 'fineco_agent_backend_url_v1';
+        const URL_STORAGE_KEY = 'fineco_agent_backend_url_v1';
+        const AUTH_STORAGE_KEY = 'fineco_agent_owner_key_v1';
+        const DEFAULT_URL = String(window.__FINECO_DEFAULT_BACKEND_URL__ || '').trim().replace(/\/+$/, '');
+
         const frame = document.getElementById('fineco-workbench-frame');
         const statusBtn = document.getElementById('backend-status-btn');
         const statusDot = document.getElementById('backend-status-dot');
         const statusLabel = document.getElementById('backend-status-label');
         const popover = document.getElementById('backend-popover');
         const closeBtn = document.getElementById('pop-close-btn');
-        const form = document.getElementById('server-form');
-        const urlInput = document.getElementById('backend-url-input');
-        const submitBtn = document.getElementById('server-submit-btn');
+        const authForm = document.getElementById('owner-auth-form');
+        const keyInput = document.getElementById('owner-key-input');
+        const submitBtn = document.getElementById('owner-submit-btn');
+        const loggedBar = document.getElementById('owner-logged-bar');
+        const loggedText = document.getElementById('owner-logged-text');
+        const logoutBtn = document.getElementById('owner-logout-btn');
         const statusNote = document.getElementById('server-status-note');
+        const urlInput = document.getElementById('backend-url-input');
+        const saveUrlBtn = document.getElementById('server-save-btn');
         const localBtn = document.getElementById('pop-local-btn');
-        const clearBtn = document.getElementById('pop-clear-btn');
+        const resetUrlBtn = document.getElementById('pop-reset-url-btn');
 
         let frameLoaded = false;
         let pendingPush = null;
+        let currentUrl = '';
+        let currentKey = '';
+        let serverRequiresAuth = true;
 
         function normalizeUrl(raw) {
           const cleaned = String(raw || '').trim().replace(/\/+$/, '');
@@ -427,26 +484,19 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
         function setPopoverOpen(open) {
           if (!popover) return;
           popover.classList.toggle('hidden', !open);
-          if (open && urlInput) {
-            setTimeout(() => urlInput.focus(), 30);
+          if (open && keyInput && authForm && authForm.style.display !== 'none') {
+            setTimeout(() => keyInput.focus(), 30);
           }
         }
 
-        function setStatus(state, text, connectedUrl) {
-          if (statusBtn) {
-            statusBtn.classList.toggle('is-ok', state === 'ok');
-          }
+        function setStatus(state, text) {
+          if (statusBtn) statusBtn.classList.toggle('is-ok', state === 'ok');
           if (statusDot) {
             statusDot.classList.remove('ok', 'warn');
             if (state === 'ok') statusDot.classList.add('ok');
             if (state === 'busy') statusDot.classList.add('warn');
           }
-          if (statusLabel) {
-            statusLabel.textContent = text;
-          }
-          if (clearBtn) {
-            clearBtn.style.display = connectedUrl ? 'inline' : 'none';
-          }
+          if (statusLabel) statusLabel.textContent = text;
         }
 
         function setNote(kind, message) {
@@ -457,66 +507,157 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
           statusNote.textContent = message || '';
         }
 
-        function pushBackendToFrame(backendUrl, modelConfig) {
-          const payload = {
-            type: 'fineco:set-backend',
-            backendUrl: backendUrl || '',
-            modelConfig: modelConfig || null,
-          };
+        function setAuthenticatedUI(isAuthed, detailText) {
+          if (loggedBar) loggedBar.classList.toggle('visible', isAuthed);
+          if (authForm) authForm.style.display = isAuthed ? 'none' : 'flex';
+          if (loggedText && detailText) loggedText.textContent = detailText;
+        }
+
+        function pushToFrame(payload) {
           pendingPush = payload;
           if (frameLoaded && frame && frame.contentWindow) {
             frame.contentWindow.postMessage(payload, window.location.origin);
           }
         }
 
-        async function connectUrl(rawUrl, { silent = false, timeoutMs = 10000 } = {}) {
+        async function fetchWithTimeout(url, options, timeoutMs) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+          try {
+            return await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+
+        async function connectAndVerify(rawUrl, accessKey, { silent = false, timeoutMs = 65000 } = {}) {
           const url = normalizeUrl(rawUrl);
           if (!url) {
-            if (!silent) {
-              setNote('warn', 'Hãy dán link server của bạn (ví dụ: https://ten-space.hf.space).');
-            }
+            setStatus('idle', 'Demo View · Server chưa cấu hình');
+            setAuthenticatedUI(false);
             return false;
           }
 
+          currentUrl = url;
+          if (urlInput) urlInput.value = url;
           if (submitBtn) submitBtn.disabled = true;
-          setStatus('busy', 'Đang kết nối…', '');
-          if (!silent) setNote('', 'Đang kiểm tra kết nối…');
+          setStatus('busy', 'Đang kết nối…');
+          if (!silent) setNote('', 'Đang kiểm tra server (có thể mất ~30–50s nếu server đang ngủ)…');
 
           try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), timeoutMs);
-            const res = await fetch(`${url}/health`, {
-              method: 'GET',
-              mode: 'cors',
-              cache: 'no-store',
-              signal: controller.signal,
-            });
-            clearTimeout(timer);
-
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
+            const healthRes = await fetchWithTimeout(
+              `${url}/health`,
+              { method: 'GET', mode: 'cors', cache: 'no-store' },
+              timeoutMs,
+            );
+            if (!healthRes.ok) throw new Error(`HTTP ${healthRes.status}`);
+            const health = await healthRes.json();
 
             try {
-              localStorage.setItem(STORAGE_KEY, url);
+              localStorage.setItem(URL_STORAGE_KEY, url);
             } catch (_) {}
-            if (urlInput) urlInput.value = url;
 
-            const typst = data?.typst_available ? ' · Typst' : '';
-            setStatus('ok', `Đã kết nối · ${shortHost(url)}`, url);
-            setNote('ok', `Sẵn sàng (${shortHost(url)}${typst}).`);
-            pushBackendToFrame(url, data?.model_config || null);
+            serverRequiresAuth = Boolean(health?.auth_required);
 
-            if (!silent) {
-              setTimeout(() => setPopoverOpen(false), 500);
+            // Case 1: Backend has NO APP_ACCESS_KEY (e.g. local 127.0.0.1) -> connect directly
+            if (!serverRequiresAuth) {
+              const typst = health?.typst_available ? ' · Typst' : '';
+              setStatus('ok', `Đã kết nối · ${shortHost(url)}`);
+              setAuthenticatedUI(true, `Kết nối mở (${shortHost(url)}${typst})`);
+              setNote('ok', '');
+              pushToFrame({
+                type: 'fineco:set-backend',
+                backendUrl: url,
+                accessKey: '',
+                modelConfig: health?.model_config || null,
+                ready: true,
+              });
+              if (!silent) setTimeout(() => setPopoverOpen(false), 450);
+              return true;
             }
+
+            // Case 2: Backend requires APP_ACCESS_KEY (Owner Mode)
+            const key = String(accessKey || '').trim();
+            if (!key) {
+              setStatus('idle', 'Demo View · Owner Login');
+              setAuthenticatedUI(false);
+              if (!silent) {
+                setNote('warn', 'Hãy nhập mật khẩu chủ sở hữu (APP_ACCESS_KEY).');
+              } else {
+                setNote('', '');
+              }
+              pushToFrame({
+                type: 'fineco:set-backend',
+                backendUrl: url,
+                accessKey: '',
+                modelConfig: null,
+                ready: false,
+              });
+              return false;
+            }
+
+            const verifyRes = await fetchWithTimeout(
+              `${url}/api/auth/verify`,
+              {
+                method: 'GET',
+                mode: 'cors',
+                cache: 'no-store',
+                headers: { Authorization: `Bearer ${key}` },
+              },
+              15000,
+            );
+
+            if (verifyRes.status === 401) {
+              currentKey = '';
+              try {
+                localStorage.removeItem(AUTH_STORAGE_KEY);
+              } catch (_) {}
+              setStatus('idle', 'Demo View · Owner Login');
+              setAuthenticatedUI(false);
+              setNote('warn', 'Mật khẩu không đúng. Vui lòng kiểm tra lại APP_ACCESS_KEY.');
+              pushToFrame({
+                type: 'fineco:set-backend',
+                backendUrl: url,
+                accessKey: '',
+                modelConfig: null,
+                ready: false,
+              });
+              return false;
+            }
+
+            if (!verifyRes.ok) throw new Error(`HTTP ${verifyRes.status}`);
+            const verified = await verifyRes.json();
+
+            currentKey = key;
+            try {
+              localStorage.setItem(AUTH_STORAGE_KEY, key);
+            } catch (_) {}
+            if (keyInput) keyInput.value = '';
+
+            const caps = [
+              verified?.typst_available ? 'Typst' : '',
+              verified?.storage_sync?.enabled ? 'Supabase' : '',
+            ]
+              .filter(Boolean)
+              .join(' · ');
+
+            setStatus('ok', `Owner · ${shortHost(url)}`);
+            setAuthenticatedUI(true, `Đã đăng nhập (${shortHost(url)}${caps ? ' · ' + caps : ''})`);
+            setNote('ok', 'Đã mở khóa toàn quyền FinEco Agent.');
+            pushToFrame({
+              type: 'fineco:set-backend',
+              backendUrl: url,
+              accessKey: key,
+              modelConfig: verified?.model_config || null,
+              ready: true,
+            });
+            if (!silent) setTimeout(() => setPopoverOpen(false), 500);
             return true;
           } catch (_) {
-            setStatus('idle', 'Server: Chưa kết nối', '');
+            setStatus('idle', 'Demo View · Server offline');
+            setAuthenticatedUI(false);
             if (!silent) {
-              setNote(
-                'warn',
-                'Không kết nối được tới link này. Hãy kiểm tra server đã bật (hoặc đang khởi động trên cloud).',
-              );
+              setNote('warn', 'Không kết nối được tới server. Kiểm tra lại URL hoặc đợi server khởi động.');
             }
             return false;
           } finally {
@@ -533,11 +674,10 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
           });
         }
 
-        // Open compact popover only when user tries an interactive API call while disconnected
         window.addEventListener('message', function (event) {
           if (event.origin !== window.location.origin) return;
-          if (event.data && event.data.type === 'fineco:need-backend') {
-            setNote('warn', 'Cần kết nối backend server để thực hiện thao tác này.');
+          if (event.data && (event.data.type === 'fineco:need-auth' || event.data.type === 'fineco:need-backend')) {
+            setNote('warn', 'Chế độ xem giao diện — đăng nhập mật khẩu chủ sở hữu để thao tác.');
             setPopoverOpen(true);
           }
         });
@@ -554,52 +694,71 @@ const hfNewSpaceUrl = 'https://huggingface.co/new-space';
           if (e.key === 'Escape') setPopoverOpen(false);
         });
 
+        authForm?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          connectAndVerify(currentUrl || urlInput?.value || DEFAULT_URL, keyInput?.value || '', {
+            silent: false,
+          });
+        });
+
+        logoutBtn?.addEventListener('click', () => {
+          currentKey = '';
+          try {
+            localStorage.removeItem(AUTH_STORAGE_KEY);
+          } catch (_) {}
+          setStatus('idle', 'Demo View · Owner Login');
+          setAuthenticatedUI(false);
+          setNote('', 'Đã đăng xuất khỏi chế độ chủ sở hữu.');
+          pushToFrame({ type: 'fineco:logout' });
+        });
+
+        saveUrlBtn?.addEventListener('click', () => {
+          const next = normalizeUrl(urlInput?.value || '');
+          if (next) {
+            connectAndVerify(next, currentKey, { silent: false });
+          }
+        });
+
         localBtn?.addEventListener('click', () => {
           if (urlInput) urlInput.value = 'http://127.0.0.1:8000';
-          connectUrl('http://127.0.0.1:8000', { silent: false, timeoutMs: 4000 });
+          connectAndVerify('http://127.0.0.1:8000', currentKey, { silent: false, timeoutMs: 4000 });
         });
 
-        clearBtn?.addEventListener('click', () => {
+        resetUrlBtn?.addEventListener('click', () => {
           try {
-            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(URL_STORAGE_KEY);
           } catch (_) {}
-          if (urlInput) urlInput.value = '';
-          setStatus('idle', 'Server: Chưa kết nối', '');
-          setNote('', 'Đã ngắt kết nối.');
-          pushBackendToFrame('', null);
+          if (urlInput) urlInput.value = DEFAULT_URL;
+          connectAndVerify(DEFAULT_URL, currentKey, { silent: false });
         });
 
-        form?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          connectUrl(urlInput?.value || '', { silent: false });
-        });
-
-        // Silent auto-connect on load (query param -> saved -> config.js -> optional local probe)
-        (async function autoConnect() {
-          let initial = '';
+        // Silent startup check (never blocks visitors with a login modal)
+        (async function bootstrap() {
+          let initialUrl = '';
           try {
             const params = new URLSearchParams(window.location.search);
-            initial = normalizeUrl(params.get('backend'));
+            initialUrl = normalizeUrl(params.get('backend'));
           } catch (_) {}
-
-          if (!initial) {
+          if (!initialUrl) {
             try {
-              initial = normalizeUrl(localStorage.getItem(STORAGE_KEY));
+              initialUrl = normalizeUrl(localStorage.getItem(URL_STORAGE_KEY));
             } catch (_) {}
           }
-          if (!initial) {
-            initial = normalizeUrl(window.__FINECO_DEFAULT_BACKEND_URL__ || '');
+          if (!initialUrl) {
+            initialUrl = normalizeUrl(DEFAULT_URL);
           }
 
-          if (initial) {
-            if (urlInput) urlInput.value = initial;
-            await connectUrl(initial, { silent: true, timeoutMs: 9000 });
-            return;
-          }
+          let savedKey = '';
+          try {
+            savedKey = String(localStorage.getItem(AUTH_STORAGE_KEY) || '').trim();
+          } catch (_) {}
 
-          // Quietly check if a local FinEco-Agent server happens to be running (never shows error if not)
-          if (window.location.protocol === 'http:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-            await connectUrl('http://127.0.0.1:8000', { silent: true, timeoutMs: 1200 });
+          currentUrl = initialUrl;
+          currentKey = savedKey;
+          if (urlInput && initialUrl) urlInput.value = initialUrl;
+
+          if (initialUrl) {
+            await connectAndVerify(initialUrl, savedKey, { silent: true, timeoutMs: 65000 });
           }
         })();
       })();
