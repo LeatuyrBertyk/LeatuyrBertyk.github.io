@@ -21,4 +21,6 @@ highlights:
   - "Distraction-free Sway tiling layout tuned for side-by-side coding, paper reading, and mathematical typesetting."
 repoUrl: "https://github.com/LeatuyrBertyk/dotfiles"
 courseOrContext: "Developer Environment & Ergonomics"
+thumbnail: "/images/projects/dotfiles-neovim.png"
+thumbnailAlt: "Personal Dotfiles workspace running Neovim with transparent Solarized Osaka theme and tmux"
 ---

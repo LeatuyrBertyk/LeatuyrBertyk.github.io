@@ -22,4 +22,6 @@ repoUrl: "https://github.com/LeatuyrBertyk/FinEco-Agent"
 demoUrl: "/fineco-agent"
 demoLabel: "Launch App"
 courseOrContext: "Academic Research Agent · Cloud & Local Workbench"
+thumbnail: "/images/projects/fineco-agent-workbench.png"
+thumbnailAlt: "FinEco Agent split-pane research workbench with section drafting pipeline, citations, and live PDF preview"
 ---
